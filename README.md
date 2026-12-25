@@ -183,3 +183,7 @@ winrate from public replays; **Team Vault** backs up and organizes your
 teams locally so a cleared browser never loses them; **Ladder Journal**
 snapshots ladders locally over time. Everything stays public-data-only,
 bounded, and on your machine.
+
+## Download ALL replays as HTML
+
+The **⬇ Automatically download ALL replays of ALL usernames (HTML per battle, deduplicated) → ZIP** button checks every username in your list and downloads every public replay as **one HTML file per battle** (`replays-html/*.html` in a single ZIP, plus `manifest.json` and `index.csv`). Duplicates are eliminated by replay ID (the same battle seen through both players is kept once) and by identical content (SHA-256). CLI: add `--file-format html` to the `--verify-all` command.

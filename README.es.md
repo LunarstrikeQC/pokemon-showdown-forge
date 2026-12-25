@@ -26,3 +26,7 @@ node src/collect_usernames.mjs --list-servers
 node src/collect_usernames.mjs --server dawn all
 node src/collect_usernames.mjs --server https://your-server.example:8000 all
 ```
+
+## Descargar TODAS las repeticiones en HTML
+
+El botón de descarga automática verifica cada usuario de tu lista y descarga cada repetición pública como **un archivo HTML por combate** (`replays-html/*.html` en un solo ZIP, con `manifest.json` e `index.csv`). Los duplicados se eliminan por ID de repetición y por contenido idéntico (SHA-256). CLI: añade `--file-format html` a `--verify-all`.

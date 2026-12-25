@@ -26,3 +26,7 @@ node src/collect_usernames.mjs --list-servers
 node src/collect_usernames.mjs --server dawn all
 node src/collect_usernames.mjs --server https://your-server.example:8000 all
 ```
+
+## Baixar TODOS os replays em HTML
+
+O botão de download automático verifica cada usuário da sua lista e baixa cada replay público como **um arquivo HTML por batalha** (`replays-html/*.html` em um único ZIP, com `manifest.json` e `index.csv`). Duplicados são eliminados por ID de replay e conteúdo idêntico (SHA-256). CLI: adicione `--file-format html` a `--verify-all`.

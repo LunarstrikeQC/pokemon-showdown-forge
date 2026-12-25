@@ -232,24 +232,24 @@ class App(tk.Tk):
                    command=lambda: self.lancer(z, core.analyser_replays_locaux)).pack(anchor="w")
         ttk.Label(f, text="Votre liste (vide au départ) : data/usernames.txt — collectez-la avec collect_usernames.mjs.").pack(anchor="w")
         prog = ttk.Progressbar(f, mode="determinate"); prog.pack(fill="x", pady=4)
-        def verifier_tous():
+        def verifier_tous(file_format="log"):
             import datetime, pathlib
             tele = pathlib.Path.home() / "Téléchargements"
             if not tele.exists(): tele = pathlib.Path.home() / "Downloads"
             dest = filedialog.asksaveasfilename(
                 title="Enregistrer le zip des replays", initialdir=str(tele),
-                initialfile=f"replays-showdown-{datetime.date.today().isoformat()}.zip",
+                initialfile=f"replays-{'html-' if file_format=='html' else ''}{datetime.date.today().isoformat()}.zip",
                 defaultextension=".zip", filetypes=[("Zip", "*.zip")])
             if not dest:  # annulation = Téléchargements par défaut
-                dest = str(tele / f"replays-showdown-{datetime.date.today().isoformat()}.zip")
+                dest = str(tele / f"replays-{'html-' if file_format=='html' else ''}{datetime.date.today().isoformat()}.zip")
             src = pathlib.Path(__file__).resolve().parent
             users_file = src.parent / "data" / "usernames.txt"
             def run():
                 proc = subprocess.Popen(
                     ["python3", str(src / "ps_replay_downloader.py"), "--verify-all",
                      "--users-file", str(users_file), "--zip-out", dest,
-                     "--out", str(src.parent / "data" / "replays"),
-                     "--per-user", "0", "--global-cap", "20000", "--workers", "4", "--rate", "4.0",
+                     "--out", str(src.parent / "data" / ("replays-html" if file_format=="html" else "replays")),
+                     "--per-user", "0", "--global-cap", "20000", "--workers", "4", "--rate", "4.0", "--file-format", file_format,
                      "--server", self.serveur_choisi() if self.serveur_choisi().replace("-","").isalnum() else "main"],
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 for ligne in proc.stdout:
@@ -264,6 +264,8 @@ class App(tk.Tk):
             threading.Thread(target=run, daemon=True).start()
         ttk.Button(f, text="Vérifier TOUS les pseudos → ZIP (destination au choix, sinon Téléchargements)",
                    command=verifier_tous).pack(anchor="w")
+        ttk.Button(f, text="⬇ Télécharger automatiquement TOUS les replays de TOUS les pseudos (HTML par combat, dédoublonnés) → ZIP",
+                   command=lambda: verifier_tous("html")).pack(anchor="w", pady=(4, 0))
         def purger_tous():
             # Manual purge ONLY: very clear warning + explicit confirmation,
             # "No" is the default. Nothing is ever deleted automatically.

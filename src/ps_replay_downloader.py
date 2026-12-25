@@ -110,11 +110,14 @@ class RateLimiter:
         if delay > 0: time.sleep(delay)
 
 def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, workers=4,
-                   rate=4.0, state_path=None, progress=None):
+                   rate=4.0, state_path=None, progress=None, file_format="log"):
+    ext = "html" if file_format == "html" else "log"
     """Verifie TOUS les pseudos un par un, telecharge leurs replays PUBLICS
     (per_user=0 : tous, pages completes, plafond 500/pseudo), dedup par id,
     concurrence bornee + plafond requetes/s, arret immediat sur 403/429,
-    puis emballe tout en UN zip (replays/*.log + manifest.json + index.csv).
+    puis emballe tout en UN zip (replays/*.log ou replays-html/*.html, un fichier
+    par combat, + manifest.json + index.csv). Doublons elimines par id de
+    replay ET par contenu identique (sha256).
     Les .log deja presents localement sont reutilises (pas re-telecharges)
     et inclus dans le zip. Aucune suppression automatique : les fichiers locaux
     sont conserves jusqu'a ce que l'utilisateur les efface lui-meme."""
@@ -124,7 +127,8 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
     if not zip_path.is_absolute(): zip_path = pathlib.Path.cwd() / zip_path
     zip_path.parent.mkdir(parents=True, exist_ok=True)
     limiter = RateLimiter(rate); stop = threading.Event(); stopped = [None]
-    seen = {}; lock = threading.Lock(); stats = {"checked":0,"found":0,"downloaded":0,"reused":0,"errors":0}
+    seen = {}; hashes = {}; lock = threading.Lock()
+    stats = {"checked":0,"found":0,"downloaded":0,"reused":0,"errors":0,"duplicates":0}
     def fetch_limited(url):
         limiter.wait()
         try: return fetch(url)
@@ -153,7 +157,9 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
             todo = []
             for r in rows:
                 rid = r.get("id")
-                if rid and rid not in seen and len(seen) < global_cap:
+                if rid and rid in seen:
+                    stats["duplicates"] += 1  # meme combat vu via un autre pseudo
+                elif rid and len(seen) < global_cap:
                     seen[rid] = {"id":rid,"pseudo":user,"format":r.get("format"),
                                  "players":r.get("players"),"rating":r.get("rating")}
                     todo.append(rid)
@@ -161,18 +167,33 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
         progress(phase="verification", pseudos_total=len(users), pseudo=user, **snap)
         for rid in todo:
             if stop.is_set(): break
-            dest = out / (rid + ".log")
+            dest = out / (rid + "." + ext)
             if dest.exists() and dest.stat().st_size > 0:
-                with lock: stats["reused"] += 1
+                data = dest.read_bytes()
+                with lock:
+                    h = hashlib.sha256(data).hexdigest()
+                    if h in hashes and hashes[h] != rid:
+                        seen[rid]["duplicate_of"] = hashes[h]; stats["duplicates"] += 1
+                    else:
+                        hashes[h] = rid; stats["reused"] += 1
                 continue
+            url = f"{BASE}/{urllib.parse.quote(rid)}" + ("" if ext == "html" else ".log")
             try:
-                status, data = fetch_limited(f"{BASE}/{urllib.parse.quote(rid)}.log")
+                status, data = fetch_limited(url)
             except Exception:
                 with lock: stats["errors"] += 1
                 continue
-            if status == 200 and data:
+            if status == 200 and data and (ext != "html" or (b"replaylog-" in data or b"battle-log-data" in data)):
+                with lock:
+                    h = hashlib.sha256(data).hexdigest()
+                    if h in hashes and hashes[h] != rid:
+                        seen[rid]["duplicate_of"] = hashes[h]; stats["duplicates"] += 1
+                        continue
+                    hashes[h] = rid
                 dest.write_bytes(data)
                 with lock: stats["downloaded"] += 1
+            elif status == 200:
+                with lock: stats["errors"] += 1
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(workers, 8))) as ex:
         list(ex.map(work, users))
     # Zip unique : replays + manifest + index
@@ -180,14 +201,17 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
                 "pseudos_verifies": stats["checked"], "pseudos_total": len(users),
                 "replays_uniques": len(seen), "telecharges": stats["downloaded"],
                 "reutilises_locaux": stats["reused"], "erreurs": stats["errors"],
+                "doublons_elimines": stats["duplicates"], "format_fichier": ext,
                 "stopped": stopped[0], "public_only": True,
                 "replays": sorted(seen.values(), key=lambda r: r["id"])}
     included = 0
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+        folder = "replays-html" if ext == "html" else "replays"
         for rid in sorted(seen):
-            f = out / (rid + ".log")
+            if seen[rid].get("duplicate_of"): continue
+            f = out / (rid + "." + ext)
             if f.exists() and f.stat().st_size > 0:
-                z.write(f, f"replays/{rid}.log"); included += 1
+                z.write(f, f"{folder}/{rid}.{ext}"); included += 1
         z.writestr("manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2))
         buf = io.StringIO(); w = csv.writer(buf)
         w.writerow(["id","pseudo","format","rating","players"])
@@ -224,19 +248,24 @@ def main():
     ap.add_argument("--rate",type=float,default=4.0)
     ap.add_argument("--server",help="registered side-server id filter, e.g. dawn; main = all central replays")
     ap.add_argument("--replay-base",help="custom replay host base URL for unregistered servers that expose one")
+    ap.add_argument("--file-format",choices=["log","html"],default="log",help="html = one HTML file per battle, deduplicated")
     a=ap.parse_args()
     global BASE,SERVER_FILTER
     SERVER_FILTER=a.server
     if a.replay_base: BASE=a.replay_base.rstrip("/")
     if a.verify_all:
-        users=[l.strip() for l in pathlib.Path(a.users_file).read_text(errors="ignore").splitlines() if l.strip()]
+        raw=[l.strip() for l in pathlib.Path(a.users_file).read_text(errors="ignore").splitlines() if l.strip()]
+        users=[]; _seen_u=set()
+        for u in raw:  # pseudos dedoublonnes (normalisation Showdown)
+            k=re.sub(r"[^a-z0-9]","",u.lower())
+            if k and k not in _seen_u: _seen_u.add(k); users.append(u)
         if a.max_users: users=users[:a.max_users]
         downloads=pathlib.Path.home()/"Téléchargements"
         if not downloads.exists(): downloads=pathlib.Path.home()/"Downloads"
         zip_out=a.zip_out or str(downloads/("replays-showdown-"+time.strftime("%Y-%m-%d")+".zip"))
         m=verify_all_zip(users, zip_out, a.out, per_user=a.per_user if a.per_user!=2 else 0,
                          global_cap=a.global_cap if a.global_cap!=300 else 20000,
-                         workers=a.workers, rate=a.rate, state_path=a.state)
+                         workers=a.workers, rate=a.rate, state_path=a.state, file_format=a.file_format)
         print(json.dumps({k:v for k,v in m.items() if k!="replays"},ensure_ascii=False)); return
     if a.users_file:
         batch(a); return

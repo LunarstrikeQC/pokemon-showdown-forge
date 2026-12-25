@@ -48,3 +48,7 @@ publics par joueur, adversaire, format, Pokémon, move, vainqueur et rating ;
 replays publics ; le **Coffre d'équipes** sauvegarde et organise vos équipes
 localement ; le **Journal ladder** photographie les ladders au fil du temps.
 Données publiques seulement, borné, tout reste sur votre machine.
+
+## Télécharger TOUS les replays en HTML
+
+Le bouton **⬇ Télécharger automatiquement TOUS les replays de TOUS les pseudos (HTML par combat, dédoublonnés) → ZIP** vérifie chaque pseudo de votre liste et télécharge chaque replay public en **un fichier HTML par combat** (`replays-html/*.html` dans un seul ZIP, plus `manifest.json` et `index.csv`). Les doublons sont éliminés par ID de replay (le même combat vu via les deux joueurs n'est gardé qu'une fois) et par contenu identique (SHA-256). CLI : ajoutez `--file-format html` à la commande `--verify-all`.

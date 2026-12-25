@@ -26,3 +26,7 @@ node src/collect_usernames.mjs --list-servers
 node src/collect_usernames.mjs --server dawn all
 node src/collect_usernames.mjs --server https://your-server.example:8000 all
 ```
+
+## 以 HTML 下载所有录像
+
+自动下载按钮会检查名单中的每个用户名，并将每个公开录像下载为**每场战斗一个 HTML 文件**（单个 ZIP 中的 `replays-html/*.html`，加 `manifest.json` 和 `index.csv`）。重复项按录像 ID 和相同内容（SHA-256）消除。CLI：在 `--verify-all` 后加 `--file-format html`。
