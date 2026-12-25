@@ -8,41 +8,151 @@ import showdown_registry_core as core
 
 
 def appliquer_theme_showdown(root):
-    """Theme inspire de l'ambiance Showdown (sombre, bleu/rouge), 100% maison :
-    aucune image, aucun asset protege, seulement des couleurs et des formes."""
+    """Theme tres inspire de l'ambiance Pokemon Showdown, 100% maison :
+    aucune image, aucun asset protege, seulement couleurs/formes/police.
+    Degrade bleu marine, boutons differencies (primaire bleu, Battle vert,
+    danger rouge), onglets type salons, champs sombres bordes de bleu."""
     from tkinter import ttk
-    BG, PANEL, ACCENT, ACCENT2, TXT, MUTED = "#14171f", "#1e2430", "#3b6ea5", "#c0392b", "#e8ecf3", "#9aa7ba"
+    import tkinter as tk
+    BG      = "#101623"   # fond bleu nuit
+    PANEL   = "#1d2739"   # panneaux
+    PANEL2  = "#28354d"   # panneaux clairs / boutons neutres
+    FIELD   = "#0b0f18"   # champs de saisie
+    ACCENT  = "#2e6db4"   # bleu Showdown
+    ACCENT_H= "#3f8ad6"   # bleu survol
+    ACCENT_D= "#1f4d82"   # bleu presse
+    RED     = "#c62f3b"   # rouge accent
+    RED_D   = "#8e1f2a"
+    GOLD    = "#f2c14e"   # liseré dore
+    GREEN   = "#3f9e57"   # vert Battle / barre de PV
+    GREEN_H = "#4db96a"
+    GREEN_D = "#2c7a40"
+    TXT     = "#eef3fa"
+    MUTED   = "#a7b6cc"
+    BORDER  = "#3a4a66"
     root.configure(bg=BG)
     st = ttk.Style(root)
     try: st.theme_use("clam")
     except Exception: pass
-    st.configure(".", background=BG, foreground=TXT, fieldbackground=PANEL,
-                 bordercolor="#2c3547", lightcolor=PANEL, darkcolor=BG, font=("Sans", 10))
+    st.configure(".", background=BG, foreground=TXT, fieldbackground=FIELD,
+                 bordercolor=BORDER, lightcolor=PANEL2, darkcolor=BG,
+                 troughcolor=FIELD, focuscolor=ACCENT, font=("Verdana", 10))
     st.configure("TFrame", background=BG)
+    st.configure("Panel.TFrame", background=PANEL, relief="solid", borderwidth=1)
     st.configure("TLabel", background=BG, foreground=TXT)
-    st.configure("TNotebook", background=BG, borderwidth=0)
-    st.configure("TNotebook.Tab", background=PANEL, foreground=MUTED, padding=(14, 7),
-                 font=("Sans", 10, "bold"))
-    st.map("TNotebook.Tab", background=[("selected", ACCENT)], foreground=[("selected", "white")])
-    st.configure("TButton", background=PANEL, foreground=TXT, padding=(10, 6),
-                 borderwidth=1, relief="flat", font=("Sans", 10, "bold"))
-    st.map("TButton", background=[("active", ACCENT), ("pressed", ACCENT2)],
-           foreground=[("active", "white"), ("pressed", "white")])
-    st.configure("TEntry", fieldbackground="#0f1219", foreground=TXT, insertcolor=TXT, padding=5)
-    st.configure("TCombobox", fieldbackground="#0f1219", foreground=TXT, arrowcolor=TXT, padding=4)
-    st.configure("TCheckbutton", background=BG, foreground=TXT)
-    st.map("TCheckbutton", background=[("active", BG)])
-    st.configure("Horizontal.TProgressbar", background=ACCENT2, troughcolor=PANEL, borderwidth=0)
-    # Bandeau decoratif maison : barre bicolore bleu/rouge + titre
-    import tkinter as tk
-    bandeau = tk.Frame(root, bg=BG); bandeau.pack(fill="x", side="top")
-    tk.Frame(bandeau, bg=ACCENT, height=6).pack(fill="x")
-    tk.Frame(bandeau, bg=ACCENT2, height=3).pack(fill="x")
-    tk.Label(bandeau, text="⚔  SHOWDOWN REGISTRY  ⚔", bg=BG, fg=TXT,
-             font=("Sans", 15, "bold")).pack(pady=(8, 2))
-    tk.Label(bandeau, text="Public data only · Replays · Ladders · Usage · Calc",
-             bg=BG, fg=MUTED, font=("Sans", 9, "italic")).pack(pady=(0, 8))
+    st.configure("Muted.TLabel", background=BG, foreground=MUTED, font=("Verdana", 9, "italic"))
+    st.configure("Status.TLabel", background=BG, foreground=GOLD, font=("Verdana", 9, "bold"))
+    # Onglets type salons Showdown
+    st.configure("TNotebook", background=BG, borderwidth=0, tabmargins=(6, 6, 6, 0))
+    st.configure("TNotebook.Tab", background=PANEL, foreground=MUTED,
+                 padding=(16, 8), borderwidth=1, font=("Verdana", 10, "bold"))
+    st.map("TNotebook.Tab",
+           background=[("selected", ACCENT), ("active", PANEL2)],
+           foreground=[("selected", "white"), ("active", TXT)],
+           lightcolor=[("selected", GOLD)])
+    # Boutons neutres : panneau clair, survol bleu, presse bleu fonce
+    st.configure("TButton", background=PANEL2, foreground=TXT, padding=(12, 7),
+                 borderwidth=1, relief="raised", font=("Verdana", 10, "bold"))
+    st.map("TButton",
+           background=[("pressed", ACCENT_D), ("active", ACCENT), ("disabled", PANEL)],
+           foreground=[("pressed", "white"), ("active", "white"), ("disabled", MUTED)],
+           bordercolor=[("active", ACCENT_H), ("focus", GOLD)])
+    # Bouton primaire bleu (action principale de l'onglet)
+    st.configure("Primary.TButton", background=ACCENT, foreground="white",
+                 padding=(14, 8), borderwidth=1, relief="raised",
+                 font=("Verdana", 10, "bold"))
+    st.map("Primary.TButton",
+           background=[("pressed", ACCENT_D), ("active", ACCENT_H), ("disabled", PANEL)],
+           foreground=[("disabled", MUTED)],
+           bordercolor=[("active", GOLD), ("focus", GOLD)])
+    # Bouton Battle vert (grosse action, esprit du bouton Battle!)
+    st.configure("Battle.TButton", background=GREEN, foreground="white",
+                 padding=(16, 10), borderwidth=1, relief="raised",
+                 font=("Verdana", 11, "bold"))
+    st.map("Battle.TButton",
+           background=[("pressed", GREEN_D), ("active", GREEN_H), ("disabled", PANEL)],
+           foreground=[("disabled", MUTED)],
+           bordercolor=[("active", GOLD), ("focus", GOLD)])
+    # Bouton danger rouge (purge, actions irreversibles)
+    st.configure("Danger.TButton", background=RED, foreground="white",
+                 padding=(12, 7), borderwidth=1, relief="raised",
+                 font=("Verdana", 10, "bold"))
+    st.map("Danger.TButton",
+           background=[("pressed", RED_D), ("active", "#d94a56"), ("disabled", PANEL)],
+           foreground=[("disabled", MUTED)],
+           bordercolor=[("active", GOLD), ("focus", GOLD)])
+    # Champs : fond tres sombre, bordure bleue au focus, selection bleue
+    st.configure("TEntry", fieldbackground=FIELD, foreground=TXT,
+                 insertcolor=GOLD, padding=6, borderwidth=1,
+                 selectbackground=ACCENT, selectforeground="white")
+    st.map("TEntry", bordercolor=[("focus", ACCENT_H)])
+    st.configure("TCombobox", fieldbackground=FIELD, foreground=TXT,
+                 arrowcolor=GOLD, padding=5, borderwidth=1,
+                 selectbackground=ACCENT, selectforeground="white")
+    st.map("TCombobox",
+           fieldbackground=[("readonly", FIELD), ("disabled", PANEL)],
+           foreground=[("readonly", TXT), ("disabled", MUTED)],
+           bordercolor=[("focus", ACCENT_H), ("active", ACCENT)])
+    root.option_add("*TCombobox*Listbox.background", PANEL)
+    root.option_add("*TCombobox*Listbox.foreground", TXT)
+    root.option_add("*TCombobox*Listbox.selectBackground", ACCENT)
+    root.option_add("*TCombobox*Listbox.selectForeground", "white")
+    root.option_add("*TCombobox*Listbox.font", ("Verdana", 10))
+    st.configure("TCheckbutton", background=BG, foreground=TXT,
+                 indicatorbackground=FIELD, indicatorforeground=GOLD)
+    st.map("TCheckbutton", background=[("active", BG)],
+           indicatorbackground=[("selected", ACCENT)])
+    st.configure("TRadiobutton", background=BG, foreground=TXT,
+                 indicatorbackground=FIELD, indicatorforeground=GOLD)
+    st.map("TRadiobutton", background=[("active", BG)],
+           indicatorbackground=[("selected", ACCENT)])
+    # Barre de progression verte type barre de PV
+    st.configure("Horizontal.TProgressbar", background=GREEN,
+                 troughcolor=FIELD, borderwidth=1, lightcolor=GREEN_H,
+                 darkcolor=GREEN_D)
+    st.configure("Vertical.TScrollbar", background=PANEL2, troughcolor=BG,
+                 arrowcolor=MUTED, borderwidth=0)
+    st.map("Vertical.TScrollbar", background=[("active", ACCENT), ("pressed", ACCENT_D)])
+    st.configure("Horizontal.TScrollbar", background=PANEL2, troughcolor=BG,
+                 arrowcolor=MUTED, borderwidth=0)
+    st.map("Horizontal.TScrollbar", background=[("active", ACCENT), ("pressed", ACCENT_D)])
+    st.configure("TLabelframe", background=PANEL, bordercolor=BORDER, relief="solid")
+    st.configure("TLabelframe.Label", background=PANEL, foreground=GOLD,
+                 font=("Verdana", 10, "bold"))
+    st.configure("Treeview", background=FIELD, fieldbackground=FIELD,
+                 foreground=TXT, borderwidth=0, rowheight=22)
+    st.configure("Treeview.Heading", background=ACCENT, foreground="white",
+                 font=("Verdana", 10, "bold"), relief="flat")
+    st.map("Treeview", background=[("selected", ACCENT)],
+           foreground=[("selected", "white")])
+    st.configure("TSeparator", background=BORDER)
+    # Bandeau maison : degrade bleu marine -> bleu, liseres rouge et dore,
+    # titre facon ecran d'accueil Showdown. Aucun asset, que du dessin.
+    bandeau = tk.Canvas(root, height=92, bg=BG, highlightthickness=0, bd=0)
+    bandeau.pack(fill="x", side="top")
+    def _dessiner_bandeau(event=None):
+        w = max(bandeau.winfo_width(), 640); h = 92
+        bandeau.delete("all")
+        haut, bas = (16, 26, 48), (38, 84, 138)  # bleu nuit -> bleu Showdown
+        for y in range(h - 7):
+            t = y / max(h - 8, 1)
+            r = int(haut[0] + (bas[0] - haut[0]) * t)
+            g = int(haut[1] + (bas[1] - haut[1]) * t)
+            b = int(haut[2] + (bas[2] - haut[2]) * t)
+            bandeau.create_line(0, y, w, y, fill="#%02x%02x%02x" % (r, g, b))
+        bandeau.create_rectangle(0, h - 7, w, h - 3, fill=RED, outline="")
+        bandeau.create_rectangle(0, h - 3, w, h, fill=GOLD, outline="")
+        bandeau.create_text(w // 2, 34, text="\u2694  SHOWDOWN REGISTRY  \u2694",
+                            fill="white", font=("Verdana", 19, "bold"))
+        bandeau.create_text(w // 2, 62,
+                            text="Public data only \u00b7 Replays \u00b7 Ladders \u00b7 Usage \u00b7 Calc",
+                            fill="#cfe0f4", font=("Verdana", 10, "italic"))
+        bandeau.create_text(w - 12, 20, anchor="e", text="MAIN \u00b7 SIDE SERVERS",
+                            fill=GOLD, font=("Verdana", 8, "bold"))
+    bandeau.bind("<Configure>", _dessiner_bandeau)
+    bandeau.after(50, _dessiner_bandeau)
     return bandeau
+
 
 class App(tk.Tk):
     def __init__(self):
@@ -197,7 +307,7 @@ class App(tk.Tk):
         ttk.Label(finder, text="Replay Finder (filtre Pokémon / move) :").pack(side="left")
         self.finder_pokemon = ttk.Entry(finder, width=18); self.finder_pokemon.pack(side="left")
         self.finder_move = ttk.Entry(finder, width=18); self.finder_move.pack(side="left")
-        ttk.Button(finder, text="Replay Finder (filtre Pokémon / move)",
+        ttk.Button(finder, text="Replay Finder (filtre Pokémon / move)", style="Primary.TButton",
                    command=lambda: self.lancer(z, lambda: core.rechercher_replays(user=self.pseudo.get().strip() or None, formatid=self.format_choisi(), pokemon=self.finder_pokemon.get().strip() or None, move=self.finder_move.get().strip() or None, maximum=20))).pack(side="left")
         # Collector choice: ALL public rooms in one run (default), or one
         # precise room picked from the refreshed public-room list.
@@ -244,7 +354,7 @@ class App(tk.Tk):
             threading.Thread(target=run, daemon=True).start()
         ttk.Button(ligne_collecte, text="Actualiser la liste des salons",
                    command=actualiser_salons).pack(side="left", padx=(6, 0))
-        ttk.Button(ligne_collecte, text="Collecter les pseudos",
+        ttk.Button(ligne_collecte, text="Collecter les pseudos", style="Primary.TButton",
                    command=lambda: self.lancer(z, lambda: core.collecter_pseudos_serveur(self.serveur_choisi(), self.collect_selection))).pack(side="left", padx=(6, 0))
         ttk.Label(collecte, text="Par défaut : tous les salons publics en une fois. Actualisez la liste, puis choisissez un salon précis si vous préférez.").pack(anchor="w", pady=(2, 6))
         # Manual entry: one username, several comma-separated, or one per line.
@@ -302,9 +412,9 @@ class App(tk.Tk):
                 proc.wait()
             self.afficher(z, f"Vérification de tous les pseudos → {dest} …")
             threading.Thread(target=run, daemon=True).start()
-        ttk.Button(f, text="Vérifier TOUS les pseudos → ZIP (destination au choix, sinon Téléchargements)",
+        ttk.Button(f, text="Vérifier TOUS les pseudos → ZIP (destination au choix, sinon Téléchargements)", style="Primary.TButton",
                    command=verifier_tous).pack(anchor="w")
-        ttk.Button(f, text="⬇ Télécharger automatiquement TOUS les replays de TOUS les pseudos (HTML par combat, dédoublonnés) → ZIP",
+        ttk.Button(f, text="⬇ Télécharger automatiquement TOUS les replays de TOUS les pseudos (HTML par combat, dédoublonnés) → ZIP", style="Battle.TButton",
                    command=lambda: verifier_tous("html")).pack(anchor="w", pady=(4, 0))
         def purger_tous():
             # Manual purge ONLY: very clear warning + explicit confirmation,
@@ -324,7 +434,7 @@ class App(tk.Tk):
             self.afficher(z, i18n.t("purge_all_replays_done", lang).format(
                 count=res["replays_supprimes"],
                 size=f"{res['octets_supprimes'] / 1048576:.1f} MiB"))
-        ttk.Button(f, text="⚠ Purger TOUS les replays locaux…",
+        ttk.Button(f, text="⚠ Purger TOUS les replays locaux…", style="Danger.TButton",
                    command=purger_tous).pack(anchor="w", pady=(8, 0))
 
     def onglet_meta(self, nb):
@@ -363,7 +473,7 @@ class App(tk.Tk):
             rid = self.replay_id.get().strip()
             texte = entree.get("1.0", "end").strip()
             self.lancer(z, lambda: core.analyser_combat(texte=texte or None, replay_id=rid or None))
-        ttk.Button(haut, text="Analyser le combat (niveau, équipe mieux bâtie, forces/faiblesses)", command=analyser).pack(side="left", padx=(6, 0))
+        ttk.Button(haut, text="Analyser le combat (niveau, équipe mieux bâtie, forces/faiblesses)", style="Primary.TButton", command=analyser).pack(side="left", padx=(6, 0))
         ttk.Button(haut, text="Rejouer tour par tour (temps réel, langage clair)",
                    command=lambda: self.lancer(z, lambda: core.analyser_temps_reel(
                        texte=entree.get("1.0", "end").strip() or None,
@@ -393,7 +503,7 @@ class App(tk.Tk):
             if self._live_proc:
                 self._live_proc.terminate(); self._live_proc = None
                 self.afficher(z, "Analyse en direct arrêtée.")
-        ttk.Button(live, text="🔴 Démarrer l'analyse en direct", command=live_start).pack(side="left", padx=(6, 0))
+        ttk.Button(live, text="🔴 Démarrer l'analyse en direct", style="Battle.TButton", command=live_start).pack(side="left", padx=(6, 0))
         ttk.Button(live, text="Arrêter", command=live_stop).pack(side="left", padx=(6, 0))
         ttk.Label(f, text="En direct : spectateur lecture seule, aucun compte. Résumé clair à chaque tour : qui mène, pourquoi, quoi surveiller.").pack(anchor="w", before=z)
 
@@ -405,7 +515,7 @@ class App(tk.Tk):
         self.move = ttk.Entry(haut, width=18); self.move.insert(0, "Thunderbolt"); self.move.pack(side="left")
         self.defn = ttk.Entry(haut, width=18); self.defn.insert(0, "Charizard"); self.defn.pack(side="left")
         z = self.zone(f)
-        ttk.Button(haut, text="Calculer (@smogon/calc)", command=lambda: self.lancer(z, lambda: core.damage_calc(self.atk.get(), self.defn.get(), self.move.get()))).pack(side="left")
+        ttk.Button(haut, text="Calculer (@smogon/calc)", style="Primary.TButton", command=lambda: self.lancer(z, lambda: core.damage_calc(self.atk.get(), self.defn.get(), self.move.get()))).pack(side="left")
         ttk.Button(haut, text="Speed tiers", command=lambda: self.lancer(z, core.speed_tiers)).pack(side="left")
 
     def onglet_outils(self, nb):

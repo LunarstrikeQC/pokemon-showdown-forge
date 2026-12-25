@@ -8,6 +8,8 @@ data only**. No account, no private replays, no bypassing anything.
 
 The desktop interface ships in the same 8 languages (EN default, FR, ES, DE, IT, PT, JA, ZH) with a language selector in the top bar.
 
+The interface wears a Showdown-inspired theme (navy gradient banner, blue/green/red differentiated buttons, room-style tabs), 100% home-made with no protected assets: an unofficial fan tool.
+
 ## What it does
 
 - **Username bank (ships empty)** — this repository contains **no usernames**.

@@ -4,6 +4,8 @@ Herramienta de escritorio gratuita y de código abierto para jugadores competiti
 
 Lista de usuarios **vacía** de fábrica: crea la tuya con `src/collect_usernames.mjs` (salas públicas, invitado, solo lectura) en `data/usernames.txt`. También puedes escribir o pegar un usuario, varios separados por comas o uno por línea en la pestaña Jugadores / Banco y añadirlos a `data/usernames.txt` sin duplicados. Botón **Verificar TODOS los usuarios → ZIP**: comprueba cada usuario uno por uno en replay.pokemonshowdown.com y descarga todas sus repeticiones públicas en un solo ZIP, destino a elegir o carpeta **Descargas** por defecto, barra de progreso, concurrencia limitada, deduplicación, parada inmediata ante 403/429, sin borrado automático, todo se conserva hasta que lo elimines tú mismo; botón manual **⚠ Purgar TODAS las repeticiones locales…** con advertencia clara de borrado irreversible y confirmación explícita (usuarios y ZIP se conservan). Además: perfiles, análisis de repeticiones locales, clasificaciones, uso Smogon, análisis de paste, calculadora de daño, niveles de velocidad. Interfaz en 8 idiomas, inglés por defecto.
 
+Interfaz con tema inspirado en Showdown (degradado azul marino, botones azul/verde/rojo diferenciados, pestañas tipo salas), 100 % propio, sin recursos protegidos: herramienta no oficial.
+
 ## Installation / Install
 
 ```bash
