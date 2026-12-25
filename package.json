@@ -1,8 +1,10 @@
 {
   "name": "showdown-registry-toolkit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "MIT",
-  "description": "Desktop toolkit for competitive Pokemon Showdown players: public player profiles, ladders, usage stats, replay analysis, damage calc.",
-  "dependencies": { "@smogon/calc": "^0.12.0" }
+  "description": "All-in-one Pokemon Showdown toolkit: main + registered side servers + custom servers, username collection, replay finder/scout, ladders, usage, team vault, damage calc. 8 languages, empty list included.",
+  "dependencies": {
+    "@smogon/calc": "^0.12.0"
+  }
 }

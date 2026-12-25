@@ -50,6 +50,22 @@ class App(tk.Tk):
         self.title("Showdown Registry Toolkit — Interface Showdown ultime")
         self.geometry("980x700")
         appliquer_theme_showdown(self)
+        barre_serveur = ttk.Frame(self); barre_serveur.pack(fill="x")
+        ttk.Label(barre_serveur, text="Serveur :").pack(side="left")
+        self.server_box = ttk.Combobox(barre_serveur, width=52)
+        self.server_box.set("main"); self.server_box.pack(side="left")
+        self.serveurs = []
+        def actualiser_serveurs():
+            def run():
+                try:
+                    res = core.lister_serveurs(); self.serveurs = res.get("servers", [])
+                    valeurs = ["main"] + [f"{x['id']} — {x['name']} ({x.get('users')})" for x in self.serveurs if x['id'] != 'showdown']
+                    self.after(0, lambda: self.server_box.configure(values=valeurs))
+                except Exception: pass
+            threading.Thread(target=run, daemon=True).start()
+        ttk.Button(barre_serveur, text="Actualiser les serveurs", command=actualiser_serveurs).pack(side="left", padx=6)
+        ttk.Label(barre_serveur, text="Main, side server enregistré, ou votre adresse personnalisée/non enregistrée (https://hôte:port)").pack(side="left")
+        actualiser_serveurs()
         nb = ttk.Notebook(self); nb.pack(fill="both", expand=True)
         self.onglet_joueurs(nb); self.onglet_replays(nb); self.onglet_meta(nb)
         self.onglet_paste(nb); self.onglet_calc(nb); self.onglet_outils(nb)
@@ -93,6 +109,9 @@ class App(tk.Tk):
         if hasattr(self, "_maj_valeurs_collecte"):
             self._maj_valeurs_collecte(lang)
 
+    def serveur_choisi(self):
+        valeur = self.server_box.get().strip() if hasattr(self, "server_box") else "main"
+        return valeur.split(" — ")[0].strip() or "main"
     def zone(self, parent):
         z = scrolledtext.ScrolledText(parent, wrap="word", font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat")
         z.pack(fill="both", expand=True); return z
@@ -118,6 +137,13 @@ class App(tk.Tk):
         ttk.Button(haut, text="Profil (replays publics)", command=lambda: self.lancer(z, lambda: core.profil_joueur(self.pseudo.get().strip()))).pack(side="left")
         ttk.Button(haut, text="Chercher dans la banque", command=lambda: self.lancer(z, lambda: core.chercher_pseudo(self.pseudo.get().strip()))).pack(side="left")
         ttk.Button(haut, text="État de la banque", command=lambda: self.lancer(z, core.banque)).pack(side="left")
+        ttk.Button(haut, text="Scout le joueur (replays publics)", command=lambda: self.lancer(z, lambda: core.scout_joueur(self.pseudo.get().strip()))).pack(side="left")
+        finder = ttk.Frame(f); finder.pack(fill="x", pady=(6,0), before=z)
+        ttk.Label(finder, text="Replay Finder (filtre Pokémon / move) :").pack(side="left")
+        self.finder_pokemon = ttk.Entry(finder, width=18); self.finder_pokemon.pack(side="left")
+        self.finder_move = ttk.Entry(finder, width=18); self.finder_move.pack(side="left")
+        ttk.Button(finder, text="Replay Finder (filtre Pokémon / move)",
+                   command=lambda: self.lancer(z, lambda: core.rechercher_replays(user=self.pseudo.get().strip() or None, pokemon=self.finder_pokemon.get().strip() or None, move=self.finder_move.get().strip() or None, maximum=20))).pack(side="left")
         # Collector choice: ALL public rooms in one run (default), or one
         # precise room picked from the refreshed public-room list.
         collecte = ttk.Frame(f); collecte.pack(fill="x", pady=(6, 0), before=z)
@@ -151,7 +177,7 @@ class App(tk.Tk):
             self.afficher(z, "En cours…")
             def run():
                 try:
-                    res = core.lister_salons_publics()
+                    res = core.lister_salons_publics_serveur(self.serveur_choisi())
                     self.salons_publics = res.get("rooms", [])
                     def maj():
                         maj_valeurs_collecte()
@@ -164,7 +190,7 @@ class App(tk.Tk):
         ttk.Button(ligne_collecte, text="Actualiser la liste des salons",
                    command=actualiser_salons).pack(side="left", padx=(6, 0))
         ttk.Button(ligne_collecte, text="Collecter les pseudos",
-                   command=lambda: self.lancer(z, lambda: core.collecter_pseudos(self.collect_selection))).pack(side="left", padx=(6, 0))
+                   command=lambda: self.lancer(z, lambda: core.collecter_pseudos_serveur(self.serveur_choisi(), self.collect_selection))).pack(side="left", padx=(6, 0))
         ttk.Label(collecte, text="Par défaut : tous les salons publics en une fois. Actualisez la liste, puis choisissez un salon précis si vous préférez.").pack(anchor="w", pady=(2, 6))
         # Manual entry: one username, several comma-separated, or one per line.
         # The French texts below are translation keys (see translations.py).
@@ -207,7 +233,8 @@ class App(tk.Tk):
                     ["python3", str(src / "ps_replay_downloader.py"), "--verify-all",
                      "--users-file", str(users_file), "--zip-out", dest,
                      "--out", str(src.parent / "data" / "replays"),
-                     "--per-user", "0", "--global-cap", "20000", "--workers", "4", "--rate", "4.0"],
+                     "--per-user", "0", "--global-cap", "20000", "--workers", "4", "--rate", "4.0",
+                     "--server", self.serveur_choisi() if self.serveur_choisi().replace("-","").isalnum() else "main"],
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 for ligne in proc.stdout:
                     try:
@@ -252,12 +279,19 @@ class App(tk.Tk):
         z = self.zone(f)
         ttk.Button(haut, text="Top ladder", command=lambda: self.lancer(z, lambda: core.ladder(self.fmt.get().strip()))).pack(side="left")
         ttk.Button(haut, text="Usage top", command=lambda: self.lancer(z, lambda: core.usage_top(self.mois.get().strip(), self.fmt.get().strip()))).pack(side="left")
+        ttk.Button(haut, text="Instantané journal ladder", command=lambda: self.lancer(z, lambda: core.journal_ladder(self.fmt.get().strip()))).pack(side="left")
 
     def onglet_paste(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Équipe / Paste")
         entree = scrolledtext.ScrolledText(f, height=12, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat"); entree.pack(fill="x")
         z = self.zone(f)
         ttk.Button(f, text="Analyser le paste", command=lambda: self.afficher(z, core.analyser_paste(entree.get("1.0", "end")))).pack(anchor="w")
+        vault = ttk.Frame(f); vault.pack(fill="x")
+        ttk.Label(vault, text="Coffre d’équipes (sauvegarde locale) :").pack(side="left")
+        self.vault_name = ttk.Entry(vault, width=24); self.vault_name.pack(side="left")
+        ttk.Button(vault, text="Coffre d’équipes (sauvegarde locale)",
+                   command=lambda: self.lancer(z, lambda: core.coffre_equipes("save", self.vault_name.get().strip(), entree.get("1.0", "end")))).pack(side="left")
+        ttk.Button(vault, text="État de la banque", command=lambda: self.lancer(z, lambda: core.coffre_equipes())).pack(side="left")
 
     def onglet_calc(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Damage Calc / Speed")

@@ -19,3 +19,6 @@ their licenses. Nothing below is vendored, copied, or redistributed here.
 Projects without a clear license file were **excluded** from any bundling and
 are not referenced as dependencies. AGPL projects stay separate programs;
 this toolkit does not link or copy their code.
+| FullLifeGames/Showdown-Replay-Scouter | Replay scouting reference (not copied; our Scout is original code) | check upstream |
+| felixphew/pokepaste | Team paste sharing | BSD-3-Clause |
+| Intenzi/ShowdownReplayStudio | Replay video export reference (not bundled) | MIT |

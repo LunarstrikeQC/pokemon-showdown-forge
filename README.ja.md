@@ -14,3 +14,13 @@ python3 src/showdown_registry_app.py
 
 Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
 収集の選択：既定では**すべての公開ルームを一度に**収集。またはプレイヤー／バンクタブでルーム一覧を更新し、**特定のルームだけ**を収集できます（`node src/collect_usernames.mjs --list-rooms`、次に `--room lobby`）。特定ルームはそのまま正確で、公開バトルのプレイヤーは全ルームモードでのみ抽出されます。
+
+## サーバーと新ツール
+
+サーバー選択：既定はメイン。公式リストの登録済みアクティブ・サイドサーバー、またはカスタム／未登録アドレス（`https://host:port`、ローカルのみ）を選べます。収集・ルーム一覧・リプレイ確認は選択に従います。新ツール：Replay Finder（プレイヤー／相手／フォーマット／ポケモン／技／勝者／レーティングで絞り込み）、Scout（公開リプレイから判明したチームと勝率）、Team Vault（チームのローカル保存）、Ladder Journal（ラダーのローカル記録）。公開データのみ。
+
+```bash
+node src/collect_usernames.mjs --list-servers
+node src/collect_usernames.mjs --server dawn all
+node src/collect_usernames.mjs --server https://your-server.example:8000 all
+```

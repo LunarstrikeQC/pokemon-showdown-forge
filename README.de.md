@@ -14,3 +14,13 @@ python3 src/showdown_registry_app.py
 
 Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
 Sammelwahl: standardmäßig **alle öffentlichen Räume in einem Lauf**, oder Raumliste im Tab Spieler / Bank aktualisieren und **einen bestimmten Raum** sammeln (`node src/collect_usernames.mjs --list-rooms`, dann `--room lobby`); ein bestimmter Raum bleibt präzise, Spieler öffentlicher Kämpfe werden nur im Alle-Räume-Modus abgetastet.
+
+## Server und neue Werkzeuge
+
+Serverauswahl: Main als Standard, aktive registrierte Side-Server aus der offiziellen Liste oder deine eigene benutzerdefinierte/nicht registrierte Adresse (`https://Host:Port`), nur lokal. Sammlung, Raumliste und Replay-Prüfung folgen deiner Wahl. Neue Werkzeuge: Replay Finder (Filter nach Spieler, Gegner, Format, Pokémon, Attacke, Sieger, Rating), Scout (offenbarte Teams und Winrate aus öffentlichen Replays), Team Vault (lokale Team-Sicherung) und Ladder Journal (lokale Ladder-Snapshots). Nur öffentliche Daten.
+
+```bash
+node src/collect_usernames.mjs --list-servers
+node src/collect_usernames.mjs --server dawn all
+node src/collect_usernames.mjs --server https://your-server.example:8000 all
+```

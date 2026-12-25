@@ -4,6 +4,10 @@ Replays publics seulement, lecture seule, plafond et pauses. Aucun compte offici
 """
 import argparse, collections, concurrent.futures, csv, hashlib, io, json, re, threading, time, urllib.parse, urllib.request, urllib.error, pathlib, sys, zipfile
 BASE="https://replay.pokemonshowdown.com"
+SERVER_FILTER=None
+def replay_matches_server(rid):
+    if not SERVER_FILTER or SERVER_FILTER in ("main","showdown"): return True
+    return str(rid).startswith(SERVER_FILTER+"-")
 UA="ShowdownRegistryToolkit/1.0 (public replays read-only)"
 def fetch(url, timeout=20):
     req=urllib.request.Request(url, headers={"User-Agent":UA,"Accept":"application/json,text/plain,*/*"})
@@ -17,7 +21,7 @@ def search(user, cap):
         if status!=200: raise RuntimeError(f"HTTP {status}")
         rows=json.loads(data)
         if not isinstance(rows,list): raise RuntimeError(str(rows)[:200])
-        out.extend(rows[:50])
+        out.extend([r for r in rows[:50] if replay_matches_server(r.get("id",""))])
         if len(rows)!=51: break
         page+=1; time.sleep(1.0)
     return out[:cap]
@@ -134,7 +138,7 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
             status, data = fetch_limited(f"{BASE}/search.json?user={urllib.parse.quote(user)}&page={page}")
             rows = json.loads(data)
             if not isinstance(rows, list): break
-            rows_all.extend([r for r in rows if not r.get("private")])
+            rows_all.extend([r for r in rows if not r.get("private") and replay_matches_server(r.get("id",""))])
             if len(rows) != 51: break
             page += 1
         return rows_all[:cap]
@@ -218,7 +222,12 @@ def main():
     ap.add_argument("--verify-all",action="store_true",help="verifie tous les pseudos, zip unique")
     ap.add_argument("--zip-out"); ap.add_argument("--workers",type=int,default=4)
     ap.add_argument("--rate",type=float,default=4.0)
+    ap.add_argument("--server",help="registered side-server id filter, e.g. dawn; main = all central replays")
+    ap.add_argument("--replay-base",help="custom replay host base URL for unregistered servers that expose one")
     a=ap.parse_args()
+    global BASE,SERVER_FILTER
+    SERVER_FILTER=a.server
+    if a.replay_base: BASE=a.replay_base.rstrip("/")
     if a.verify_all:
         users=[l.strip() for l in pathlib.Path(a.users_file).read_text(errors="ignore").splitlines() if l.strip()]
         if a.max_users: users=users[:a.max_users]

@@ -305,6 +305,155 @@ def damage_calc(attaquant, defenseur, move, gen=9):
         return {"obstacle": out.stderr.strip()[-300:]}
     return json.loads(out.stdout)
 
+# --- Servers: main, registered side servers, and custom/unregistered ---
+def lister_serveurs():
+    """Active registered servers from the official public server list."""
+    return _lancer_collecteur(["--list-servers"], timeout=60)
+
+def lister_salons_publics_serveur(server="main"):
+    return _lancer_collecteur(["--server", str(server), "--list-rooms"], timeout=60)
+
+def collecter_pseudos_serveur(server="main", selection="all", server_name=None):
+    args = ["--server", str(server)]
+    if server_name: args += ["--server-name", str(server_name)]
+    if selection is None or (isinstance(selection, str) and selection.strip().lower() in ("", "all", "*")):
+        return _lancer_collecteur(args + ["all"])
+    if isinstance(selection, (list, tuple, set)):
+        salons = [str(x).strip() for x in selection if str(x).strip()]
+    else:
+        salons = [x.strip() for x in re.split(r"[,;\n]+", str(selection)) if x.strip()]
+    salons = [s for s in salons if to_id(s)][:150]
+    if not salons: raise ValueError("aucun salon précis demandé")
+    return _lancer_collecteur(args + (["--room", salons[0]] if len(salons)==1 else ["--rooms", ",".join(salons)]))
+
+# --- Replay Finder + Scout (public replays only) ---
+def _replay_rows(user=None, opponent=None, formatid=None, maximum=100):
+    maximum=max(1,min(int(maximum),500)); rows=[]; before=None
+    while len(rows)<maximum:
+        q={}
+        if user:q["user"]=user
+        if opponent:q["user2"]=opponent
+        if formatid:q["format"]=formatid
+        if before:q["before"]=before
+        data=fetch_json("https://replay.pokemonshowdown.com/search.json?"+urllib.parse.urlencode(q))
+        page=[r for r in data if not r.get("private")]
+        rows.extend(page)
+        if len(data)!=51:break
+        before=data[-1].get("uploadtime")
+        if not before:break
+        time.sleep(0.5)
+    return rows[:maximum]
+
+def _fetch_replay_log(rid):
+    req=urllib.request.Request(f"https://replay.pokemonshowdown.com/{urllib.parse.quote(rid)}.log",headers={"User-Agent":UA})
+    with urllib.request.urlopen(req,timeout=20) as r:return r.read().decode("utf-8","replace")
+
+def _parse_replay_log(txt):
+    players={}; species={"p1":[],"p2":[]}; moves=Counter(); winner=None; fmt=None; turns=0; items=set(); abilities=set()
+    for line in txt.splitlines():
+        p=line.split("|")
+        if len(p)>3 and p[1]=="player":players[p[2]]=p[3]
+        elif len(p)>2 and p[1]=="tier":fmt=p[2]
+        elif len(p)>2 and p[1]=="win":winner=p[2]
+        elif len(p)>2 and p[1]=="turn":
+            try:turns=max(turns,int(p[2]))
+            except Exception:pass
+        elif len(p)>3 and p[1] in ("poke","switch","drag","replace"):
+            side=p[2][:2]; name=p[3].split(",")[0].strip()
+            if side in species and name and name not in species[side]:species[side].append(name)
+        elif len(p)>3 and p[1]=="move":moves[p[3].strip()]+=1
+        elif len(p)>3 and p[1] in ("-item","-enditem"):items.add(p[3].strip())
+        elif len(p)>3 and p[1] in ("-ability","ability"):abilities.add(p[3].strip())
+    return {"players":players,"species":species,"moves":moves,"winner":winner,"format":fmt,"turns":turns,"items":sorted(items),"abilities":sorted(abilities)}
+
+def rechercher_replays(user=None, opponent=None, formatid=None, pokemon=None, move=None,
+                       winner=None, min_rating=None, maximum=50, download_logs=True):
+    """Enriched public replay search: native user/opponent/format filters,
+    then local log filtering by Pokémon, move, winner and rating."""
+    rows=_replay_rows(user,opponent,formatid,maximum=max(maximum*3,maximum))
+    out=[]
+    for r in rows:
+        if min_rating is not None and (r.get("rating") or 0)<min_rating:continue
+        item={"id":r.get("id"),"format":r.get("format"),"players":r.get("players"),"rating":r.get("rating"),
+              "uploadtime":r.get("uploadtime"),"url":f"https://replay.pokemonshowdown.com/{r.get('id')}"}
+        if download_logs and (pokemon or move or winner):
+            try:parsed=_parse_replay_log(_fetch_replay_log(r["id"]))
+            except Exception:continue
+            all_species=parsed["species"]["p1"]+parsed["species"]["p2"]
+            if pokemon and to_id(pokemon) not in [to_id(x) for x in all_species]:continue
+            if move and to_id(move) not in [to_id(x) for x in parsed["moves"]]:continue
+            if winner and to_id(winner)!=to_id(parsed["winner"] or ""):continue
+            item.update({"winner":parsed["winner"],"turns":parsed["turns"],"species":parsed["species"],
+                         "moves_top":parsed["moves"].most_common(10)})
+            time.sleep(0.25)
+        out.append(item)
+        if len(out)>=maximum:break
+    return {"filters":{"user":user,"opponent":opponent,"format":formatid,"pokemon":pokemon,"move":move,"winner":winner,"min_rating":min_rating},
+            "replays":out,"count":len(out),"public_only":True}
+
+def scout_joueur(user, maximum=30):
+    """Aggregate revealed teams/sets from a player's public replays (scouting)."""
+    rows=_replay_rows(user=user,maximum=maximum); species=Counter(); moves=Counter(); items=Counter(); abilities=Counter(); leads=Counter(); wins=losses=0; formats=Counter()
+    for r in rows:
+        try:parsed=_parse_replay_log(_fetch_replay_log(r["id"]))
+        except Exception:continue
+        side=next((s for s,n in parsed["players"].items() if to_id(n)==to_id(user)),None)
+        if not side:continue
+        formats[r.get("format","?")]+=1
+        if parsed["winner"] and to_id(parsed["winner"])==to_id(user):wins+=1
+        elif parsed["winner"]:losses+=1
+        team=parsed["species"].get(side,[])
+        species.update(team)
+        if team:leads[team[0]]+=1
+        moves.update(parsed["moves"]); items.update(parsed["items"]); abilities.update(parsed["abilities"])
+        time.sleep(0.25)
+    return {"pseudo":user,"replays_analyses":wins+losses,"victoires":wins,"defaites":losses,
+            "winrate_pct":round(100*wins/(wins+losses),1) if wins+losses else None,
+            "formats":formats.most_common(10),"especes":species.most_common(20),"leads":leads.most_common(10),
+            "moves":moves.most_common(20),"items_reveles":items.most_common(15),"abilities_revelees":abilities.most_common(15),
+            "note":"Revealed information from public replays only; teams are partial."}
+
+# --- Team Vault: local backup/organization (no upload) ---
+TEAM_VAULT = Path(__file__).resolve().parent.parent / "data" / "team-vault"
+def coffre_equipes(action="list", name=None, paste=None):
+    TEAM_VAULT.mkdir(parents=True,exist_ok=True)
+    if action=="save":
+        if not name or not paste:raise ValueError("name and paste required")
+        safe=re.sub(r"[^A-Za-z0-9._-]+","-",name).strip("-") or "team"
+        f=TEAM_VAULT/(safe+".txt"); f.write_text(paste,encoding="utf-8")
+        return {"saved":str(f),"analysis":analyser_paste(paste)}
+    teams=[]
+    for f in sorted(TEAM_VAULT.glob("*.txt")):
+        txt=f.read_text(errors="replace"); a=analyser_paste(txt)
+        teams.append({"name":f.stem,"file":str(f),"pokemon":[s["espece"] for s in a["sets"]],"sets":a["pokemon"]})
+    return {"vault":str(TEAM_VAULT),"teams":teams,"count":len(teams)}
+
+# --- Ladder journal: local snapshots over time ---
+def journal_ladder(formatid="gen9ou", user=None):
+    data=ladder(formatid,top=100); now=time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime())
+    folder=Path(__file__).resolve().parent.parent/"data"/"ladder-journal"; folder.mkdir(parents=True,exist_ok=True)
+    f=folder/f"{to_id(formatid)}.jsonl"
+    with f.open("a",encoding="utf-8") as fh:fh.write(json.dumps({"at":now,"format":formatid,"top":data["top"]})+"\n")
+    result={"at":now,"format":formatid,"snapshot":str(f),"top":data["top"][:10]}
+    if user:
+        result["user"]=[x for x in data["top"] if to_id(x["pseudo"])==to_id(user)]
+    return result
+
+def usage_details(mois, formatid, pokemon):
+    """Full public chaos usage for one Pokémon: moves/items/spreads/teammates/checks."""
+    cache=BASE/"."/"donnees"/"usage-cache"; cache.mkdir(parents=True,exist_ok=True)
+    f=cache/f"{mois}-{formatid}-0.json"
+    if f.exists() and time.time()-f.stat().st_mtime<7*86400:data=json.loads(f.read_text())
+    else:
+        data=fetch_json(f"https://www.smogon.com/stats/{mois}/chaos/{formatid}-0.json",timeout=60);f.write_text(json.dumps(data))
+    mons=data.get("data",{}); key=next((k for k in mons if to_id(k)==to_id(pokemon)),None)
+    if not key:return {"pokemon":pokemon,"obstacle":"not in usage data"}
+    v=mons[key]
+    def top(field,n=10):return sorted(v.get(field,{}).items(),key=lambda kv:-kv[1])[:n]
+    return {"mois":mois,"format":formatid,"pokemon":key,"usage_pct":round(v.get("usage",0)*100,2),
+            "moves":top("Moves"),"items":top("Items"),"abilities":top("Abilities"),"spreads":top("Spreads"),
+            "teammates":top("Teammates"),"checks_counters":top("Checks and Counters")}
+
 if __name__ == "__main__":
     import sys
     cmd = sys.argv[1] if len(sys.argv) > 1 else "banque"
@@ -320,8 +469,25 @@ if __name__ == "__main__":
         print(json.dumps(analyser_replays_locaux(), ensure_ascii=False, indent=1))
     elif cmd == "outils":
         print(json.dumps(inventaire_outils(), ensure_ascii=False, indent=1))
+    elif cmd in ("servers", "list-servers", "serveurs"):
+        print(json.dumps(lister_serveurs(), ensure_ascii=False, indent=1))
     elif cmd in ("rooms", "list-rooms", "salons"):
-        print(json.dumps(lister_salons_publics(), ensure_ascii=False, indent=1))
+        print(json.dumps(lister_salons_publics_serveur(arg or "main"), ensure_ascii=False, indent=1))
+    elif cmd in ("collect-server",):
+        # arg: server[:room]  (custom address may contain ':'; use -- via collecter in UI for those)
+        server, _, room = arg.partition(":")
+        print(json.dumps(collecter_pseudos_serveur(server or "main", room or "all"), ensure_ascii=False, indent=1))
+    elif cmd in ("scout",):
+        print(json.dumps(scout_joueur(arg), ensure_ascii=False, indent=1))
+    elif cmd in ("replay-search", "finder"):
+        # arg: user|opponent|format|pokemon|move
+        parts=(arg.split("|")+[""]*5)[:5]
+        print(json.dumps(rechercher_replays(user=parts[0] or None, opponent=parts[1] or None,
+            formatid=parts[2] or None, pokemon=parts[3] or None, move=parts[4] or None), ensure_ascii=False, indent=1))
+    elif cmd in ("vault", "coffre"):
+        print(json.dumps(coffre_equipes(), ensure_ascii=False, indent=1))
+    elif cmd in ("journal",):
+        print(json.dumps(journal_ladder(arg or "gen9ou"), ensure_ascii=False, indent=1))
     elif cmd in ("collect", "collecter"):
         print(json.dumps(collecter_pseudos(arg or "all"), ensure_ascii=False, indent=1))
     elif cmd in ("ajouter", "add-usernames"):

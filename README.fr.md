@@ -14,3 +14,33 @@ python3 src/showdown_registry_app.py
 
 Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
 Choix de collecte : **tous les salons publics en une fois** par défaut, ou actualisez la liste des salons dans l’onglet Joueurs / Banque et collectez **un salon précis** (`node src/collect_usernames.mjs --list-rooms`, puis `--room lobby`) ; un salon précis reste précis, les joueurs de combats publics ne sont échantillonnés qu’en mode tous salons.
+
+## Serveurs : main, side servers enregistrés et serveurs personnalisés
+
+Le sélecteur de serveur en haut de l'interface est sur **main** par défaut.
+**Actualiser les serveurs** charge tous les side servers enregistrés actifs
+depuis la liste publique officielle, puis choisissez-en un : collecte de
+pseudos, liste des salons et vérification des replays suivent votre choix.
+Vous pouvez aussi saisir votre **adresse personnalisée/non enregistrée**
+(`https://hôte:port`, `hôte:port`, ou URL `ws://`/`wss://`) ; elle reste
+locale et n'est jamais publiée. Les replays des side servers enregistrés sont
+filtrés par leur préfixe dans l'archive publique centrale ; un serveur non
+enregistré peut utiliser `--replay-base` vers son propre hôte de replays.
+
+```bash
+node src/collect_usernames.mjs --list-servers
+node src/collect_usernames.mjs --server dawn --list-rooms
+node src/collect_usernames.mjs --server dawn all
+node src/collect_usernames.mjs --server https://votre-serveur.example:8000 all
+python3 src/ps_replay_downloader.py --verify-all --server dawn --users-file data/usernames.txt
+```
+
+## Replay Finder, Scout, Coffre d'équipes, Journal ladder
+
+Construit à partir de ce que les joueurs compétitifs réclament et que les
+outils natifs ne fournissent pas : **Replay Finder** filtre les replays
+publics par joueur, adversaire, format, Pokémon, move, vainqueur et rating ;
+**Scout** agrège espèces, leads, moves, items révélés et winrate depuis les
+replays publics ; le **Coffre d'équipes** sauvegarde et organise vos équipes
+localement ; le **Journal ladder** photographie les ladders au fil du temps.
+Données publiques seulement, borné, tout reste sur votre machine.

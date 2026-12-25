@@ -14,3 +14,13 @@ python3 src/showdown_registry_app.py
 
 Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
 Escolha de coleta: **todas as salas públicas de uma vez** por padrão, ou atualize a lista de salas em Jogadores / Banco e colete **uma sala precisa** (`node src/collect_usernames.mjs --list-rooms`, depois `--room lobby`); uma sala precisa continua precisa, jogadores de batalhas públicas só são amostrados no modo todas as salas.
+
+## Servidores e novas ferramentas
+
+Seletor de servidor: principal por padrão, servidores laterais registrados ativos da lista oficial, ou seu endereço personalizado/não registrado (`https://host:porta`), apenas local. Coleta, salas e verificação de replays seguem sua escolha. Novas ferramentas: Replay Finder (filtros por jogador, oponente, formato, Pokémon, golpe, vencedor e rating), Scout (equipes reveladas e winrate de replays públicos), Team Vault (backup local de equipes) e Ladder Journal (fotos locais de ladders). Apenas dados públicos.
+
+```bash
+node src/collect_usernames.mjs --list-servers
+node src/collect_usernames.mjs --server dawn all
+node src/collect_usernames.mjs --server https://your-server.example:8000 all
+```

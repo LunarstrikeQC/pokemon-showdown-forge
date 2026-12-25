@@ -148,3 +148,34 @@ dependency, not vendored code.
 Pokémon and Pokémon Showdown are trademarks of their respective owners. This
 is an unofficial fan-made tool, not affiliated with Nintendo, Game Freak,
 Smogon, or Pokémon Showdown.
+
+## Servers: main, registered side servers, and custom servers
+
+The server selector at the top of the interface defaults to **main**. Click
+**Refresh server list** to load every currently active registered side server
+from the official public server list, then pick one — username collection,
+room listing, and replay verification all follow your choice. You can also
+type your own **custom/unregistered server address** (`https://host:port`,
+`host:port`, or a `ws://`/`wss://` URL); it is used locally only and never
+published. Registered side-server replays are filtered by their server prefix
+in the central public replay archive; unregistered servers can point
+`--replay-base` at their own replay host if they expose one.
+
+```bash
+node src/collect_usernames.mjs --list-servers
+node src/collect_usernames.mjs --server dawn --list-rooms
+node src/collect_usernames.mjs --server dawn all
+node src/collect_usernames.mjs --server https://your-server.example:8000 all
+python3 src/ps_replay_downloader.py --verify-all --server dawn --users-file data/usernames.txt
+```
+
+## Replay Finder, Scout, Team Vault, Ladder Journal
+
+Built from what competitive players keep asking for and what the native tools
+don't provide: **Replay Finder** filters public replays by player, opponent,
+format, Pokémon, move, winner and rating (indexing public logs locally);
+**Scout** aggregates a player's revealed species, leads, moves, items and
+winrate from public replays; **Team Vault** backs up and organizes your
+teams locally so a cleared browser never loses them; **Ladder Journal**
+snapshots ladders locally over time. Everything stays public-data-only,
+bounded, and on your machine.

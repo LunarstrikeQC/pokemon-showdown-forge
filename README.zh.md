@@ -14,3 +14,13 @@ python3 src/showdown_registry_app.py
 
 Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
 收集选择：默认**一次收集所有公开房间**，或在“玩家 / 名单”选项卡刷新房间列表后只收集**一个指定房间**（`node src/collect_usernames.mjs --list-rooms`，然后 `--room lobby`）；指定房间保持精确，公开对战玩家仅在全部房间模式下采样。
+
+## 服务器与新工具
+
+服务器选择：默认主服务器；可从官方列表选择活跃的已注册侧服务器，或输入自定义/未注册地址（`https://host:port`，仅本地使用）。收集、房间列表和录像验证都遵循你的选择。新工具：Replay Finder（按玩家、对手、格式、宝可梦、招式、胜者、评分筛选）、Scout（从公开录像汇总已揭示队伍与胜率）、Team Vault（本地备份队伍）、Ladder Journal（本地记录天梯）。仅使用公开数据。
+
+```bash
+node src/collect_usernames.mjs --list-servers
+node src/collect_usernames.mjs --server dawn all
+node src/collect_usernames.mjs --server https://your-server.example:8000 all
+```

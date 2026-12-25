@@ -8,9 +8,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const argv = process.argv.slice(2);
-let mode = 'all';                 // all | rooms | list-rooms
+let mode = 'all';                 // all | rooms | list-rooms | list-servers
 let requestedRooms = [];
 let txtArg = null;
+let serverArg = 'main';           // main | registered id | custom address/URL
+let serverNameArg = null;
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   if (a === 'all' || a === '--all') mode = 'all';
@@ -18,6 +20,9 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--room') { mode = 'rooms'; if (argv[++i]) requestedRooms.push(argv[i]); }
   else if (a === '--rooms') { mode = 'rooms'; if (argv[++i]) requestedRooms.push(...argv[i].split(',')); }
   else if (a === '--output') { txtArg = argv[++i] || null; }
+  else if (a === '--server') { serverArg = argv[++i] || 'main'; }
+  else if (a === '--server-name') { serverNameArg = argv[++i] || null; }
+  else if (a === '--list-servers' || a === 'list-servers') mode = 'list-servers';
   else if (!txtArg && i > 0 && (argv[0] === 'all' || argv[0].includes(','))) txtArg = a; // legacy: all <txt> / room,room <txt>
   else { mode = 'rooms'; requestedRooms.push(...a.split(',')); } // legacy: lobby,tournaments
 }
@@ -32,7 +37,51 @@ const GLOBAL_TIMEOUT_MS = 180000;
 const outDir = path.dirname(new URL(import.meta.url).pathname);
 const dataDir = path.join(outDir, '..', 'data');
 const registryPath = path.join(dataDir, 'username-registry.json');
-const url = 'wss://sim3.psim.us/showdown/websocket';
+
+function decodeEntities(x){return x.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');}
+async function fetchText(url){const r=await fetch(url,{headers:{'User-Agent':'ShowdownRegistryToolkit/1.1 (public data only)'}});if(!r.ok)throw new Error(`HTTP ${r.status} ${url}`);return r.text();}
+async function listRegisteredServers(){
+  const html=await fetchText('https://pokemonshowdown.com/servers/');
+  const active=html.split(/Inactive servers/i)[0];
+  const rows=[]; const re=/<a[^>]+href=\"\/servers\/([a-z0-9-]+)\"[^>]*><strong>([^<]+)<\/strong>\s*<small>\((\d+)\)<\/small>/gi;
+  let m; while((m=re.exec(active))){const id=m[1].toLowerCase();rows.push({id,name:m[2].trim(),users:Number(m[3]),registered:true,url:id==='showdown'?'https://play.pokemonshowdown.com/':`https://${id}.psim.us/`});}
+  if(!rows.some(r=>r.id==='showdown'))rows.unshift({id:'showdown',name:'Smogon University (Main)',users:null,registered:true,url:'https://play.pokemonshowdown.com/'});
+  return rows;
+}
+function customWebSocket(input){
+  let x=String(input).trim();
+  if(!x) throw new Error('empty server address');
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(x)) x='https://'+x;
+  const u=new URL(x);
+  if(u.protocol==='http:')u.protocol='ws:'; else if(u.protocol==='https:')u.protocol='wss:';
+  if(!['ws:','wss:'].includes(u.protocol))throw new Error('server address must be http(s):// or ws(s)://');
+  if(!u.pathname||u.pathname==='/')u.pathname='/showdown/websocket';
+  return u.toString();
+}
+async function resolveServer(input){
+  const raw=String(input||'main').trim();
+  const id=raw.toLowerCase();
+  if(['main','showdown','play.pokemonshowdown.com','https://play.pokemonshowdown.com','https://play.pokemonshowdown.com/'].includes(id))
+    return {id:'showdown',name:serverNameArg||'Smogon University (Main)',registered:true,websocket:'wss://sim3.psim.us/showdown/websocket',url:'https://play.pokemonshowdown.com/'};
+  if(/^[a-z0-9-]+$/.test(id)){
+    // Registered side server: official crossdomain config resolves its real host/port.
+    const html=await fetchText(`https://play.pokemonshowdown.com/crossdomain.php?host=${id}.psim.us`);
+    const m=html.match(/data-config="([^"]+)"/);
+    if(!m)throw new Error(`registered server not found: ${id}`);
+    const cfg=JSON.parse(decodeEntities(m[1]));
+    if(cfg.banned)throw new Error(`registered server is banned: ${id}`);
+    const port=Number(cfg.port||8000);
+    const scheme=port===443?'wss':'ws';
+    const host=String(cfg.host);
+    const websocket=`${scheme}://${host}${port===443?'':':'+port}/showdown/websocket`;
+    return {id:cfg.id||id,name:serverNameArg||id,registered:!!cfg.registered,host,port,altport:cfg.altport||null,websocket,url:`https://${id}.psim.us/`};
+  }
+  const websocket=customWebSocket(raw);
+  const u=new URL(websocket);
+  return {id:toID(serverNameArg||u.hostname)||'custom',name:serverNameArg||u.hostname,registered:false,custom:true,host:u.hostname,port:u.port?Number(u.port):(u.protocol==='wss:'?443:80),websocket,url:raw};
+}
+let serverInfo=null;
+let url=null;
 const found = new Map(); // userid -> {pseudo, rank, rooms:Set}
 const roomStats = new Map(); // roomid -> {title, users, status}
 let usercount = null;
@@ -60,12 +109,13 @@ function parseUsers(room, payload){
   return count;
 }
 
-const ws = new WebSocket(url);
+let ws=null;
 const pending = new Map(); // roomid -> resolve
 let roomsList = null;
 let resolveRooms;
 const roomsPromise = new Promise(r=>resolveRooms=r);
 
+function attachHandlers(){
 ws.onmessage = (ev) => {
   const text = String(ev.data);
   let room = 'lobby';
@@ -109,6 +159,7 @@ ws.onmessage = (ev) => {
 };
 ws.onerror = () => { stopped = stopped || 'erreur websocket'; resolveRooms(null); for (const [,r] of pending) r('error'); pending.clear(); };
 ws.onclose = () => { for (const [,r] of pending) r('closed'); pending.clear(); };
+}
 
 function send(s){ if (ws.readyState === 1) ws.send(s); }
 
@@ -125,6 +176,13 @@ async function joinRoom(roomid){
 }
 
 async function main(){
+  if(mode==='list-servers'){
+    const servers=await listRegisteredServers();
+    console.log(JSON.stringify({status:'ok',mode:'list-servers',source:'https://pokemonshowdown.com/servers/',servers_total:servers.length,servers},null,2));
+    return;
+  }
+  serverInfo=await resolveServer(serverArg); url=serverInfo.websocket;
+  ws=new WebSocket(url); attachHandlers();
   await new Promise((res, rej)=>{
     const t = setTimeout(()=>rej(new Error('connexion timeout')), 15000);
     ws.onopen = ()=>{ clearTimeout(t); res(); };
@@ -209,12 +267,14 @@ async function main(){
   if (fs.existsSync(registryPath)) registry = JSON.parse(fs.readFileSync(registryPath,'utf8'));
   let added = 0; const newPseudos = [];
   for (const [id, u] of found){
-    if (!registry.pseudos[id]){ registry.pseudos[id]={pseudo:u.pseudo, first_seen:now, source: mode==='all' ? 'all-rooms-extraction' : 'selected-rooms-extraction'}; added++; newPseudos.push({pseudo:u.pseudo, rooms:[...u.rooms]}); }
-    registry.pseudos[id].last_seen = now;
-    registry.pseudos[id].rooms = [...new Set([...(registry.pseudos[id].rooms||[]), ...u.rooms])];
+    const key=`${serverInfo.id}:${id}`;
+    if (!registry.pseudos[key]){ registry.pseudos[key]={pseudo:u.pseudo, server:serverInfo.id, first_seen:now, source: mode==='all' ? 'all-rooms-extraction' : 'selected-rooms-extraction'}; added++; newPseudos.push({pseudo:u.pseudo, server:serverInfo.id, rooms:[...u.rooms]}); }
+    registry.pseudos[key].last_seen = now;
+    registry.pseudos[key].rooms = [...new Set([...(registry.pseudos[key].rooms||[]), ...u.rooms])];
   }
   const summary = {
-    at: now, status: stopped ? 'stopped' : 'ok', mode: mode==='all' ? 'all-public-rooms' : 'rooms:'+arg,
+    at: now, status: stopped ? 'stopped' : 'ok', server: serverInfo,
+    mode: mode==='all' ? 'all-public-rooms' : 'rooms:'+arg,
     selection: mode==='all' ? 'all' : targets.map(t=>t.id),
     rooms_enumerated: enumerated, rooms_attempted: targets.length,
     rooms_ok: okRooms.length, rooms_failed: failedRooms.length, failed: failedRooms,
@@ -241,4 +301,4 @@ async function main(){
   process.exit(okRooms.length ? 0 : 1);
 }
 
-main().catch(e=>{ console.error(JSON.stringify({status:'error', error:String(e.message||e)})); try{ws.close();}catch{} process.exit(1); });
+main().catch(e=>{ console.error(JSON.stringify({status:'error', server:serverArg, error:String(e.message||e)})); try{ws&&ws.close();}catch{} process.exit(1); });
