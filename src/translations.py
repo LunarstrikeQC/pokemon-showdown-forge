@@ -27,6 +27,8 @@ STRINGS = {
  'calculate': {'en': 'Calculate (@smogon/calc)', 'fr': 'Calculer (@smogon/calc)', 'es': 'Calcular (@smogon/calc)', 'de': 'Berechnen (@smogon/calc)', 'it': 'Calcola (@smogon/calc)', 'pt': 'Calcular (@smogon/calc)', 'ja': '計算（@smogon/calc）', 'zh': '计算（@smogon/calc）'},
  'speed_tiers': {'en': 'Speed tiers', 'fr': 'Paliers de vitesse', 'es': 'Niveles de velocidad', 'de': 'Geschwindigkeitsstufen', 'it': 'Livelli di velocità', 'pt': 'Níveis de velocidade', 'ja': '素早さランク', 'zh': '速度档位'},
  'inventory_licenses': {'en': 'Inventory + licenses', 'fr': 'Inventaire + licences', 'es': 'Inventario + licencias', 'de': 'Inventar + Lizenzen', 'it': 'Inventario + licenze', 'pt': 'Inventário + licenças', 'ja': '一覧＋ライセンス', 'zh': '清单＋许可证'},
+ 'add_usernames_label': {'en': 'Add usernames (one, comma-separated, or one per line):', 'fr': 'Ajouter des pseudos (un, séparés par des virgules, ou un par ligne) :', 'es': 'Añadir usuarios (uno, separados por comas o uno por línea):', 'de': 'Benutzernamen hinzufügen (einer, durch Kommas getrennt oder einer pro Zeile):', 'it': 'Aggiungi utenti (uno, separati da virgole o uno per riga):', 'pt': 'Adicionar usuários (um, separados por vírgulas ou um por linha):', 'ja': 'ユーザー名を追加（1件、カンマ区切り、または1行に1件）：', 'zh': '添加用户名（单个、逗号分隔或每行一个）：'},
+ 'add_usernames_button': {'en': 'Add to usernames.txt (deduplicated)', 'fr': 'Ajouter à usernames.txt (dédoublonné)', 'es': 'Añadir a usernames.txt (sin duplicados)', 'de': 'Zu usernames.txt hinzufügen (dedupliziert)', 'it': 'Aggiungi a usernames.txt (senza duplicati)', 'pt': 'Adicionar a usernames.txt (sem duplicados)', 'ja': 'usernames.txtに追加（重複なし）', 'zh': '添加到 usernames.txt（去重）'},
 }
 
 def t(key, lang='en'):

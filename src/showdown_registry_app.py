@@ -116,6 +116,21 @@ class App(tk.Tk):
         ttk.Button(haut, text="Profil (replays publics)", command=lambda: self.lancer(z, lambda: core.profil_joueur(self.pseudo.get().strip()))).pack(side="left")
         ttk.Button(haut, text="Chercher dans la banque", command=lambda: self.lancer(z, lambda: core.chercher_pseudo(self.pseudo.get().strip()))).pack(side="left")
         ttk.Button(haut, text="État de la banque", command=lambda: self.lancer(z, core.banque)).pack(side="left")
+        # Manual entry: one username, several comma-separated, or one per line.
+        # The French texts below are translation keys (see translations.py).
+        ajout = ttk.Frame(f); ajout.pack(fill="x", pady=(6, 0), before=z)
+        ttk.Label(ajout, text="Ajouter des pseudos (un, séparés par des virgules, ou un par ligne) :").pack(anchor="w")
+        self.nouveaux_pseudos = scrolledtext.ScrolledText(
+            ajout, height=3, wrap="word", font=("Monospace", 10),
+            bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat")
+        self.nouveaux_pseudos.pack(fill="x")
+        def ajouter():
+            # Read/clear the widget on the UI thread; only file work runs async.
+            saisie = self.nouveaux_pseudos.get("1.0", "end")
+            self.nouveaux_pseudos.delete("1.0", "end")
+            self.lancer(z, lambda: core.ajouter_pseudos(saisie))
+        ttk.Button(ajout, text="Ajouter à usernames.txt (dédoublonné)",
+                   command=ajouter).pack(anchor="w", pady=(4, 6))
         self.lancer(z, core.banque)
 
     def onglet_replays(self, nb):

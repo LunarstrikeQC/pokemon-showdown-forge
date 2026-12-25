@@ -2,7 +2,7 @@
 
 Strumento desktop gratuito e open-source per giocatori competitivi di Pokémon Showdown. Solo dati pubblici.
 
-Lista utenti **vuota** di fabbrica: crea la tua con `src/collect_usernames.mjs` (stanze pubbliche, ospite, sola lettura) in `data/usernames.txt`. Pulsante **Verifica TUTTI gli utenti → ZIP**: controlla ogni utente uno per uno su replay.pokemonshowdown.com e scarica tutti i suoi replay pubblici in un unico ZIP, destinazione a scelta o cartella **Download** predefinita, barra di avanzamento, concorrenza limitata, deduplicazione, arresto immediato su 403/429, conservazione locale 60 giorni. Inoltre: profili, analisi replay locali, classifiche, uso Smogon, analisi paste, calcolatore danni, livelli di velocità. Interfaccia in 8 lingue, inglese predefinito.
+Lista utenti **vuota** di fabbrica: crea la tua con `src/collect_usernames.mjs` (stanze pubbliche, ospite, sola lettura) in `data/usernames.txt`. Puoi anche inserire o incollare un utente, più utenti separati da virgole o uno per riga nella scheda Giocatori / Banca e aggiungerli a `data/usernames.txt` senza duplicati. Pulsante **Verifica TUTTI gli utenti → ZIP**: controlla ogni utente uno per uno su replay.pokemonshowdown.com e scarica tutti i suoi replay pubblici in un unico ZIP, destinazione a scelta o cartella **Download** predefinita, barra di avanzamento, concorrenza limitata, deduplicazione, arresto immediato su 403/429, conservazione locale 60 giorni. Inoltre: profili, analisi replay locali, classifiche, uso Smogon, analisi paste, calcolatore danni, livelli di velocità. Interfaccia in 8 lingue, inglese predefinito.
 
 ## Installation / Install
 

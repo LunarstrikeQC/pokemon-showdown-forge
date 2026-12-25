@@ -18,6 +18,10 @@ The desktop interface ships in the same 8 languages (EN default, FR, ES, DE, IT,
   (main + side rooms), reads the connected usernames, samples public battles,
   deduplicates everything, and writes/updates your `data/usernames.txt`.
   Run it whenever you want to grow your list; each run only adds new names.
+- **Manual username entry** — in the Players / Bank tab, type or paste one
+  username, several comma-separated usernames, or one username per line, then
+  click **Add to usernames.txt (deduplicated)**. Existing names are kept and
+  duplicates are ignored using Showdown's normalized username ID.
 - **Verify ALL usernames → one ZIP** — one button checks every username in
   your list, one by one, on <https://replay.pokemonshowdown.com/>, and
   downloads **all of their public replays** into a **single ZIP file**

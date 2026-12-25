@@ -11,6 +11,8 @@ OUTILS = BASE / "tools"
 BANQUE = BASE / "username-bank" / "usernames.txt"
 PSEUDOS_TXT = BASE / "ps-replay-downloader" / "donnees" / "pseudos.txt"
 BACKUP = BASE / "ps-replay-downloader" / "donnees" / "pseudos-backup.txt"
+# Public toolkit list: data/usernames.txt next to src/, regardless of cwd.
+LISTE_PSEUDOS = Path(__file__).resolve().parent.parent / "data" / "usernames.txt"
 
 def fetch_json(url, timeout=20):
     derniere = None
@@ -130,6 +132,66 @@ def analyser_paste(texte):
     return {"pokemon": len(sets), "sets": sets,
             "moves_uniques": sorted({m for s in sets for m in s["moves"]})}
 
+def analyser_saisie_pseudos(texte):
+    """Parse usernames entered one by one, comma-separated, or one per line.
+
+    Semicolons and tabs are accepted as separators too. Display spelling is
+    preserved; deduplication uses Showdown's normalized ID (lowercase,
+    alphanumeric only), so ``Some User``, ``someuser`` and ``SOME-USER``
+    count as the same username.
+    """
+    pseudos, invalides, vus = [], [], set()
+    for morceau in re.split(r"[,;\t\r\n]+", texte or ""):
+        pseudo = " ".join(morceau.strip().strip("\"'").split())
+        if not pseudo:
+            continue
+        identifiant = to_id(pseudo)
+        if not identifiant:
+            invalides.append(pseudo)
+        elif identifiant not in vus:
+            vus.add(identifiant)
+            pseudos.append(pseudo)
+    return {"pseudos": pseudos, "invalides": invalides}
+
+
+def ajouter_pseudos(texte, chemin=None):
+    """Add one or many usernames to usernames.txt, deduplicated by Showdown ID."""
+    chemin = Path(chemin) if chemin else LISTE_PSEUDOS
+    existants, vus = [], set()
+    if chemin.exists():
+        for ligne in chemin.read_text(encoding="utf-8", errors="replace").splitlines():
+            pseudo = " ".join(ligne.strip().split())
+            identifiant = to_id(pseudo)
+            if pseudo and identifiant and identifiant not in vus:
+                vus.add(identifiant)
+                existants.append(pseudo)
+
+    analyse = analyser_saisie_pseudos(texte)
+    ajoutes, doublons = [], []
+    for pseudo in analyse["pseudos"]:
+        identifiant = to_id(pseudo)
+        if identifiant in vus:
+            doublons.append(pseudo)
+        else:
+            vus.add(identifiant)
+            existants.append(pseudo)
+            ajoutes.append(pseudo)
+
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    contenu = "\n".join(existants) + ("\n" if existants else "")
+    temporaire = chemin.with_name(chemin.name + ".tmp")
+    temporaire.write_text(contenu, encoding="utf-8")
+    temporaire.replace(chemin)
+    return {
+        "fichier": str(chemin),
+        "ajoutes": ajoutes,
+        "nombre_ajoutes": len(ajoutes),
+        "doublons_ignores": doublons,
+        "invalides_ignores": analyse["invalides"],
+        "total": len(existants),
+    }
+
+
 def banque():
     out = {}
     for nom, p in [("banque_15min", BANQUE), ("pseudos_txt", PSEUDOS_TXT), ("backup", BACKUP)]:
@@ -192,5 +254,10 @@ if __name__ == "__main__":
         print(json.dumps(analyser_replays_locaux(), ensure_ascii=False, indent=1))
     elif cmd == "outils":
         print(json.dumps(inventaire_outils(), ensure_ascii=False, indent=1))
+    elif cmd in ("ajouter", "add-usernames"):
+        # Names may be passed as one comma-separated argument or piped on stdin,
+        # one per line. They are deduplicated into data/usernames.txt.
+        saisie = arg if arg else sys.stdin.read()
+        print(json.dumps(ajouter_pseudos(saisie), ensure_ascii=False, indent=1))
     else:
         print(json.dumps(banque(), ensure_ascii=False, indent=1))
