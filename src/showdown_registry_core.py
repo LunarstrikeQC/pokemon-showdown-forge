@@ -14,6 +14,7 @@ BACKUP = BASE / "ps-replay-downloader" / "donnees" / "pseudos-backup.txt"
 # Public toolkit list: data/usernames.txt next to src/, regardless of cwd.
 LISTE_PSEUDOS = Path(__file__).resolve().parent.parent / "data" / "usernames.txt"
 REPLAYS_DIR = Path(__file__).resolve().parent.parent / "data" / "replays"
+COLLECTEUR = Path(__file__).resolve().parent / "collect_usernames.mjs"
 
 def fetch_json(url, timeout=20):
     derniere = None
@@ -211,6 +212,52 @@ def ajouter_pseudos(texte, chemin=None):
     }
 
 
+def _lancer_collecteur(arguments, timeout=240):
+    """Run the guest, read-only username collector and parse its JSON summary.
+
+    The summary contains counts and room metadata only, never a username list.
+    Collected names are written locally to data/usernames.txt (git-ignored).
+    """
+    out = subprocess.run(["node", str(COLLECTEUR), *arguments],
+                         capture_output=True, text=True, timeout=timeout)
+    texte = (out.stdout or "").strip()
+    try:
+        resultat = json.loads(texte)
+    except Exception:
+        raise RuntimeError((out.stderr or texte or "collecteur sans réponse").strip()[-500:])
+    if out.returncode != 0:
+        raise RuntimeError(resultat.get("error") or f"collecteur: code {out.returncode}")
+    return resultat
+
+
+def lister_salons_publics():
+    """List every public room (main + side rooms) the user can choose from."""
+    return _lancer_collecteur(["--list-rooms"], timeout=60)
+
+
+def collecter_pseudos(selection="all"):
+    """Collect connected usernames from all public rooms, or precise room(s).
+
+    ``selection`` is ``"all"`` (default: every public room in one run), one
+    room id/title, several comma-separated rooms, or a list/tuple of rooms.
+    A precise room choice stays precise: public-battle players are only
+    sampled in all-rooms mode. Names are unioned/deduplicated locally into
+    data/usernames.txt; nothing is uploaded.
+    """
+    if selection is None or (isinstance(selection, str) and selection.strip().lower() in ("", "all", "*")):
+        return _lancer_collecteur(["all"])
+    if isinstance(selection, (list, tuple, set)):
+        salons = [str(x).strip() for x in selection if str(x).strip()]
+    else:
+        salons = [x.strip() for x in re.split(r"[,;\n]+", str(selection)) if x.strip()]
+    salons = [s for s in salons if to_id(s)][:150]
+    if not salons:
+        raise ValueError("aucun salon précis demandé")
+    if len(salons) == 1:
+        return _lancer_collecteur(["--room", salons[0]])
+    return _lancer_collecteur(["--rooms", ",".join(salons)])
+
+
 def banque():
     out = {}
     for nom, p in [("banque_15min", BANQUE), ("pseudos_txt", PSEUDOS_TXT), ("backup", BACKUP)]:
@@ -273,6 +320,10 @@ if __name__ == "__main__":
         print(json.dumps(analyser_replays_locaux(), ensure_ascii=False, indent=1))
     elif cmd == "outils":
         print(json.dumps(inventaire_outils(), ensure_ascii=False, indent=1))
+    elif cmd in ("rooms", "list-rooms", "salons"):
+        print(json.dumps(lister_salons_publics(), ensure_ascii=False, indent=1))
+    elif cmd in ("collect", "collecter"):
+        print(json.dumps(collecter_pseudos(arg or "all"), ensure_ascii=False, indent=1))
     elif cmd in ("ajouter", "add-usernames"):
         # Names may be passed as one comma-separated argument or piped on stdin,
         # one per line. They are deduplicated into data/usernames.txt.

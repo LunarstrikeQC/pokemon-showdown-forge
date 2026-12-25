@@ -13,3 +13,4 @@ python3 src/showdown_registry_app.py
 ```
 
 Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
+Choix de collecte : **tous les salons publics en une fois** par défaut, ou actualisez la liste des salons dans l’onglet Joueurs / Banque et collectez **un salon précis** (`node src/collect_usernames.mjs --list-rooms`, puis `--room lobby`) ; un salon précis reste précis, les joueurs de combats publics ne sont échantillonnés qu’en mode tous salons.

@@ -13,3 +13,4 @@ python3 src/showdown_registry_app.py
 ```
 
 Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
+Sammelwahl: standardmäßig **alle öffentlichen Räume in einem Lauf**, oder Raumliste im Tab Spieler / Bank aktualisieren und **einen bestimmten Raum** sammeln (`node src/collect_usernames.mjs --list-rooms`, dann `--room lobby`); ein bestimmter Raum bleibt präzise, Spieler öffentlicher Kämpfe werden nur im Alle-Räume-Modus abgetastet.

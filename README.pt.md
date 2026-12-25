@@ -13,3 +13,4 @@ python3 src/showdown_registry_app.py
 ```
 
 Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
+Escolha de coleta: **todas as salas públicas de uma vez** por padrão, ou atualize a lista de salas em Jogadores / Banco e colete **uma sala precisa** (`node src/collect_usernames.mjs --list-rooms`, depois `--room lobby`); uma sala precisa continua precisa, jogadores de batalhas públicas só são amostrados no modo todas as salas.

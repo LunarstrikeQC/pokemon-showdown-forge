@@ -18,6 +18,10 @@ The desktop interface ships in the same 8 languages (EN default, FR, ES, DE, IT,
   (main + side rooms), reads the connected usernames, samples public battles,
   deduplicates everything, and writes/updates your `data/usernames.txt`.
   Run it whenever you want to grow your list; each run only adds new names.
+  **Your choice:** collect **all public rooms in one run** (the default), or
+  refresh the public-room list in the Players / Bank tab and collect **one
+  precise room** instead. A precise room stays precise — public-battle
+  players are only sampled in all-rooms mode.
 - **Manual username entry** — in the Players / Bank tab, type or paste one
   username, several comma-separated usernames, or one username per line, then
   click **Add to usernames.txt (deduplicated)**. Existing names are kept and
@@ -95,7 +99,12 @@ Command line:
 ```bash
 # 1. Build your username list from public rooms (guest, read-only)
 node src/collect_usernames.mjs all
-#    -> writes/updates data/usernames.txt (union, deduplicated)
+#    -> ALL public rooms (main + side rooms) in one run, writes/updates
+#       data/usernames.txt (union, deduplicated)
+node src/collect_usernames.mjs --list-rooms
+#    -> list the public rooms you can choose from (ids, titles, counts)
+node src/collect_usernames.mjs --room lobby
+#    -> one precise room only (several: --rooms lobby,tournaments)
 
 # 2. Verify every username and download all their public replays into one ZIP
 python3 src/ps_replay_downloader.py --verify-all \

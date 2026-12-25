@@ -13,3 +13,4 @@ python3 src/showdown_registry_app.py
 ```
 
 Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
+収集の選択：既定では**すべての公開ルームを一度に**収集。またはプレイヤー／バンクタブでルーム一覧を更新し、**特定のルームだけ**を収集できます（`node src/collect_usernames.mjs --list-rooms`、次に `--room lobby`）。特定ルームはそのまま正確で、公開バトルのプレイヤーは全ルームモードでのみ抽出されます。

@@ -13,3 +13,4 @@ python3 src/showdown_registry_app.py
 ```
 
 Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
+Scelta di raccolta: **tutte le stanze pubbliche in una volta** per impostazione predefinita, oppure aggiorna l’elenco stanze in Giocatori / Banca e raccogli **una stanza precisa** (`node src/collect_usernames.mjs --list-rooms`, poi `--room lobby`); una stanza precisa resta precisa, i giocatori delle battaglie pubbliche sono campionati solo in modalità tutte le stanze.

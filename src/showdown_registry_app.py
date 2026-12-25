@@ -90,6 +90,8 @@ class App(tk.Tk):
             try: self._nb.tab(i, text=self.i18n.t(k, lang))
             except Exception: pass
         self.lang_label.configure(text=self.i18n.t("language", lang))
+        if hasattr(self, "_maj_valeurs_collecte"):
+            self._maj_valeurs_collecte(lang)
 
     def zone(self, parent):
         z = scrolledtext.ScrolledText(parent, wrap="word", font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat")
@@ -116,6 +118,54 @@ class App(tk.Tk):
         ttk.Button(haut, text="Profil (replays publics)", command=lambda: self.lancer(z, lambda: core.profil_joueur(self.pseudo.get().strip()))).pack(side="left")
         ttk.Button(haut, text="Chercher dans la banque", command=lambda: self.lancer(z, lambda: core.chercher_pseudo(self.pseudo.get().strip()))).pack(side="left")
         ttk.Button(haut, text="État de la banque", command=lambda: self.lancer(z, core.banque)).pack(side="left")
+        # Collector choice: ALL public rooms in one run (default), or one
+        # precise room picked from the refreshed public-room list.
+        collecte = ttk.Frame(f); collecte.pack(fill="x", pady=(6, 0), before=z)
+        ttk.Label(collecte, text="Collecter les pseudos connectés (invité, lecture seule) :").pack(anchor="w")
+        ligne_collecte = ttk.Frame(collecte); ligne_collecte.pack(fill="x")
+        self.salons_publics = []
+        self.collect_selection = "all"
+        self.collect_box = ttk.Combobox(ligne_collecte, state="readonly", width=46)
+        self.collect_box.pack(side="left")
+        def valeurs_collecte(lang):
+            import translations as i18n
+            valeurs = [i18n.t("collect_all_rooms", lang)]
+            for salon in self.salons_publics:
+                titre = salon.get("title") or salon.get("id")
+                compte = salon.get("userCount")
+                valeurs.append(f"{titre} ({compte})" if compte is not None else titre)
+            return valeurs
+        def maj_valeurs_collecte(lang=None):
+            lang = lang or getattr(self, "lang", "en")
+            index = self.collect_box.current()
+            if index < 0: index = 0
+            self.collect_box.configure(values=valeurs_collecte(lang))
+            self.collect_box.current(min(index, len(self.salons_publics)))
+        self._maj_valeurs_collecte = maj_valeurs_collecte
+        maj_valeurs_collecte("fr")
+        def choix_collecte(_event=None):
+            index = self.collect_box.current()
+            self.collect_selection = "all" if index <= 0 else self.salons_publics[index - 1]["id"]
+        self.collect_box.bind("<<ComboboxSelected>>", choix_collecte)
+        def actualiser_salons():
+            self.afficher(z, "En cours…")
+            def run():
+                try:
+                    res = core.lister_salons_publics()
+                    self.salons_publics = res.get("rooms", [])
+                    def maj():
+                        maj_valeurs_collecte()
+                        self.collect_box.current(0); choix_collecte()
+                        self.afficher(z, res)
+                    self.after(0, maj)
+                except Exception as e:
+                    self.after(0, lambda: self.afficher(z, f"Obstacle : {e}"))
+            threading.Thread(target=run, daemon=True).start()
+        ttk.Button(ligne_collecte, text="Actualiser la liste des salons",
+                   command=actualiser_salons).pack(side="left", padx=(6, 0))
+        ttk.Button(ligne_collecte, text="Collecter les pseudos",
+                   command=lambda: self.lancer(z, lambda: core.collecter_pseudos(self.collect_selection))).pack(side="left", padx=(6, 0))
+        ttk.Label(collecte, text="Par défaut : tous les salons publics en une fois. Actualisez la liste, puis choisissez un salon précis si vous préférez.").pack(anchor="w", pady=(2, 6))
         # Manual entry: one username, several comma-separated, or one per line.
         # The French texts below are translation keys (see translations.py).
         ajout = ttk.Frame(f); ajout.pack(fill="x", pady=(6, 0), before=z)

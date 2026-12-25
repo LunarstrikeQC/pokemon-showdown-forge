@@ -7,7 +7,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const arg = process.argv[2] || 'all';
+const argv = process.argv.slice(2);
+let mode = 'all';                 // all | rooms | list-rooms
+let requestedRooms = [];
+let txtArg = null;
+for (let i = 0; i < argv.length; i++) {
+  const a = argv[i];
+  if (a === 'all' || a === '--all') mode = 'all';
+  else if (a === '--list-rooms' || a === 'list-rooms' || a === '--rooms-list') mode = 'list-rooms';
+  else if (a === '--room') { mode = 'rooms'; if (argv[++i]) requestedRooms.push(argv[i]); }
+  else if (a === '--rooms') { mode = 'rooms'; if (argv[++i]) requestedRooms.push(...argv[i].split(',')); }
+  else if (a === '--output') { txtArg = argv[++i] || null; }
+  else if (!txtArg && i > 0 && (argv[0] === 'all' || argv[0].includes(','))) txtArg = a; // legacy: all <txt> / room,room <txt>
+  else { mode = 'rooms'; requestedRooms.push(...a.split(',')); } // legacy: lobby,tournaments
+}
+requestedRooms = [...new Set(requestedRooms.map(x=>String(x).trim()).filter(Boolean))];
+const arg = mode === 'all' ? 'all' : requestedRooms.join(',');
 const MAX_ROOMS = 150;          // plafond salons par run
 const BATCH = 1;                // séquentiel : lots de 5 saturent la file de jonction (38 timeouts prouvés)
 const PAUSE_MS = 300;           // pause entre lots
@@ -15,7 +30,8 @@ const ROOM_TIMEOUT_MS = 6000;   // attente |users| par salon
 const GLOBAL_TIMEOUT_MS = 180000;
 
 const outDir = path.dirname(new URL(import.meta.url).pathname);
-const registryPath = path.join(outDir, 'username-registry.json');
+const dataDir = path.join(outDir, '..', 'data');
+const registryPath = path.join(dataDir, 'username-registry.json');
 const url = 'wss://sim3.psim.us/showdown/websocket';
 const found = new Map(); // userid -> {pseudo, rank, rooms:Set}
 const roomStats = new Map(); // roomid -> {title, users, status}
@@ -114,24 +130,48 @@ async function main(){
     ws.onopen = ()=>{ clearTimeout(t); res(); };
   });
 
-  let targets = []; // {id, title}
-  if (arg !== 'all'){
-    targets = arg.split(',').filter(Boolean).map(id=>({id:toID(id), title:id}));
-  } else {
+  async function enumeratePublicRooms(){
     send('|/cmd rooms');
     const data = await Promise.race([roomsPromise, sleep(15000).then(()=>null)]);
     if (!data || !Array.isArray(data.chat)) throw new Error('énumération /cmd rooms sans réponse');
     usercount = data.userCount ?? usercount;
     battleCount = data.battleCount ?? null;
-    const seen = new Set();
+    const rooms = [], seen = new Set();
     for (const room of data.chat){
       const id = toID(room.title);
-      if (id && !seen.has(id)){ seen.add(id); targets.push({id, title:room.title, section:room.section||null, userCount:room.userCount??null}); }
+      if (id && !seen.has(id)){ seen.add(id); rooms.push({id, title:room.title, section:room.section||null, userCount:room.userCount??null}); }
       for (const sub of (room.subRooms || [])){
         const sid = toID(sub);
-        if (sid && !seen.has(sid)){ seen.add(sid); targets.push({id:sid, title:sub, parent:id, section:room.section||null}); }
+        if (sid && !seen.has(sid)){ seen.add(sid); rooms.push({id:sid, title:sub, parent:id, section:room.section||null, userCount:null}); }
       }
     }
+    return rooms;
+  }
+
+  if (mode === 'list-rooms'){
+    const rooms = await enumeratePublicRooms();
+    console.log(JSON.stringify({status:'ok', mode:'list-rooms', rooms_total:rooms.length,
+      usercount, battleCount, rooms}, null, 2));
+    try{ ws.close(); }catch{}
+    return;
+  }
+
+  let targets = []; // {id, title}
+  if (mode === 'rooms'){
+    if (!requestedRooms.length) throw new Error('aucun salon précis demandé');
+    // Resolve titles/ids against the public list when possible, so a precise
+    // choice from the UI list keeps its real title; unknown ids are still tried.
+    let known = new Map();
+    try { known = new Map((await enumeratePublicRooms()).map(r=>[r.id, r])); } catch {}
+    const seen = new Set();
+    for (const requested of requestedRooms){
+      const id = toID(requested);
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      targets.push(known.get(id) || {id, title:requested});
+    }
+  } else {
+    targets = await enumeratePublicRooms();
   }
   const enumerated = targets.length;
   targets = targets.slice(0, MAX_ROOMS);
@@ -152,8 +192,9 @@ async function main(){
     await sleep(800);
     await joinRoom(t.id);
   }
-  // Joueurs des combats publics (échantillon roomlist, p1/p2, sans joindre les combats)
-  if (!stopped){
+  // Joueurs des combats publics (échantillon roomlist, p1/p2, sans joindre les combats).
+  // All-rooms mode only: a precise room choice must stay precise.
+  if (mode === 'all' && !stopped){
     const p = new Promise(r=>pending.set('__roomlist', r));
     send('|/query roomlist');
     await Promise.race([p, sleep(10000)]);
@@ -168,12 +209,13 @@ async function main(){
   if (fs.existsSync(registryPath)) registry = JSON.parse(fs.readFileSync(registryPath,'utf8'));
   let added = 0; const newPseudos = [];
   for (const [id, u] of found){
-    if (!registry.pseudos[id]){ registry.pseudos[id]={pseudo:u.pseudo, first_seen:now, source:'all-rooms-extraction'}; added++; newPseudos.push({pseudo:u.pseudo, rooms:[...u.rooms]}); }
+    if (!registry.pseudos[id]){ registry.pseudos[id]={pseudo:u.pseudo, first_seen:now, source: mode==='all' ? 'all-rooms-extraction' : 'selected-rooms-extraction'}; added++; newPseudos.push({pseudo:u.pseudo, rooms:[...u.rooms]}); }
     registry.pseudos[id].last_seen = now;
     registry.pseudos[id].rooms = [...new Set([...(registry.pseudos[id].rooms||[]), ...u.rooms])];
   }
   const summary = {
-    at: now, status: stopped ? 'stopped' : 'ok', mode: arg==='all' ? 'all-public-rooms' : 'rooms:'+arg,
+    at: now, status: stopped ? 'stopped' : 'ok', mode: mode==='all' ? 'all-public-rooms' : 'rooms:'+arg,
+    selection: mode==='all' ? 'all' : targets.map(t=>t.id),
     rooms_enumerated: enumerated, rooms_attempted: targets.length,
     rooms_ok: okRooms.length, rooms_failed: failedRooms.length, failed: failedRooms,
     usercount, battleCount, battle_new_users: battleUsers, extracted: found.size, added,
@@ -183,11 +225,12 @@ async function main(){
       .sort((a,b)=>b[1].users-a[1].users).slice(0,10).map(([id,r])=>({id, title:r.title, users:r.users})),
   };
   registry.runs.push(summary);
-  if (newPseudos.length) fs.appendFileSync(path.join(outDir,'username-journal.jsonl'),
+  if (newPseudos.length) fs.mkdirSync(dataDir,{recursive:true}); fs.appendFileSync(path.join(dataDir,'username-journal.jsonl'),
     JSON.stringify({at:now, added:newPseudos.length, pseudos:newPseudos})+'\n');
+  fs.mkdirSync(dataDir,{recursive:true});
   fs.writeFileSync(registryPath, JSON.stringify(registry,null,2));
   // Liste vide au depart, constituee par l'utilisateur : usernames.txt (union, dedup)
-  const txtPath = process.argv[3] || path.join(outDir, '..', 'data', 'usernames.txt');
+  const txtPath = txtArg || path.join(dataDir, 'usernames.txt');
   fs.mkdirSync(path.dirname(txtPath), {recursive:true});
   const existing = fs.existsSync(txtPath) ? fs.readFileSync(txtPath,'utf8').split(/\r?\n/).map(x=>x.trim()).filter(Boolean) : [];
   const all = [...new Map([...existing, ...Object.values(registry.pseudos).map(u=>u.pseudo)].map(n=>[n.toLowerCase(),n])).values()].sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
