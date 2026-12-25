@@ -315,9 +315,9 @@ def main():
             k=re.sub(r"[^a-z0-9]","",u.lower())
             if k and k not in _seen_u: _seen_u.add(k); users.append(u)
         if a.max_users: users=users[:a.max_users]
-        downloads=pathlib.Path.home()/"Téléchargements"
-        if not downloads.exists(): downloads=pathlib.Path.home()/"Downloads"
-        zip_out=a.zip_out or str(downloads/("replays-showdown-"+time.strftime("%Y-%m-%d")+".zip"))
+        if not a.zip_out:
+            print(json.dumps({"erreur":"aucune destination choisie: telechargement annule, aucun ZIP cree"})); return
+        zip_out=a.zip_out
         m=verify_all_zip(users, zip_out, a.out, per_user=a.per_user if a.per_user!=2 else 0,
                          global_cap=a.global_cap if a.global_cap!=300 else 20000,
                          workers=a.workers, rate=a.rate, state_path=a.state, file_format=a.file_format)

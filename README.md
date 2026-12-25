@@ -33,12 +33,15 @@ The interface wears a Showdown-inspired theme (navy gradient banner, blue/green/
   downloads **all of their public replays** into a **single ZIP file**
   containing `replays/*.log`, a `manifest.json` (counts, per-replay metadata)
   and an `index.csv`. You pick the destination in a save dialog; if you
-  cancel or don't choose, the ZIP lands in your **Downloads folder**
-  (`~/Téléchargements`, falling back to `~/Downloads`) as
-  `replays-showdown-YYYY-MM-DD.zip`. A progress bar follows the run
+  **cancel, the download is cancelled** — nothing is downloaded and no ZIP
+  is created. The suggested file name is `replays-showdown-YYYY-MM-DD.zip`. A progress bar follows the run
   (usernames checked / total, unique replays found).
   Example: a list of a few thousand usernames produces one ZIP with all
   of their public replays, deduplicated by replay ID.
+- **Downloaded tools / independent tools** — download free/open-source
+  neighbour tools (damage-calc, poke-env, pkmn tools, pokepaste…) from their
+  own repositories into a local folder (never auto-run), or connect/open
+  their official online page. Button labels are translated in all 8 languages.
 - **Player profiles** — public replays of any username: formats played,
   frequent opponents, average replay rating, latest public replays.
 - **Local replay analysis** — point it at replay `.log` files you downloaded
@@ -110,9 +113,8 @@ node src/collect_usernames.mjs --room lobby
 
 # 2. Verify every username and download all their public replays into one ZIP
 python3 src/ps_replay_downloader.py --verify-all \
-  --users-file data/usernames.txt --out data/replays
-#    ZIP destination: --zip-out PATH, otherwise ~/Téléchargements
-#    (or ~/Downloads) / replays-showdown-YYYY-MM-DD.zip
+  --users-file data/usernames.txt --out data/replays --zip-out ~/replays.zip
+#    ZIP destination: --zip-out PATH (required; without it nothing downloads)
 #    Options: --per-user 0 (all, default in verify-all), --global-cap 20000,
 #             --workers 4, --rate 4.0, --max-users N
 

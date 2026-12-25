@@ -256,7 +256,7 @@ class App(tk.Tk):
                 walk(c)
         walk(self)
         self._nb = nb
-        self._tab_keys = ["players_bank","local_replays","ladders_usage","team_paste","damage_speed","tools"]
+        self._tab_keys = ["players_bank","local_replays","ladders_usage","team_paste","battle_analyzer_tab","damage_speed","tools"]
         self.changer_langue("en")
     def changer_langue(self, lang):
         self.lang = lang
@@ -389,8 +389,9 @@ class App(tk.Tk):
                 title="Enregistrer le zip des replays", initialdir=str(tele),
                 initialfile=f"replays-{'html-' if file_format=='html' else ''}{datetime.date.today().isoformat()}.zip",
                 defaultextension=".zip", filetypes=[("Zip", "*.zip")])
-            if not dest:  # annulation = Téléchargements par défaut
-                dest = str(tele / f"replays-{'html-' if file_format=='html' else ''}{datetime.date.today().isoformat()}.zip")
+            if not dest:  # annulation = aucun telechargement, aucun ZIP
+                import translations as _i18n
+                self.afficher(z, _i18n.t("zip_cancelled", getattr(self, "lang", "en"))); return
             src = pathlib.Path(__file__).resolve().parent
             users_file = src.parent / "data" / "usernames.txt"
             def run():
@@ -412,7 +413,7 @@ class App(tk.Tk):
                 proc.wait()
             self.afficher(z, f"Vérification de tous les pseudos → {dest} …")
             threading.Thread(target=run, daemon=True).start()
-        ttk.Button(f, text="Vérifier TOUS les pseudos → ZIP (destination au choix, sinon Téléchargements)", style="Primary.TButton",
+        ttk.Button(f, text="Vérifier TOUS les pseudos → ZIP (destination au choix ; annuler = aucun téléchargement)", style="Primary.TButton",
                    command=verifier_tous).pack(anchor="w")
         ttk.Button(f, text="⬇ Télécharger automatiquement TOUS les replays de TOUS les pseudos (HTML par combat, dédoublonnés) → ZIP", style="Battle.TButton",
                    command=lambda: verifier_tous("html")).pack(anchor="w", pady=(4, 0))
@@ -521,14 +522,32 @@ class App(tk.Tk):
     def onglet_outils(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Outils téléchargés")
         z = self.zone(f)
-        ttk.Button(f, text="Inventaire + licences", command=lambda: self.lancer(z, core.inventaire_outils)).pack(anchor="w")
+        ttk.Label(f, text="Outils indépendants (libres, depuis leurs propres dépôts) :").pack(anchor="w")
+        barre = ttk.Frame(f); barre.pack(fill="x")
+        self.outil_box = ttk.Combobox(barre, state="readonly", width=42,
+            values=[c["outil"] + " (" + c["licence"] + ")" for c in core.catalogue_outils()])
+        if self.outil_box["values"]: self.outil_box.current(1)
+        self.outil_box.pack(side="left")
+        def outil_choisi():
+            return self.outil_box.get().split(" (")[0].strip()
+        ttk.Button(barre, text="⬇ Télécharger cet outil", style="Battle.TButton",
+                   command=lambda: self.lancer(z, lambda: core.telecharger_outil(outil_choisi()))).pack(side="left", padx=(6, 0))
+        def connecter():
+            import webbrowser
+            info = core.connecter_outil(outil_choisi())
+            if info.get("url"): webbrowser.open(info["url"])
+            self.afficher(z, info)
+        ttk.Button(barre, text="🔗 Se connecter / ouvrir en ligne", style="Primary.TButton",
+                   command=connecter).pack(side="left", padx=(6, 0))
+        ttk.Label(f, text="Télécharger installe l’outil localement (jamais lancé automatiquement). Se connecter ouvre sa page officielle en ligne. Les licences restent celles de chaque projet.").pack(anchor="w", pady=(2, 6))
+        ttk.Button(f, text="Inventaire + licences", command=lambda: self.lancer(z, core.catalogue_outils)).pack(anchor="w")
         ttk.Button(f, text="Ouvrir PsReplayDownloader couteau suisse",
                    command=lambda: subprocess.Popen(["python3", str(core.BASE / "ps-replay-downloader" / "PsReplayDownloader.py")])).pack(anchor="w")
         ttk.Button(f, text="Ouvrir le dossier des outils téléchargés",
                    command=lambda: subprocess.Popen(["xdg-open", str(core.OUTILS)])).pack(anchor="w")
         ttk.Button(f, text="Ouvrir le damage-calc téléchargé (local)",
                    command=lambda: subprocess.Popen(["xdg-open", str(core.OUTILS / "smogon_damage-calc" / "index.html")])).pack(anchor="w")
-        self.lancer(z, core.inventaire_outils)
+        self.lancer(z, core.catalogue_outils)
 
 if __name__ == "__main__":
     App().mainloop()

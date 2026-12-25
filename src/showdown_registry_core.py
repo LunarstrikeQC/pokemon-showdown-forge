@@ -282,6 +282,76 @@ def inventaire_outils():
             rows.append({"outil": d.name, "licence_fichier": lic, "mio": round(taille / 1048576, 1)})
     return rows
 
+
+# --- Outils independants : catalogue libre, telechargement + connexion ---
+OUTILS_CATALOGUE = {
+    "smogon/pokemon-showdown": {"licence": "MIT", "web": "https://play.pokemonshowdown.com/"},
+    "smogon/damage-calc": {"licence": "MIT", "web": "https://calc.pokemonshowdown.com/"},
+    "smogon/pokemon-showdown-client": {"licence": "AGPL-3.0", "web": "https://play.pokemonshowdown.com/"},
+    "doshidak/showdex": {"licence": "AGPL-3.0", "web": "https://github.com/doshidak/showdex"},
+    "hsahovic/poke-env": {"licence": "MIT", "web": "https://github.com/hsahovic/poke-env"},
+    "pkmn/ps": {"licence": "MIT", "web": "https://github.com/pkmn/ps"},
+    "pkmn/smogon": {"licence": "MIT", "web": "https://github.com/pkmn/smogon"},
+    "pkmn/calc": {"licence": "MIT", "web": "https://github.com/pkmn/calc"},
+    "pokepc/koffing": {"licence": "MIT", "web": "https://github.com/pokepc/koffing"},
+    "FullLifeGames/Smogon-Team-Crawler": {"licence": "MIT", "web": "https://github.com/FullLifeGames/Smogon-Team-Crawler"},
+    "Antar1011/Smogon-Usage-Stats": {"licence": "MIT", "web": "https://github.com/Antar1011/Smogon-Usage-Stats"},
+    "felixphew/pokepaste": {"licence": "BSD-3-Clause", "web": "https://pokepast.es/"},
+    "Intenzi/ShowdownReplayStudio": {"licence": "MIT", "web": "https://github.com/Intenzi/ShowdownReplayStudio"},
+}
+
+def catalogue_outils():
+    return [{"outil": k, "licence": v["licence"], "web": v["web"],
+             "installe": (OUTILS / k.replace("/", "_")).exists()}
+            for k, v in OUTILS_CATALOGUE.items()]
+
+def telecharger_outil(nom):
+    """Telecharge un outil independant depuis son propre depot (archive zip),
+    l'extrait localement, ne l'execute jamais automatiquement."""
+    import io, urllib.request, zipfile
+    if nom not in OUTILS_CATALOGUE:
+        return {"erreur": "outil inconnu", "outil": nom}
+    dest = OUTILS / nom.replace("/", "_")
+    if dest.exists() and any(dest.iterdir()):
+        return {"outil": nom, "etat": "deja installe", "dossier": str(dest)}
+    derniere = None
+    for branche in ("master", "main"):
+        url = f"https://codeload.github.com/{nom}/zip/refs/heads/{branche}"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "ShowdownRegistryToolkit"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = r.read()
+            break
+        except Exception as e:
+            derniere = e; data = None
+    if not data:
+        return {"erreur": f"telechargement impossible: {derniere}", "outil": nom}
+    dest.mkdir(parents=True, exist_ok=True)
+    fichiers = 0
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        for info in z.infolist():
+            parts = info.filename.split("/", 1)
+            if len(parts) < 2 or not parts[1]:
+                continue
+            cible = (dest / parts[1]).resolve()
+            if not str(cible).startswith(str(dest.resolve())):
+                continue
+            if info.is_dir():
+                cible.mkdir(parents=True, exist_ok=True)
+            else:
+                cible.parent.mkdir(parents=True, exist_ok=True)
+                cible.write_bytes(z.read(info)); fichiers += 1
+    return {"outil": nom, "licence": OUTILS_CATALOGUE[nom]["licence"],
+            "etat": "telecharge", "fichiers": fichiers, "dossier": str(dest),
+            "note": "installe localement, jamais lance automatiquement"}
+
+def connecter_outil(nom):
+    """URL officielle en ligne de l'outil (connexion/ouverture par l'usager)."""
+    if nom not in OUTILS_CATALOGUE:
+        return {"erreur": "outil inconnu", "outil": nom}
+    return {"outil": nom, "url": OUTILS_CATALOGUE[nom]["web"],
+            "licence": OUTILS_CATALOGUE[nom]["licence"]}
+
 def speed_tiers(maximum=30):
     """Vitesses de base depuis le pokedex telecharge (smogon/pokemon-showdown, MIT)."""
     f = OUTILS / "smogon_pokemon-showdown" / "data" / "pokedex.ts"
