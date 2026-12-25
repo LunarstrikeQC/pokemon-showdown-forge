@@ -35,6 +35,8 @@ Serverauswahl: **Main** als Standard, registrierte Side-Server oder deine eigene
 
 ## Installation
 
+**Native Installer:** Windows `Showdown-Toolkit-Setup.exe`, macOS `Showdown-Toolkit-macOS-arm64.zip`/`-x64.zip` (.app in Programme ziehen), Linux `showdown-toolkit_1.0.0_amd64.deb`, Handy-PWA (Chrome > App installieren / Safari > Zum Home-Bildschirm). Alles eingebettet, nichts weiter zu laden.
+
 **Portable Edition (empfohlen): nichts zu installieren.** Portable ZIP für dein System aus den GitHub Releases laden, entpacken, Starter doppelklicken. Python mit Tkinter, Node.js und die Damage-Calc-Abhängigkeit sind **eingebettet**. Deine Liste startet leer.
 
 Aus dem Quellcode (Python 3.10+ mit Tkinter, Node.js 18+):

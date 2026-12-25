@@ -35,6 +35,8 @@ Selettore server: **principale** predefinito, server laterali registrati o il tu
 
 ## Installazione
 
+**Installer nativi:** Windows `Showdown-Toolkit-Setup.exe`, macOS `Showdown-Toolkit-macOS-arm64.zip`/`-x64.zip` (trascina la .app in Applicazioni), Linux `showdown-toolkit_1.0.0_amd64.deb`, telefono PWA (Chrome > Installa app / Safari > Aggiungi a Home). Tutto integrato, nient'altro da scaricare.
+
 **Edizione portable (consigliata): niente da installare.** Scarica lo ZIP portable per il tuo sistema dalle Release GitHub, decomprimilo e fai doppio clic sul launcher. Python con Tkinter, Node.js e la dipendenza del calcolatore sono **integrati**. La tua lista parte vuota.
 
 Dal codice sorgente (Python 3.10+ con Tkinter, Node.js 18+):

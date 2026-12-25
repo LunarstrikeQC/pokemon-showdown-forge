@@ -35,6 +35,8 @@
 
 ## 安装
 
+**原生安装包：** Windows `Showdown-Toolkit-Setup.exe`、macOS `Showdown-Toolkit-macOS-arm64.zip`/`-x64.zip`（将 .app 拖到应用程序）、Linux `showdown-toolkit_1.0.0_amd64.deb`、手机 PWA（Chrome > 安装应用 / Safari > 添加到主屏幕）。全部内置，无需再下载其他东西。
+
 **便携版（推荐）：无需安装任何东西。** 从 GitHub Releases 下载适用于您系统的便携 ZIP，解压后双击启动器。带 Tkinter 的 Python、Node.js 和伤害计算依赖均已**内置**。您的名单从空开始。
 
 从源码运行（带 Tkinter 的 Python 3.10+、Node.js 18+）：

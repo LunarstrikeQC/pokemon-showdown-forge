@@ -35,6 +35,21 @@ Sélecteur de serveur : **main** par défaut, side servers enregistrés, ou votr
 
 ## Installation
 
+**Installateurs natifs (le plus simple) :** téléchargez UN fichier pour
+votre système depuis GitHub Releases et double-cliquez - rien d'autre à
+télécharger, Python, Tkinter et Node.js sont intégrés :
+
+- **Windows :** `Showdown-Toolkit-Setup.exe` - installation par utilisateur
+  (sans admin), lanceurs Bureau + menu Démarrer, liste de pseudos préservée.
+- **macOS :** `Showdown-Toolkit-macOS-arm64.zip` (Apple Silicon) ou
+  `-x64.zip` (Intel) - glissez **Showdown Toolkit.app** dans Applications ;
+  premier lancement clic droit > Ouvrir (build non signé).
+- **Linux :** `showdown-toolkit_1.0.0_amd64.deb` - double-clic ou
+  `sudo apt install ./showdown-toolkit_1.0.0_amd64.deb`, puis lancez
+  **Showdown Toolkit** depuis le menu (ou `showdown-toolkit`).
+- **Téléphone :** ouvrez le lien PWA ci-dessous - Android Chrome >
+  Installer l'application, iOS Safari > Partager > Sur l'écran d'accueil.
+
 **Édition portable (recommandée) : rien à installer.** Téléchargez le ZIP portable de votre système depuis les Releases GitHub, décompressez-le et double-cliquez le lanceur. Python avec Tkinter, Node.js et la dépendance du calculateur sont **intégrés** au paquet. Votre liste de pseudos démarre vide.
 
 Les développeurs peuvent lancer depuis les sources (Python 3.10+ avec Tkinter, Node.js 18+) :

@@ -114,9 +114,15 @@ def build(target):
     shutil.move(str(single_child(stage / "runtime" / ".node")),
                 str(stage / "runtime" / "node"))
     shutil.rmtree(stage / "runtime" / ".node", ignore_errors=True)
-    # @smogon/calc at build time with bundled npm when target == host.
+    # @smogon/calc: pure JS, copy from the repo checkout when present so
+    # cross-built packages (e.g. Windows built on Linux) include it too.
+    calc_src = ROOT / "node_modules" / "@smogon" / "calc"
+    if calc_src.exists():
+        shutil.copytree(calc_src, stage / "node_modules" / "@smogon" / "calc",
+                        ignore=shutil.ignore_patterns("*.tgz", "src", "test"))
+    # Otherwise install at build time with bundled npm when target == host.
     host = current_target()
-    if target == host:
+    if target == host and not calc_src.exists():
         npm = stage / "runtime" / "node" / "bin" / "npm"
         if npm.exists():
             subprocess.run([str(stage / "runtime" / "node" / "bin" / "node"),

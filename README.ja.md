@@ -35,6 +35,8 @@
 
 ## インストール
 
+**ネイティブインストーラー：** Windows `Showdown-Toolkit-Setup.exe`、macOS `Showdown-Toolkit-macOS-arm64.zip`/`-x64.zip`（.appをアプリケーションへドラッグ）、Linux `showdown-toolkit_1.0.0_amd64.deb`、スマホはPWA（Chrome > アプリをインストール / Safari > ホーム画面に追加）。すべて内蔵、追加ダウンロード不要。
+
 **ポータブル版（推奨）：インストール不要。** GitHub Releasesからお使いのOS用ポータブルZIPをダウンロードし、展開してランチャーをダブルクリックしてください。Tkinter付きPython、Node.js、ダメージ計算の依存関係は**同梱**されています。リストは空で始まります。
 
 ソースから実行する場合（Tkinter付きPython 3.10+、Node.js 18+）：

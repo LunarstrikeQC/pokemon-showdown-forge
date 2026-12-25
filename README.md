@@ -80,6 +80,21 @@ The interface wears a Showdown-inspired theme (navy gradient banner, blue/green/
 
 ## Installation
 
+**Native installers (simplest):** download ONE file for your system from
+GitHub Releases and double-click it - nothing else to download, Python,
+Tkinter and Node.js are embedded:
+
+- **Windows:** `Showdown-Toolkit-Setup.exe` - per-user install (no admin),
+  Desktop + Start Menu launchers, your username list is preserved.
+- **macOS:** `Showdown-Toolkit-macOS-arm64.zip` (Apple Silicon) or
+  `-x64.zip` (Intel) - drag **Showdown Toolkit.app** into Applications;
+  first launch right-click > Open (unsigned build).
+- **Linux:** `showdown-toolkit_1.0.0_amd64.deb` - double-click or
+  `sudo apt install ./showdown-toolkit_1.0.0_amd64.deb`, then launch
+  **Showdown Toolkit** from your menu (or `showdown-toolkit`).
+- **Phone:** open the PWA link below - Android Chrome > Install app,
+  iOS Safari > Share > Add to Home Screen. No store build yet.
+
 **Portable edition (recommended): nothing to install.** Download the portable ZIP for your OS from GitHub Releases, unzip it, and double-click the launcher (`Showdown Registry Toolkit.bat` / `.sh` / `.command`). Python with Tkinter, Node.js and the damage-calc dependency are **embedded** in the package. Your username list starts empty.
 
 Developers can still run from source (Python 3.10+ with Tkinter, Node.js 18+):
