@@ -52,3 +52,7 @@ Données publiques seulement, borné, tout reste sur votre machine.
 ## Télécharger TOUS les replays en HTML
 
 Le bouton **⬇ Télécharger automatiquement TOUS les replays de TOUS les pseudos (HTML par combat, dédoublonnés) → ZIP** vérifie chaque pseudo de votre liste et télécharge chaque replay public en **un fichier HTML par combat** (`replays-html/*.html` dans un seul ZIP, plus `manifest.json` et `index.csv`). Les doublons sont éliminés par ID de replay (le même combat vu via les deux joueurs n'est gardé qu'une fois) et par contenu identique (SHA-256). CLI : ajoutez `--file-format html` à la commande `--verify-all`.
+
+## Analyseur de combat
+
+L'onglet **Analyseur de combat** accepte un ID/URL de replay public, un log brut, un HTML de replay ou un paste d'équipe. Il estime le niveau de chaque joueur (rating du replay si connu, sinon performance dans ce combat), note l'équipe mieux bâtie selon les informations révélées (rôles couverts, couverture offensive, diversité des moves) et liste forces, faiblesses et améliorations concrètes par camp. CLI : `python3 src/showdown_registry_core.py analyse-combat <replay-id>` ou log/paste via stdin. Un seul combat ne prouve jamais le niveau réel.

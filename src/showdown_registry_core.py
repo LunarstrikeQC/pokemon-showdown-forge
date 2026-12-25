@@ -488,6 +488,225 @@ def usage_details(mois, formatid, pokemon):
             "moves":top("Moves"),"items":top("Items"),"abilities":top("Abilities"),"spreads":top("Spreads"),
             "teammates":top("Teammates"),"checks_counters":top("Checks and Counters")}
 
+# --- Analyseur de combat : niveau joueur, equipe mieux batie, forces/faiblesses ---
+_ROLES_MOVES = {
+    "hazards": {"stealthrock","spikes","toxicspikes","stickyweb"},
+    "hazard_removal": {"defog","rapidspin","mortalspin","tidyup","courtchange"},
+    "pivot": {"uturn","voltswitch","flipturn","partingshot","batonpass","chillyreception","shedtail"},
+    "recovery": {"recover","roost","softboiled","slackoff","synthesis","moonlight","morningsun","shoreup","rest","wish","healpulse","lifedew","strengthsap"},
+    "setup": {"swordsdance","dragondance","nastyplot","calmmind","bulkup","quiverdance","shellsmash","tailglow","victorydance","filletaway","shiftgear","coil","curse","bellydrum","growth","workup","honeclaws","autotomize","rockpolish","agility","trailblaze","flamecharge"},
+    "speed_control": {"tailwind","trickroom","thunderwave","icywind","electroweb","stringshot","scaryface","glare","nuzzle"},
+    "priority": {"extremespeed","aquajet","bulletpunch","machpunch","iceshard","shadowsneak","suckerpunch","quickattack","accelerock","grassyglide","firstimpression","fakeout","watershuriken","vacuumwave","jetpunch","thunderclap"},
+    "status": {"willowisp","toxic","thunderwave","spore","sleeppowder","stunspore","yawn","hypnosis","darkvoid","glare","nuzzle","poisonpowder"},
+    "phazing": {"roar","whirlwind","dragontail","circlethrow","haze","clearsmog","perishsong","yawn"},
+    "screens": {"reflect","lightscreen","auroraveil"},
+    "weather_terrain": {"raindance","sunnyday","sandstorm","snowscape","hail","electricterrain","grassyterrain","mistyterrain","psychicterrain"},
+    "trapping": {"meanlook","block","spiderweb","infestation","magmastorm","whirlpool","sandtomb","firespin","wrap","bind","clamp","snaptrap","thundercage"},
+    "protection": {"protect","detect","kingsshield","spikyshield","banefulbunker","obstruct","silktrap","burningbulwark","wideguard","quickguard","followme","ragepowder","helpinghand"},
+}
+_MOVE_TYPES = {}
+for _t, _ms in {
+    "Normal":"bodyslam extremespeed quickattack facade hypervoice boomburst triattack rapidspin fakeout return doubleedge explosion selfdestruct endeavor weatherball terablast",
+    "Fire":"flamethrower fireblast flareblitz overheat heatwave willowisp firepunch flamethrower pyroball bitterblade armorcannon torchsong lava plume eruption mysticalfire flamecharge burnup",
+    "Water":"surf hydropump scald aquajet waterfall liquidation flipturn wavecrash chillingwater aquatail crabhammer steam eruption originpulse",
+    "Electric":"thunderbolt thunder voltswitch discharge wildcharge thunderpunch risingvoltage electroball nuzzle thunderclap",
+    "Grass":"gigadrain leafstorm energyball woodhammer powerwhip seedbomb trailblaze grassyglide hornleech leafblade solarbeam pollenpuff",
+    "Ice":"icebeam blizzard iceshard icepunch iciclecrash freezedry tripleaxel auroraveil avalanche",
+    "Fighting":"closecombat drainpunch machpunch auralsphere focusblast bodypress brickbreak hammerarm superpower sacredsword vacuumwave",
+    "Poison":"sludgebomb sludgewave gunkshot poisonjab toxic mortalspin acidspray",
+    "Ground":"earthquake earthpower drillrun highhorsepower bonemerang precipiceblades stompingtantrum thousandarrows",
+    "Flying":"bravebird hurricane airslash acrobatics dualwingbeat bleakwindstorm dragonascent",
+    "Psychic":"psychic psyshock expandingforce storedpower zenheadbutt psychicfangs futuresight",
+    "Bug":"uturn bugbuzz xscissor leechlife firstimpression pollenpuff megahorn",
+    "Rock":"stoneedge rockslide powergem accelerock headsmash meteorbeam saltcure",
+    "Ghost":"shadowball shadowclaw shadowsneak hex poltergeist bitterblade phantomforce moongeistbeam",
+    "Dragon":"dracometeor dragonclaw outrage dragonpulse scaledshot dragonhammer glaiverush",
+    "Dark":"darkpulse crunch knockoff suckerpunch foulplay nightslash throat chop wickedblow kowtowcleave",
+    "Steel":"ironhead flashcannon bulletpunch steelbeam gigatonhammer makeitrain tachyoncutter",
+    "Fairy":"moonblast playrough dazzlinggleam spiritbreak mistyexplosion alluringvoice",
+}.items():
+    for _m in _ms.split(): _MOVE_TYPES[_m] = _t
+
+def _roles_from_moves(moves):
+    ids = {to_id(m) for m in moves}
+    return {role: sorted(ids & ms) for role, ms in _ROLES_MOVES.items() if ids & ms}
+
+def _team_build_score(species, moves, items=None, abilities=None, full_team=6):
+    """Score transparent /100 de construction d'equipe revelee (heuristique)."""
+    roles = _roles_from_moves(moves)
+    types = sorted({_MOVE_TYPES[to_id(m)] for m in moves if to_id(m) in _MOVE_TYPES})
+    detail = {}
+    detail["effectif_revele"] = round(20 * min(len(species), full_team) / max(1, full_team), 1)
+    detail["roles_couverts"] = round(30 * min(len(roles), 8) / 8, 1)
+    detail["couverture_offensive_types"] = round(20 * min(len(types), 10) / 10, 1)
+    detail["diversite_moves"] = round(15 * min(len({to_id(m) for m in moves}), 24) / 24, 1)
+    detail["items_abilities_reveles"] = round(15 * min(len(items or []) + len(abilities or []), 8) / 8, 1)
+    return {"score": round(sum(detail.values()), 1), "detail": detail,
+            "roles": roles, "types_offensifs": types}
+
+def _forces_faiblesses(build, stats=None):
+    roles = build["roles"]; forces, faiblesses, ameliorations = [], [], []
+    labels = {"hazards":"pose de hazards","hazard_removal":"retrait de hazards","pivot":"pivot/momentum",
+              "recovery":"soin/recovery","setup":"setup offensif","speed_control":"controle de vitesse",
+              "priority":"priorite","status":"statuts","phazing":"phazing/anti-setup","screens":"screens",
+              "weather_terrain":"meteo/terrain","trapping":"piegeage","protection":"protection/support"}
+    for role, ms in roles.items():
+        forces.append(f"{labels.get(role, role)} present ({', '.join(ms[:3])})")
+    if len(build["types_offensifs"]) >= 7:
+        forces.append(f"bonne couverture offensive ({len(build['types_offensifs'])} types: {', '.join(build['types_offensifs'])})")
+    for role in ("hazard_removal", "pivot", "speed_control", "recovery"):
+        if role not in roles:
+            faiblesses.append(f"aucun {labels[role]} revele")
+            ameliorations.append(f"ajouter un {labels[role]} (ex. move de la categorie {role}) ou le reveler plus tot")
+    if "hazards" not in roles:
+        faiblesses.append("aucun hazard revele : pression passive faible")
+        ameliorations.append("considerer Stealth Rock/Spikes pour punir les switches adverses")
+    if len(build["types_offensifs"]) < 5:
+        faiblesses.append(f"couverture offensive etroite ({len(build['types_offensifs'])} types reveles)")
+        ameliorations.append("elargir la couverture de types des moves offensifs")
+    if stats:
+        if stats.get("misses", 0) >= 3:
+            faiblesses.append(f"{stats['misses']} moves rates : precision couteuse")
+            ameliorations.append("preferer des moves plus precis ou un plan B apres un miss")
+        if stats.get("crits_subis", 0) >= 2:
+            faiblesses.append(f"{stats['crits_subis']} critiques subis : part de malchance a ne pas surinterpreter")
+        if stats.get("switches", 0) and stats.get("turns") and stats["switches"] / max(1, stats["turns"]) > 0.6:
+            faiblesses.append("switches tres frequents : momentum defensif, risque de hazards")
+            ameliorations.append("reduire les switches forces : meilleurs pivots ou retrait de hazards")
+    return forces[:8], faiblesses[:8], ameliorations[:8]
+
+def _niveau_joueur(rating, score_perf):
+    """Niveau estime : rating ladder si connu, sinon performance du combat."""
+    if rating:
+        if rating >= 1700: label = "Expert"
+        elif rating >= 1500: label = "Avance"
+        elif rating >= 1300: label = "Intermediaire+"
+        elif rating >= 1100: label = "Intermediaire"
+        else: label = "Debutant"
+        return {"label": label, "base": f"rating du replay ({rating})", "score_performance": score_perf}
+    if score_perf >= 75: label = "Avance (estimation 1 combat)"
+    elif score_perf >= 55: label = "Intermediaire (estimation 1 combat)"
+    elif score_perf >= 35: label = "En progression (estimation 1 combat)"
+    else: label = "Debutant (estimation 1 combat)"
+    return {"label": label, "base": "performance sur ce combat seulement", "score_performance": score_perf}
+
+def analyser_combat(texte=None, replay_id=None, rating=None):
+    """Analyse un combat : log brut, HTML de replay, id de replay public,
+    ou paste d'equipe. Retourne niveau des joueurs, equipe mieux batie,
+    forces, faiblesses et ameliorations par camp. Heuristique transparente :
+    un seul combat ne prouve pas le niveau reel d'un joueur."""
+    if replay_id and not texte:
+        rid = replay_id.strip().rstrip("/").split("/")[-1]
+        texte = _fetch_replay_log(rid)
+    if not texte:
+        return {"obstacle": "aucun texte de combat fourni (log, HTML, id de replay ou paste)"}
+    if "<html" in texte[:2000].lower() or "replaylog-" in texte:
+        m = re.search(r'class="log"[^>]*>(.*?)</script>', texte, re.S) or \
+            re.search(r'class="battle-log-data"[^>]*>(.*?)</script>', texte, re.S)
+        if m: texte = m.group(1)
+    if "|player|" not in texte:
+        # Paste d'equipe : analyse de construction seulement
+        paste = analyser_paste(texte)
+        moves = [m for s in paste["sets"] for m in s["moves"]]
+        build = _team_build_score([s["espece"] for s in paste["sets"]], moves,
+                                  [s["item"] for s in paste["sets"] if s["item"]],
+                                  [s["ability"] for s in paste["sets"] if s["ability"]])
+        forces, faiblesses, ameliorations = _forces_faiblesses(build)
+        return {"mode": "paste_equipe", "pokemon": paste["pokemon"], "sets": paste["sets"],
+                "construction_equipe": build, "forces": forces, "faiblesses": faiblesses,
+                "ameliorations": ameliorations,
+                "note": "Analyse de construction seulement : pas de combat, donc pas de niveau joueur."}
+    players, species = {}, {"p1": [], "p2": []}
+    moves_side = {"p1": Counter(), "p2": Counter()}
+    items_side = {"p1": set(), "p2": set()}; abilities_side = {"p1": set(), "p2": set()}
+    stats = {s: {"kos": 0, "faints": 0, "switches": 0, "misses": 0, "crits": 0,
+                 "crits_subis": 0, "degats_infliges_pct": 0.0, "degats_subis_pct": 0.0,
+                 "soins_pct": 0.0, "setup": 0, "hazards_posés": 0} for s in ("p1", "p2")}
+    hp = {}; winner = None; fmt = None; turns = 0; last_move_side = None
+    for line in texte.splitlines():
+        p = line.split("|")
+        if len(p) < 2: continue
+        kind = p[1]
+        if kind == "player" and len(p) > 3: players[p[2]] = p[3]
+        elif kind == "tier" and len(p) > 2: fmt = p[2]
+        elif kind == "win" and len(p) > 2: winner = p[2]
+        elif kind == "turn" and len(p) > 2:
+            try: turns = max(turns, int(p[2]))
+            except Exception: pass
+        elif kind in ("poke", "switch", "drag", "replace") and len(p) > 3:
+            side = p[2][:2]; name = p[3].split(",")[0].strip()
+            if side in species and name and name not in species[side]: species[side].append(name)
+            if kind in ("switch", "drag") and side in stats: stats[side]["switches"] += 1
+            if len(p) > 4:
+                m = re.match(r"(\d+)(?:/(\d+))?", p[4].strip())
+                if m: hp[p[2]] = 100.0 * int(m.group(1)) / int(m.group(2) or 100)
+        elif kind == "move" and len(p) > 3:
+            side = p[2][:2]; last_move_side = side
+            if side in moves_side:
+                moves_side[side][p[3].strip()] += 1
+                if to_id(p[3]) in _ROLES_MOVES["setup"]: stats[side]["setup"] += 1
+                if to_id(p[3]) in _ROLES_MOVES["hazards"]: stats[side]["hazards_posés"] += 1
+        elif kind == "-miss" and len(p) > 2:
+            side = p[2][:2]
+            if side in stats: stats[side]["misses"] += 1
+        elif kind == "-crit" and len(p) > 2:
+            side = p[2][:2]
+            if side in stats: stats[side]["crits_subis"] += 1
+            if last_move_side in stats: stats[last_move_side]["crits"] += 1
+        elif kind in ("-damage", "-heal") and len(p) > 3:
+            side = p[2][:2]
+            m = re.match(r"(\d+)(?:/(\d+))?", p[3].strip())
+            if side in stats and m:
+                now = 100.0 * int(m.group(1)) / int(m.group(2) or 100)
+                before = hp.get(p[2], 100.0); delta = before - now
+                if kind == "-damage" and delta > 0:
+                    stats[side]["degats_subis_pct"] += delta
+                    other = "p2" if side == "p1" else "p1"
+                    stats[other]["degats_infliges_pct"] += delta
+                elif kind == "-heal" and delta < 0:
+                    stats[side]["soins_pct"] += -delta
+                hp[p[2]] = now
+        elif kind == "faint" and len(p) > 2:
+            side = p[2][:2]
+            if side in stats:
+                stats[side]["faints"] += 1
+                other = "p2" if side == "p1" else "p1"
+                stats[other]["kos"] += 1
+        elif kind in ("-item", "-enditem") and len(p) > 3:
+            side = p[2][:2]
+            if side in items_side: items_side[side].add(p[3].strip())
+        elif kind in ("-ability", "ability") and len(p) > 3:
+            side = p[2][:2]
+            if side in abilities_side: abilities_side[side].add(p[3].strip())
+    camps = {}
+    for side in ("p1", "p2"):
+        build = _team_build_score(species[side], list(moves_side[side]),
+                                  sorted(items_side[side]), sorted(abilities_side[side]))
+        st = dict(stats[side]); st["turns"] = turns
+        for k in ("degats_infliges_pct", "degats_subis_pct", "soins_pct"):
+            st[k] = round(st[k], 1)
+        perf = 50 + 6 * (st["kos"] - st["faints"]) \
+            + min(20, st["degats_infliges_pct"] / 25) - min(15, st["degats_subis_pct"] / 35) \
+            - 3 * st["misses"] + (10 if winner and to_id(winner) == to_id(players.get(side, "")) else 0)
+        perf = max(0, min(100, round(perf, 1)))
+        forces, faiblesses, ameliorations = _forces_faiblesses(build, st)
+        camps[side] = {"joueur": players.get(side, side), "equipe_revelee": species[side],
+                       "construction_equipe": build, "statistiques": st,
+                       "niveau": _niveau_joueur(rating, perf),
+                       "forces": forces, "faiblesses": faiblesses, "ameliorations": ameliorations}
+    s1, s2 = camps["p1"]["construction_equipe"]["score"], camps["p2"]["construction_equipe"]["score"]
+    if abs(s1 - s2) < 3:
+        verdict = "Equipes comparables sur les informations revelees (ecart < 3 points)."
+        mieux = None
+    else:
+        mieux = "p1" if s1 > s2 else "p2"
+        verdict = (f"Equipe mieux batie (revele) : {camps[mieux]['joueur']} "
+                   f"({max(s1, s2)}/100 contre {min(s1, s2)}/100).")
+    return {"mode": "combat", "format": fmt, "tours": turns, "vainqueur": winner,
+            "camps": camps, "equipe_mieux_batie": mieux, "verdict": verdict,
+            "note": "Heuristique sur informations revelees seulement (equipes partielles si pas de team preview complet). Un combat ne prouve pas le niveau reel."}
+
+
 if __name__ == "__main__":
     import sys
     cmd = sys.argv[1] if len(sys.argv) > 1 else "banque"
@@ -511,6 +730,9 @@ if __name__ == "__main__":
         # arg: server[:room]  (custom address may contain ':'; use -- via collecter in UI for those)
         server, _, room = arg.partition(":")
         print(json.dumps(collecter_pseudos_serveur(server or "main", room or "all"), ensure_ascii=False, indent=1))
+    elif cmd in ("analyse-combat", "battle-analyzer"):
+        # arg: replay id, or empty = log/HTML/paste on stdin
+        print(json.dumps(analyser_combat(texte=None if arg else sys.stdin.read(), replay_id=arg or None), ensure_ascii=False, indent=1))
     elif cmd in ("scout",):
         print(json.dumps(scout_joueur(arg), ensure_ascii=False, indent=1))
     elif cmd in ("replay-search", "finder"):

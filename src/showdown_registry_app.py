@@ -84,7 +84,7 @@ class App(tk.Tk):
         actualiser_serveurs()
         nb = ttk.Notebook(self); nb.pack(fill="both", expand=True)
         self.onglet_joueurs(nb); self.onglet_replays(nb); self.onglet_meta(nb)
-        self.onglet_paste(nb); self.onglet_calc(nb); self.onglet_outils(nb)
+        self.onglet_paste(nb); self.onglet_analyseur(nb); self.onglet_calc(nb); self.onglet_outils(nb)
         self.installer_selecteur_langue(nb)
 
 
@@ -249,7 +249,7 @@ class App(tk.Tk):
                     ["python3", str(src / "ps_replay_downloader.py"), "--verify-all",
                      "--users-file", str(users_file), "--zip-out", dest,
                      "--out", str(src.parent / "data" / ("replays-html" if file_format=="html" else "replays")),
-                     "--per-user", "0", "--global-cap", "20000", "--workers", "4", "--rate", "4.0", "--file-format", file_format,
+                     "--per-user", "0", "--global-cap", "20000", "--workers", "8", "--rate", "6.0", "--file-format", file_format,
                      "--server", self.serveur_choisi() if self.serveur_choisi().replace("-","").isalnum() else "main"],
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 for ligne in proc.stdout:
@@ -310,6 +310,21 @@ class App(tk.Tk):
         ttk.Button(vault, text="Coffre d’équipes (sauvegarde locale)",
                    command=lambda: self.lancer(z, lambda: core.coffre_equipes("save", self.vault_name.get().strip(), entree.get("1.0", "end")))).pack(side="left")
         ttk.Button(vault, text="État de la banque", command=lambda: self.lancer(z, lambda: core.coffre_equipes())).pack(side="left")
+
+    def onglet_analyseur(self, nb):
+        f = ttk.Frame(nb); nb.add(f, text="Analyseur de combat")
+        haut = ttk.Frame(f); haut.pack(fill="x")
+        ttk.Label(haut, text="ID ou URL de replay public :").pack(side="left")
+        self.replay_id = ttk.Entry(haut, width=42); self.replay_id.pack(side="left")
+        z = self.zone(f)
+        entree = scrolledtext.ScrolledText(f, height=10, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat"); entree.pack(fill="x", before=z)
+        ttk.Label(f, text="…ou collez un log, un HTML de replay, ou un paste d'équipe ci-dessus.").pack(anchor="w", before=z)
+        def analyser():
+            rid = self.replay_id.get().strip()
+            texte = entree.get("1.0", "end").strip()
+            self.lancer(z, lambda: core.analyser_combat(texte=texte or None, replay_id=rid or None))
+        ttk.Button(haut, text="Analyser le combat (niveau, équipe mieux bâtie, forces/faiblesses)", command=analyser).pack(side="left", padx=(6, 0))
+
 
     def onglet_calc(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Damage Calc / Speed")

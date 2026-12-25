@@ -30,3 +30,7 @@ node src/collect_usernames.mjs --server https://your-server.example:8000 all
 ## ALLE Replays als HTML herunterladen
 
 Die Schaltfläche zum automatischen Download prüft jeden Benutzernamen deiner Liste und lädt jedes öffentliche Replay als **eine HTML-Datei pro Kampf** herunter (`replays-html/*.html` in einer ZIP-Datei, plus `manifest.json` und `index.csv`). Duplikate werden per Replay-ID und identischem Inhalt (SHA-256) entfernt. CLI: `--file-format html` zu `--verify-all` hinzufügen.
+
+## Battle analyzer
+
+`python3 src/showdown_registry_core.py analyse-combat <replay-id>` — player level estimate, better-built team, strengths, weaknesses, improvements (revealed information only).

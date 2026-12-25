@@ -187,3 +187,7 @@ bounded, and on your machine.
 ## Download ALL replays as HTML
 
 The **⬇ Automatically download ALL replays of ALL usernames (HTML per battle, deduplicated) → ZIP** button checks every username in your list and downloads every public replay as **one HTML file per battle** (`replays-html/*.html` in a single ZIP, plus `manifest.json` and `index.csv`). Duplicates are eliminated by replay ID (the same battle seen through both players is kept once) and by identical content (SHA-256). CLI: add `--file-format html` to the `--verify-all` command.
+
+## Battle analyzer
+
+The **Battle analyzer** tab takes a public replay ID/URL, a raw battle log, a replay HTML file, or a team paste. It estimates each player's level (replay rating when known, otherwise performance in that battle), scores which team is better built from revealed information (roles covered, offensive type coverage, move diversity), and lists strengths, weaknesses and concrete improvements per side. CLI: `python3 src/showdown_registry_core.py analyse-combat <replay-id>` or pipe a log/paste on stdin. One battle never proves a player's real level.

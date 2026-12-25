@@ -30,3 +30,7 @@ node src/collect_usernames.mjs --server https://your-server.example:8000 all
 ## 全リプレイをHTMLでダウンロード
 
 自動ダウンロードボタンはリストの全ユーザーを確認し、公開リプレイを**バトルごとに1つのHTMLファイル**としてダウンロードします（単一ZIP内の `replays-html/*.html`、`manifest.json`、`index.csv`）。重複はリプレイIDと同一内容（SHA-256）で排除されます。CLI: `--verify-all` に `--file-format html` を追加してください。
+
+## Battle analyzer
+
+`python3 src/showdown_registry_core.py analyse-combat <replay-id>` — player level estimate, better-built team, strengths, weaknesses, improvements (revealed information only).

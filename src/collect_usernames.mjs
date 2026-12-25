@@ -29,9 +29,9 @@ for (let i = 0; i < argv.length; i++) {
 requestedRooms = [...new Set(requestedRooms.map(x=>String(x).trim()).filter(Boolean))];
 const arg = mode === 'all' ? 'all' : requestedRooms.join(',');
 const MAX_ROOMS = 150;          // plafond salons par run
-const BATCH = 1;                // séquentiel : lots de 5 saturent la file de jonction (38 timeouts prouvés)
-const PAUSE_MS = 300;           // pause entre lots
-const ROOM_TIMEOUT_MS = 6000;   // attente |users| par salon
+const BATCH = 2;                // lots de 2 bornés (lots de 5 saturent la file, 38 timeouts prouvés)
+const PAUSE_MS = 120;           // pause entre lots
+const ROOM_TIMEOUT_MS = 4500;   // attente |users| par salon
 const GLOBAL_TIMEOUT_MS = 180000;
 
 const outDir = path.dirname(new URL(import.meta.url).pathname);
@@ -247,7 +247,7 @@ async function main(){
   const failedOnce = targets.filter(t=>roomStats.get(t.id)?.status !== 'ok');
   for (const t of failedOnce){
     if (stopped || Date.now() > deadline) break;
-    await sleep(800);
+    await sleep(500);
     await joinRoom(t.id);
   }
   // Joueurs des combats publics (échantillon roomlist, p1/p2, sans joindre les combats).

@@ -9,7 +9,37 @@ def replay_matches_server(rid):
     if not SERVER_FILTER or SERVER_FILTER in ("main","showdown"): return True
     return str(rid).startswith(SERVER_FILTER+"-")
 UA="ShowdownRegistryToolkit/1.0 (public replays read-only)"
+import http.client, ssl
+_tls = threading.local()
 def fetch(url, timeout=20):
+    """GET avec connexion persistante reutilisee par thread (keep-alive),
+    repli urllib en cas d'echec. Respecte le plafond global de l'appelant."""
+    u = urllib.parse.urlparse(url)
+    if u.scheme in ("http", "https"):
+        key = (u.scheme, u.hostname, u.port)
+        for attempt in (1, 2):
+            try:
+                conns = getattr(_tls, "conns", None)
+                if conns is None: conns = _tls.conns = {}
+                conn = conns.get(key)
+                if conn is None:
+                    cls = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
+                    conn = cls(u.hostname, u.port, timeout=timeout)
+                    conns[key] = conn
+                path = u.path or "/"
+                if u.query: path += "?" + u.query
+                conn.request("GET", path, headers={"User-Agent": UA,
+                    "Accept": "application/json,text/plain,*/*", "Accept-Encoding": "identity"})
+                r = conn.getresponse(); data = r.read()
+                if r.status in (403, 429):
+                    raise urllib.error.HTTPError(url, r.status, "blocked", r.headers, None)
+                return r.status, data
+            except urllib.error.HTTPError:
+                raise
+            except Exception:
+                try: conns.pop(key, None).close()
+                except Exception: pass
+                if attempt == 2: break
     req=urllib.request.Request(url, headers={"User-Agent":UA,"Accept":"application/json,text/plain,*/*"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.status, r.read()
@@ -109,8 +139,8 @@ class RateLimiter:
         delay = start - time.monotonic()
         if delay > 0: time.sleep(delay)
 
-def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, workers=4,
-                   rate=4.0, state_path=None, progress=None, file_format="log"):
+def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, workers=8,
+                   rate=6.0, state_path=None, progress=None, file_format="log"):
     ext = "html" if file_format == "html" else "log"
     """Verifie TOUS les pseudos un par un, telecharge leurs replays PUBLICS
     (per_user=0 : tous, pages completes, plafond 500/pseudo), dedup par id,
@@ -165,37 +195,44 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
                     todo.append(rid)
             snap = dict(stats); snap["unique"] = len(seen)
         progress(phase="verification", pseudos_total=len(users), pseudo=user, **snap)
-        for rid in todo:
-            if stop.is_set(): break
-            dest = out / (rid + "." + ext)
-            if dest.exists() and dest.stat().st_size > 0:
-                data = dest.read_bytes()
-                with lock:
-                    h = hashlib.sha256(data).hexdigest()
-                    if h in hashes and hashes[h] != rid:
-                        seen[rid]["duplicate_of"] = hashes[h]; stats["duplicates"] += 1
-                    else:
-                        hashes[h] = rid; stats["reused"] += 1
-                continue
-            url = f"{BASE}/{urllib.parse.quote(rid)}" + ("" if ext == "html" else ".log")
-            try:
-                status, data = fetch_limited(url)
-            except Exception:
-                with lock: stats["errors"] += 1
-                continue
-            if status == 200 and data and (ext != "html" or (b"replaylog-" in data or b"battle-log-data" in data)):
-                with lock:
-                    h = hashlib.sha256(data).hexdigest()
-                    if h in hashes and hashes[h] != rid:
-                        seen[rid]["duplicate_of"] = hashes[h]; stats["duplicates"] += 1
-                        continue
-                    hashes[h] = rid
-                dest.write_bytes(data)
-                with lock: stats["downloaded"] += 1
-            elif status == 200:
-                with lock: stats["errors"] += 1
+        for rid in todo: download_futures.append(download_pool.submit(download_one, rid))
+    def download_one(rid):
+        if stop.is_set(): return
+        dest = out / (rid + "." + ext)
+        if dest.exists() and dest.stat().st_size > 0:
+            data = dest.read_bytes()
+            with lock:
+                h = hashlib.sha256(data).hexdigest()
+                if h in hashes and hashes[h] != rid:
+                    seen[rid]["duplicate_of"] = hashes[h]; stats["duplicates"] += 1
+                else:
+                    hashes[h] = rid; stats["reused"] += 1
+            return
+        url = f"{BASE}/{urllib.parse.quote(rid)}" + ("" if ext == "html" else ".log")
+        try:
+            status, data = fetch_limited(url)
+        except Exception:
+            with lock: stats["errors"] += 1
+            return
+        if status == 200 and data and (ext != "html" or (b"replaylog-" in data or b"battle-log-data" in data)):
+            with lock:
+                h = hashlib.sha256(data).hexdigest()
+                if h in hashes and hashes[h] != rid:
+                    seen[rid]["duplicate_of"] = hashes[h]; stats["duplicates"] += 1
+                    return
+                hashes[h] = rid
+            dest.write_bytes(data)
+            with lock: stats["downloaded"] += 1
+        elif status == 200:
+            with lock: stats["errors"] += 1
+    download_pool = concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(workers, 8)))
+    download_futures = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, min(workers, 8))) as ex:
         list(ex.map(work, users))
+    for fut in download_futures:
+        try: fut.result()
+        except Exception: pass
+    download_pool.shutdown(wait=True)
     # Zip unique : replays + manifest + index
     manifest = {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "pseudos_verifies": stats["checked"], "pseudos_total": len(users),
@@ -244,8 +281,8 @@ def main():
     ap.add_argument("--pause",type=float,default=1.0); ap.add_argument("--state")
     ap.add_argument("--dry-run",action="store_true")
     ap.add_argument("--verify-all",action="store_true",help="verifie tous les pseudos, zip unique")
-    ap.add_argument("--zip-out"); ap.add_argument("--workers",type=int,default=4)
-    ap.add_argument("--rate",type=float,default=4.0)
+    ap.add_argument("--zip-out"); ap.add_argument("--workers",type=int,default=8)
+    ap.add_argument("--rate",type=float,default=6.0)
     ap.add_argument("--server",help="registered side-server id filter, e.g. dawn; main = all central replays")
     ap.add_argument("--replay-base",help="custom replay host base URL for unregistered servers that expose one")
     ap.add_argument("--file-format",choices=["log","html"],default="log",help="html = one HTML file per battle, deduplicated")
