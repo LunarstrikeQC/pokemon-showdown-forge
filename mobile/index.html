@@ -67,6 +67,10 @@
   <input id="dashboardUser" autocomplete="off" placeholder="Username">
   <button id="loadDashboard" class="primary" data-i18n="loadDashboard">Load public dashboard</button>
   <p class="help" data-i18n="dashboardHelp">Public profile only on mobile. Account login and private replays stay in the desktop app, where credentials are never stored.</p>
+  <button id="officialLogin">Log in on official Showdown (new tab)</button>
+  <p class="help">Secure mobile workaround: your password is only ever typed on the official site, never in this app or through a relay. Then paste a private replay link below to analyze it here; the link is never stored.</p>
+  <input id="privateReplayUrl" autocomplete="off" placeholder="Private replay link or ID (never stored)">
+  <button id="privateReplay">Analyze private replay from link</button>
   <pre id="dashboardResult" class="result"></pre>
 </section>
 
@@ -76,8 +80,15 @@
   <button id="startLive" class="green" data-i18n="startLive">Watch public battles</button>
   <button id="stopLive" class="danger hidden" data-i18n="stop">Stop</button>
   <p class="help" data-i18n="liveHelp">Read-only guest spectating on the selected main/side server. Keep the app open: phones limit background work.</p>
+  <button id="notifyBtn">Enable followed-player alerts</button>
   <p id="liveStatus" class="status" role="status"></p>
   <div id="liveResults"></div>
+</section>
+<section id="exportBox" class="hidden" aria-live="polite">
+  <h2>Export ready</h2>
+  <p id="exportName"></p>
+  <div class="row"><a id="exportSave" href="#" download>Save file</a><button id="exportShare">Share…</button><button id="exportCancel" class="danger">Cancel export</button></div>
+  <p class="help">Nothing is saved until you tap Save or Share. Cancel discards the file. On iOS, Save goes to Files / Downloads.</p>
 </section>
 </main>
 

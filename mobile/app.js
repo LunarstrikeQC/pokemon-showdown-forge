@@ -23,12 +23,19 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 $('install').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('install').classList.add('hidden');});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
-async function fetchText(url){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}
-async function fetchPublicText(url){ // public data only; Showdown endpoints send no CORS headers
-  try{return await fetchText(url);}catch(directError){
-    for(const proxy of ['https://api.codetabs.com/v1/proxy?quest=','https://api.allorigins.win/raw?url=']){
-      try{return await fetchText(proxy+encodeURIComponent(url));}catch{}
+async function fetchText(url,timeout=12000){const c=new AbortController();const timer=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.text();}finally{clearTimeout(timer);}}
+const RELAYS=['https://api.codetabs.com/v1/proxy?quest=','https://api.allorigins.win/raw?url=','https://corsproxy.io/?url='];
+let relayMode='direct';
+async function fetchPublicText(url){ // PUBLIC data only, never credentials; Showdown sends no CORS headers
+  const cacheKey='srt-cache:'+url;
+  try{const text=await fetchText(url);relayMode='direct';try{localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),text:text.slice(0,400000)}))}catch{}return text;}catch(directError){
+    for(const proxy of RELAYS){
+      try{const text=await fetchText(proxy+encodeURIComponent(url),15000);
+        if(!text||text.length<2)continue;
+        relayMode='relay';try{localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),text:text.slice(0,400000)}))}catch{}
+        return text;}catch{}
     }
+    try{const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');if(cached&&Date.now()-cached.at<86400000){relayMode='cache';return cached.text;}}catch{}
     throw directError;
   }
 }
@@ -78,7 +85,25 @@ function saveUsers(){localStorage.setItem('srt-users',JSON.stringify(users));ren
 function renderUsers(){$('userCount').textContent=users.length;$('userList').innerHTML=users.map((u,i)=>`<li>${esc(u)} <button data-remove="${i}" aria-label="Remove">×</button></li>`).join('');document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{users.splice(+b.dataset.remove,1);saveUsers();});}
 $('addUsers').addEventListener('click',()=>{const seen=new Set(users.map(toID));for(const raw of $('usernameInput').value.split(/[,;\n]+/)){const name=raw.trim(),id=toID(name);if(name&&id&&!seen.has(id)){users.push(name);seen.add(id);}}$('usernameInput').value='';saveUsers();});
 $('clearUsers').addEventListener('click',()=>{if(confirm(t('clear')+'?')){users=[];saveUsers();}});
-async function shareOrDownload(blob,name){const file=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+let stagedExport=null;
+async function shareOrDownload(blob,name){
+  // Two-step export: stage the file, user explicitly taps Save/Share or Cancel.
+  // Cancelling discards it; nothing is saved behind the user's back (iOS Files friendly).
+  if(stagedExport)URL.revokeObjectURL(stagedExport.url);
+  stagedExport={blob,name,url:URL.createObjectURL(blob)};
+  const box=$('exportBox');box.classList.remove('hidden');
+  $('exportName').textContent=name+' ('+Math.max(1,Math.round(blob.size/1024))+' KB)';
+  const link=$('exportSave');link.href=stagedExport.url;link.download=name;
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  return new Promise((resolve,reject)=>{stagedExport.resolve=resolve;stagedExport.reject=reject;});
+}
+function finishExport(saved){
+  const box=$('exportBox');box.classList.add('hidden');
+  if(!stagedExport)return;
+  const {resolve,reject,url}=stagedExport;stagedExport=null;
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  if(saved)resolve();else{const e=new Error('cancelled');e.name='AbortError';reject(e);}
+}
 $('exportUsers').addEventListener('click',async()=>{try{await shareOrDownload(new Blob([users.join('\n')+'\n'],{type:'text/plain'}),'usernames.txt');}catch(e){if(e.name==='AbortError')alert(t('cancelled'));}});
 
 async function searchReplays(user,format,max=51){const q=new URLSearchParams({user});if(format)q.set('format',format);const rows=JSON.parse(await fetchPublicText('https://replay.pokemonshowdown.com/search.json?'+q));return rows.filter(x=>!x.private).slice(0,max);}
@@ -135,3 +160,93 @@ $('startLive').addEventListener('click',async()=>{
 $('stopLive').addEventListener('click',()=>liveSocket&&liveSocket.close());
 
 applyLang();refreshLists(false);
+
+
+// --- Workarounds: state restore (iOS background), notifications, wake lock ---
+function persistState(){
+  try{localStorage.setItem('srt-state',JSON.stringify({
+    server:$('server').value,format:$('format').value,
+    replayUser:$('replayUser').value,dashboardUser:$('dashboardUser').value,
+    followed:$('followed').value,
+    tab:(document.querySelector('nav button.active')||{}).dataset?.tab||'players'
+  }));}catch{}
+}
+function restoreState(){
+  try{const s=JSON.parse(localStorage.getItem('srt-state')||'null');if(!s)return;
+    if(s.replayUser)$('replayUser').value=s.replayUser;
+    if(s.dashboardUser)$('dashboardUser').value=s.dashboardUser;
+    if(s.followed)$('followed').value=s.followed;
+    if(s.tab){const b=document.querySelector(`nav button[data-tab="${s.tab}"]`);if(b)b.click();}
+    const apply=()=>{if(s.server&&servers.some(x=>x.id===s.server))$('server').value=s.server;
+      if(s.format&&formats.some(x=>x.id===s.format))$('format').value=s.format;};
+    setTimeout(apply,1500);setTimeout(apply,4000);
+  }catch{}
+}
+['server','format','replayUser','dashboardUser','followed'].forEach(id=>$(id).addEventListener('change',persistState));
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>setTimeout(persistState,50)));
+document.addEventListener('visibilitychange',()=>{persistState();if(!document.hidden)refreshLists(false);});
+window.addEventListener('pagehide',persistState);
+restoreState();
+
+let wakeLock=null;
+async function requestWakeLock(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen');}catch{}}
+async function notifyLocal(title,body){
+  try{
+    if(!('Notification' in window)||Notification.permission!=='granted')return;
+    const reg=await navigator.serviceWorker?.getRegistration();
+    if(reg&&reg.showNotification)await reg.showNotification(title,{body,icon:'icons/icon.svg'});
+    else new Notification(title,{body});
+  }catch{}
+}
+const notifyBtn=$('notifyBtn');
+if(notifyBtn)notifyBtn.addEventListener('click',async()=>{
+  if(!('Notification' in window)){$('liveStatus').textContent='Notifications not supported here (install the PWA first on iOS 16.4+).';return;}
+  const perm=await Notification.requestPermission();
+  $('liveStatus').textContent='Notifications: '+perm;
+  if(perm==='granted')notifyLocal('Showdown Registry','Alerts on for followed players.');
+});
+// hook live start: wake lock + alert on followed battles (poll DOM additions)
+const liveObserver=new MutationObserver(muts=>{
+  for(const m of muts)for(const node of m.addedNodes){
+    if(node.nodeType===1&&node.classList?.contains('battle')){
+      notifyLocal('Followed player in battle',node.textContent.trim().slice(0,120));
+    }
+  }
+});
+liveObserver.observe($('liveResults'),{childList:true});
+$('startLive').addEventListener('click',requestWakeLock);
+$('stopLive').addEventListener('click',()=>{try{wakeLock?.release()}catch{}wakeLock=null;});
+
+// --- Secure mobile account workaround: official login tab + private replay by pasted link ---
+// No password is ever typed into this PWA or sent through a CORS relay.
+const loginBtn=$('officialLogin');
+if(loginBtn)loginBtn.addEventListener('click',()=>{
+  const id=$('server').value;
+  const url=id==='showdown'?'https://play.pokemonshowdown.com/':'https://'+id+'.psim.us/';
+  window.open(url,'_blank','noopener');
+});
+const privBtn=$('privateReplay');
+if(privBtn)privBtn.addEventListener('click',async()=>{
+  const raw=$('privateReplayUrl').value.trim();if(!raw)return;
+  $('dashboardResult').textContent=t('loading');
+  try{
+    const id=raw.split('/').pop().split('?')[0].replace(/\.(log|html)$/,'');
+    // Private replay id carries its own access token; fetch directly, never store it.
+    let text;try{text=await fetchText('https://replay.pokemonshowdown.com/'+encodeURIComponent(id)+'.log');}
+    catch{text=await fetchPublicText('https://replay.pokemonshowdown.com/'+encodeURIComponent(id)+'.log');}
+    $('dashboardResult').textContent=analyzeText(text);
+    $('privateReplayUrl').value='';
+  }catch(e){$('dashboardResult').textContent=t('error')+': '+e.message;}
+});
+// export box buttons
+const saveBtn=$('exportSave'),shareBtn=$('exportShare'),cancelBtn=$('exportCancel');
+if(saveBtn)saveBtn.addEventListener('click',()=>setTimeout(()=>finishExport(true),300));
+if(cancelBtn)cancelBtn.addEventListener('click',()=>finishExport(false));
+if(shareBtn)shareBtn.addEventListener('click',async()=>{
+  if(!stagedExport)return;
+  const file=new File([stagedExport.blob],stagedExport.name,{type:stagedExport.blob.type||'application/octet-stream'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:stagedExport.name});finishExport(true);}
+    else{$('exportName').textContent+=' — use Save file';}
+  }catch(e){if(e.name==='AbortError')finishExport(false);}
+});

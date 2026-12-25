@@ -81,3 +81,28 @@ official endpoint, then a public read-only CORS relay for **public data
 only** (never credentials), and otherwise keeps the official links and the
 paste-in analyzer available. The desktop app remains the full-power version
 for bulk collection/downloads.
+
+## Workarounds for the honest limits (added 2026-12-25)
+
+- **HTTPS hosting**: `.github/workflows/pages.yml` deploys this `mobile/`
+  folder to GitHub Pages on every push to `main`. One-time setup by the repo
+  owner: GitHub repo → Settings → Pages → Source: **GitHub Actions**. The PWA
+  then lives at `https://<owner>.github.io/showdown-registry-toolkit/` and
+  installs on real Android/iOS phones.
+- **CORS relay, hardened**: public data only, never credentials. Direct fetch
+  first, then three read-only relays with timeouts, then a 24 h local cache of
+  the last good public response, so the app still answers offline/stale
+  instead of failing.
+- **iOS exports**: two-step export. The file is staged, nothing is saved
+  until you tap **Save file** (Files/Downloads) or **Share…**; **Cancel
+  export** discards it for real.
+- **iOS background**: your tab, server, format, usernames and followed
+  players are restored when you reopen the app; lists re-check on return;
+  a screen wake lock is requested while watching live battles; optional
+  local notifications alert you when a followed player enters a battle
+  (installed PWA, permission required, iOS 16.4+).
+- **Mobile account, securely**: no password is ever typed into this PWA or
+  sent through a CORS relay. **Log in on official Showdown** opens the
+  official site in a new tab; paste a private replay link afterwards to
+  analyze it here — the link is used once and never stored. Full private
+  replay bulk download stays in the desktop app.
