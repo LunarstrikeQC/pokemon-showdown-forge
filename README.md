@@ -250,3 +250,7 @@ new public battles automatically. CLI:
 ## Android & iOS (PWA)
 
 `mobile/` is an installable phone web app: Android Chrome → Install app; iOS Safari → Share → Add to Home Screen. Servers/formats auto-refresh at startup and every 15 minutes, empty username bank on the phone, public Replay Finder, battle analyzer, public dashboard and tournament live, in 8 languages. See `mobile/README.md` for hosting and honest iOS/CORS limits.
+
+## Meta / Bo3 / MultiCalc
+
+House-made reimplementations of the priority features of the main Showdown tools (no copied code; Showdex AGPL and Pikalytics proprietary are respected): **meta explorer** (usage trends, top movers, archetype pairs, leads, checks/counters), **Bo3 journal** (sets, lead pairs, winrate, notes, matchup planner), **MultiCalc** (mass damage via @smogon/calc MIT, speed benchmarks), **visual team share pages** (HTML, multi-team), **usage-weighted team generator**, **tournament team import** from public pages, and **probabilities/hax** assessment. New **Meta / Bo3 / MultiCalc** tab, 8 languages. CLI: `python3 src/showdown_registry_core.py meta 2026-11:gen9ou:2026-10`, `bo3 <username>`, `multicalc "Pikachu|Thunderbolt|Charizard,Garchomp"`, `generate 2026-11:gen9ou`, `probabilites <replay-id>`. The companion extension also enriches battle tooltips (weaknesses) with Smogon/Damage Calc links.

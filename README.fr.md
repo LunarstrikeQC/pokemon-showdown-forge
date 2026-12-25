@@ -95,3 +95,7 @@ Pokémon et Pokémon Showdown sont des marques de leurs propriétaires respectif
 ## Android et iOS (PWA)
 
 `mobile/` est une application téléphone installable : Android Chrome → Installer ; iOS Safari → Partager → Sur l’écran d’accueil. Serveurs/formats actualisés à l’ouverture et aux 15 minutes, banque vide sur le téléphone, replays publics, analyseur, tableau public et tournoi en direct, en 8 langues. Voir `mobile/README.md` pour l’hébergement et les limites iOS/CORS.
+
+## Meta / Bo3 / MultiCalc
+
+Réimplémentations maison des fonctions prioritaires des principaux outils Showdown (aucun code copié ; Showdex AGPL et Pikalytics propriétaire respectés) : **meta explorer** (tendances, top movers, archétypes, leads, checks), **journal Bo3** (sets, paires de leads, winrate, notes, matchup planner), **MultiCalc** (dégâts en masse via @smogon/calc MIT), **pages visuelles d’équipe** HTML multi-équipes, **générateur pondéré par usage**, **import d’équipes de tournois** publics, **probabilités/hax**. Nouvel onglet **Meta / Bo3 / MultiCalc**, 8 langues. CLI : `meta`, `bo3`, `multicalc`, `generate`, `probabilites`. L’extension enrichit aussi les tooltips de combat (faiblesses) avec liens Smogon/Damage Calc.

@@ -95,3 +95,7 @@ Pokémon und Pokémon Showdown sind Marken ihrer jeweiligen Eigentümer. Unabhä
 ## Android & iOS (PWA)
 
 `mobile/` ist eine installierbare Telefon-App: Android Chrome → Installieren; iOS Safari → Teilen → Zum Home-Bildschirm. Server/Formate beim Start und alle 15 Minuten aktualisiert, leere Namensliste auf dem Telefon, öffentliche Replays, Analyse, Dashboard und Turnier live, in 8 Sprachen. Siehe `mobile/README.md`.
+
+## Meta / Bo3 / MultiCalc
+
+Eigene Neuimplementierungen der Prioritätsfunktionen der wichtigsten Showdown-Tools (kein kopierter Code): Meta-Explorer (Trends, Archetypen, Leads, Checks), Bo3-Journal (Sets, Lead-Paare, Winrate, Notizen, Matchup-Planer), MultiCalc (Massenschaden), visuelle Team-Seiten (HTML), nutzungsgewichteter Team-Generator, Import öffentlicher Turnierteams, Wahrscheinlichkeiten/Hax. Neuer Tab, 8 Sprachen. CLI: `meta`, `bo3`, `multicalc`, `generate`, `probabilites`.

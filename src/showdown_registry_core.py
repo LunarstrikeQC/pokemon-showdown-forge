@@ -1264,5 +1264,9 @@ if __name__ == "__main__":
         # one per line. They are deduplicated into data/usernames.txt.
         saisie = arg if arg else sys.stdin.read()
         print(json.dumps(ajouter_pseudos(saisie), ensure_ascii=False, indent=1))
+    elif cmd in ("meta","meta-explorer","bo3","planner","multicalc","generate","probabilites","probabilities"):
+        import meta_tools, sys as _sys
+        _sys.argv=[_sys.argv[0], {"meta-explorer":"meta","probabilities":"probabilites"}.get(cmd,cmd)]+_sys.argv[2:]
+        import runpy; runpy.run_module("meta_tools", run_name="__main__")
     else:
         print(json.dumps(banque(), ensure_ascii=False, indent=1))

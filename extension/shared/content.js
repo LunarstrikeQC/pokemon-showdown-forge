@@ -38,7 +38,7 @@ async function render(){
   h+=`<div><b>${name}</b> — ${t.sets}<ul>`+roles.slice(0,4).map(r=>`<li>${(r.moves||[]).join(', ')}${r.item?' @ '+r.item:''}${r.ability?' · '+r.ability:''}</li>`).join('')+`</ul>`;
   if(s.types)h+=`${t.weak}: `+weaknesses(s.types).map(w=>`${w[0]} ×${w[1]}`).join(', ')+'<br>';
   if(s.baseStats)h+=`${t.stats}: `+Object.entries(s.baseStats).map(([k,v])=>k+' '+v).join(' / ')+'<br>';
-  h+='</div>'}
+  h+=`<a target="_blank" rel="noopener" href="https://www.smogon.com/dex/sv/pokemon/${id(name)}/">Smogon</a> · <a target="_blank" rel="noopener" href="https://calc.pokemonshowdown.com/">Damage Calc</a></div>`}
  if(!found)h+=`<i>${t.none}</i>`;
  h+=`<hr><small>${t.disclaimer}</small>`;p.innerHTML=h;
  p.querySelector('#sr-lang').onchange=e=>{lang=e.target.value;render()};
@@ -47,5 +47,6 @@ async function render(){
  wk.onchange=()=>{if(wk.checked&&names[0])sendCmd('/weak '+names[0])};
 }
 if(typeof document!=='undefined')new MutationObserver(()=>{clearTimeout(window.__srT);window.__srT=setTimeout(render,600)}).observe(document.body,{childList:true,subtree:true});
-if(typeof document!=='undefined')render();
+function enrichTooltips(sets){document.querySelectorAll('[aria-label],[title]').forEach(el=>{const n=(el.getAttribute('aria-label')||el.title||'').trim();const s=sets[id(n)]||sets[n];if(s&&s.types&&!el.dataset.srTip){el.dataset.srTip='1';el.title=n+' — '+weaknesses(s.types).map(w=>w[0]+' ×'+w[1]).join(', ')}})}
+if(typeof document!=='undefined')render().then(()=>loadSets().then(enrichTooltips));
 if(typeof module!=='undefined')module.exports={eff,weaknesses,damageRange,I18N,CHART};

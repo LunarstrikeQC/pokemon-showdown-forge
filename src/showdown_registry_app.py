@@ -249,7 +249,7 @@ class App(tk.Tk):
         actualiser_formats()
         nb = ttk.Notebook(self); nb.pack(fill="both", expand=True)
         self.onglet_joueurs(nb); self.onglet_tableau_bord(nb); self.onglet_tournoi(nb); self.onglet_replays(nb); self.onglet_meta(nb)
-        self.onglet_paste(nb); self.onglet_analyseur(nb); self.onglet_calc(nb); self.onglet_outils(nb)
+        self.onglet_paste(nb); self.onglet_analyseur(nb); self.onglet_calc(nb); self.onglet_meta_tools(nb); self.onglet_outils(nb)
         self.installer_selecteur_langue(nb)
 
 
@@ -276,7 +276,7 @@ class App(tk.Tk):
                 walk(c)
         walk(self)
         self._nb = nb
-        self._tab_keys = ["players_bank","dashboard_tab","tournament_tab","local_replays","ladders_usage","team_paste","battle_analyzer_tab","damage_speed","tools"]
+        self._tab_keys = ["players_bank","dashboard_tab","tournament_tab","local_replays","ladders_usage","team_paste","battle_analyzer_tab","damage_speed","meta_tools_tab","tools"]
         self.changer_langue("en")
     def changer_langue(self, lang):
         self.lang = lang; self._lang = lang
@@ -617,6 +617,42 @@ class App(tk.Tk):
         z = self.zone(f)
         ttk.Button(haut, text="Calculer (@smogon/calc)", style="Primary.TButton", command=lambda: self.lancer(z, lambda: core.damage_calc(self.atk.get(), self.defn.get(), self.move.get()))).pack(side="left")
         ttk.Button(haut, text="Paliers de vitesse", command=lambda: self.lancer(z, core.speed_tiers)).pack(side="left")
+
+    def onglet_meta_tools(self, nb):
+        import meta_tools
+        f = ttk.Frame(nb); nb.add(f, text="Meta / Bo3 / MultiCalc")
+        haut = ttk.Frame(f); haut.pack(fill="x")
+        ttk.Label(haut, text="Pseudo :").pack(side="left")
+        self.mt_pseudo = ttk.Entry(haut, width=20); self.mt_pseudo.pack(side="left")
+        ttk.Label(haut, text="Format :").pack(side="left")
+        self.mt_fmt = ttk.Entry(haut, width=14); self.mt_fmt.insert(0, "gen9ou"); self.mt_fmt.pack(side="left")
+        ttk.Label(haut, text="Mois usage :").pack(side="left")
+        self.mt_mois = ttk.Entry(haut, width=10); self.mt_mois.insert(0, "2026-11"); self.mt_mois.pack(side="left")
+        ttk.Label(haut, text="ID replay :").pack(side="left")
+        self.mt_replay = ttk.Entry(haut, width=26); self.mt_replay.pack(side="left")
+        entree = scrolledtext.ScrolledText(f, height=8, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat")
+        entree.insert("1.0", "Pikachu|Thunderbolt|Charizard, Garchomp, Toxapex")
+        entree.pack(fill="x")
+        ttk.Label(f, text="MultiCalc : Attaquant|Move|Défenseur1, Défenseur2 — ou collez un paste d’équipe pour la page visuelle.").pack(anchor="w")
+        z = self.zone(f)
+        barre = ttk.Frame(f); barre.pack(fill="x", before=z)
+        ttk.Button(barre, text="Meta explorer (tendances, archétypes, leads, checks)", style="Primary.TButton",
+                   command=lambda: self.lancer(z, lambda: meta_tools.meta_explorer(self.mt_mois.get().strip(), self.mt_fmt.get().strip() or "gen9ou"))).pack(side="left")
+        ttk.Button(barre, text="Journal Bo3 (sets, paires de leads, winrate)",
+                   command=lambda: self.lancer(z, lambda: meta_tools.journal_bo3(self.mt_pseudo.get().strip()))).pack(side="left", padx=(6,0))
+        def _mc():
+            parts = (entree.get("1.0","end").strip().split("|") + ["",""])[:3]
+            return meta_tools.multicalc(parts[0].strip(), parts[1].strip(),
+                                        [d.strip() for d in parts[2].split(",") if d.strip()])
+        ttk.Button(barre, text="MultiCalc (dégâts en masse)", command=lambda: self.lancer(z, _mc)).pack(side="left", padx=(6,0))
+        barre2 = ttk.Frame(f); barre2.pack(fill="x", before=z)
+        ttk.Button(barre2, text="Générer une équipe pondérée par usage",
+                   command=lambda: self.lancer(z, lambda: meta_tools.generate_team_usage(self.mt_mois.get().strip(), self.mt_fmt.get().strip() or "gen9ou"))).pack(side="left")
+        ttk.Button(barre2, text="Probabilités / hax (ID de replay ci-dessus)",
+                   command=lambda: self.lancer(z, lambda: meta_tools.probabilites(replay_id=self.mt_replay.get().strip() or None))).pack(side="left", padx=(6,0))
+        ttk.Button(barre2, text="Page visuelle de partage d’équipe (HTML)",
+                   command=lambda: self.lancer(z, lambda: meta_tools.team_share_html(entree.get("1.0","end")))).pack(side="left", padx=(6,0))
+
 
     def onglet_outils(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Outils téléchargés")

@@ -95,3 +95,7 @@ PokémonとPokémon Showdownは各所有者の商標です。非公式の独立�
 ## Android と iOS（PWA）
 
 `mobile/` はインストール可能な電話用Webアプリです。Android Chrome→インストール、iOS Safari→共有→ホーム画面に追加。サーバー／形式は起動時と15分ごとに更新、電話内の名前リストは空から開始、公開リプレイ、分析、公開ダッシュボード、大会ライブを8言語で使えます。詳細は `mobile/README.md`。
+
+## Meta / Bo3 / MultiCalc
+
+主要Showdownツールの優先機能を自作で再実装（コード複写なし）：メタエクスプローラー（傾向・アーキタイプ・リード・対策）、Bo3ジャーナル（セット・リードペア・勝率・メモ・プランナー）、MultiCalc（一括ダメージ）、チーム共有HTMLページ、使用率加重チーム生成、公開大会チーム取り込み、確率／運要素評価。新タブ、8言語。CLI：`meta`、`bo3`、`multicalc`、`generate`、`probabilites`。

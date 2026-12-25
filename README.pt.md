@@ -95,3 +95,7 @@ Pokémon e Pokémon Showdown são marcas dos respectivos proprietários. Ferrame
 ## Android e iOS (PWA)
 
 `mobile/` é um app de celular instalável: Android Chrome → Instalar; iOS Safari → Compartilhar → Tela de Início. Servidores/formatos atualizados ao abrir e a cada 15 minutos, lista vazia no celular, replays públicos, analisador, painel público e torneio ao vivo, em 8 idiomas. Veja `mobile/README.md`.
+
+## Meta / Bo3 / MultiCalc
+
+Reimplementações próprias das funções prioritárias das principais ferramentas Showdown (sem código copiado): meta explorer (tendências, arquétipos, leads, checks), diário Bo3 (sets, pares de leads, winrate, notas, planner), MultiCalc (dano em massa), páginas visuais de equipe HTML, gerador ponderado por uso, importação de equipes de torneios públicos, probabilidades/hax. Nova aba, 8 idiomas. CLI: `meta`, `bo3`, `multicalc`, `generate`, `probabilites`.

@@ -95,3 +95,7 @@ Pokémon 和 Pokémon Showdown 是其各自所有者的商标。本工具是非�
 ## Android 与 iOS（PWA）
 
 `mobile/` 是可安装的手机网页应用：Android Chrome→安装；iOS Safari→分享→添加到主屏幕。服务器/格式在启动时和每15分钟更新，手机名单从空开始，提供公开回放、分析器、公开仪表板和锦标赛直播，支持8种语言。详见 `mobile/README.md`。
+
+## Meta / Bo3 / MultiCalc
+
+主要 Showdown 工具优先功能的自研再实现（未复制代码）：环境探索（趋势、原型、先发、克制）、Bo3 日志（对局、先发组合、胜率、笔记、计划器）、MultiCalc（批量伤害）、队伍分享 HTML 页面、使用率加权队伍生成、公开赛事队伍导入、概率/运气评估。新标签页，8 种语言。CLI：`meta`、`bo3`、`multicalc`、`generate`、`probabilites`。
