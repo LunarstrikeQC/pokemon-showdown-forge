@@ -12,6 +12,8 @@ The interface wears a Showdown-inspired theme (navy gradient banner, blue/green/
 
 ## What it does
 
+- **Randbats Overlay (Chrome/Firefox companion)** — `extension/` adds an in-battle panel: possible Random Battle sets, stats, weaknesses/type chart, damage estimate, optional auto `/timer` and auto `/weak`, 8 languages, main + side (`*.psim.us`) + custom servers (optional host permission). Home-made, unofficial, no protected assets.
+
 - **Username bank (ships empty)** — this repository contains **no usernames**.
   `data/usernames.txt.example` is an empty list; you build your own. Your list
   stays on your machine, is git-ignored, and is never uploaded anywhere.
