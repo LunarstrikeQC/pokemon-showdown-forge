@@ -243,3 +243,7 @@ public battle**, a plain-language view of every followed battle, and an
 **automatic summary at the end of each battle**. Freed slots refill with
 new public battles automatically. CLI:
 `node src/tournament_live.mjs --followed "Player1,Player2" --max-battles 6`.
+
+## Android & iOS (PWA)
+
+`mobile/` is an installable phone web app: Android Chrome → Install app; iOS Safari → Share → Add to Home Screen. Servers/formats auto-refresh at startup and every 15 minutes, empty username bank on the phone, public Replay Finder, battle analyzer, public dashboard and tournament live, in 8 languages. See `mobile/README.md` for hosting and honest iOS/CORS limits.

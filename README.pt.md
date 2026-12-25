@@ -89,3 +89,7 @@ THIRD_PARTY.md                  third-party projects and licenses
 MIT para o código deste repositório. Ferramentas de terceiros não estão incluídas; ver `THIRD_PARTY.md` (MIT na maioria, AGPL para cliente Showdown e Showdex, fora do repo). `@smogon/calc` é dependência npm.
 
 Pokémon e Pokémon Showdown são marcas dos respectivos proprietários. Ferramenta independente não oficial, sem afiliação com Nintendo, Game Freak, Smogon ou Pokémon Showdown.
+
+## Android e iOS (PWA)
+
+`mobile/` é um app de celular instalável: Android Chrome → Instalar; iOS Safari → Compartilhar → Tela de Início. Servidores/formatos atualizados ao abrir e a cada 15 minutos, lista vazia no celular, replays públicos, analisador, painel público e torneio ao vivo, em 8 idiomas. Veja `mobile/README.md`.

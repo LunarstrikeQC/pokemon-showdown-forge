@@ -89,3 +89,7 @@ THIRD_PARTY.md                  third-party projects and licenses
 本仓库代码为 MIT。第三方工具不包含在内；见 `THIRD_PARTY.md`（多数为 MIT，Showdown 客户端和 Showdex 为 AGPL，不在仓库内）。`@smogon/calc` 是 npm 依赖。
 
 Pokémon 和 Pokémon Showdown 是其各自所有者的商标。本工具是非官方独立第三方工具，与 Nintendo、Game Freak、Smogon 或 Pokémon Showdown 无关联。
+
+## Android 与 iOS（PWA）
+
+`mobile/` 是可安装的手机网页应用：Android Chrome→安装；iOS Safari→分享→添加到主屏幕。服务器/格式在启动时和每15分钟更新，手机名单从空开始，提供公开回放、分析器、公开仪表板和锦标赛直播，支持8种语言。详见 `mobile/README.md`。

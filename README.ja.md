@@ -89,3 +89,7 @@ THIRD_PARTY.md                  third-party projects and licenses
 このリポジトリのコードはMIT。サードパーティ製ツールは含みません。`THIRD_PARTY.md`参照（多くはMIT、ShowdownクライアントとShowdexはAGPLでリポジトリ外）。`@smogon/calc`はnpm依存です。
 
 PokémonとPokémon Showdownは各所有者の商標です。非公式の独立したサードパーティ製ツールで、Nintendo、Game Freak、Smogon、Pokémon Showdownとは無関係です。
+
+## Android と iOS（PWA）
+
+`mobile/` はインストール可能な電話用Webアプリです。Android Chrome→インストール、iOS Safari→共有→ホーム画面に追加。サーバー／形式は起動時と15分ごとに更新、電話内の名前リストは空から開始、公開リプレイ、分析、公開ダッシュボード、大会ライブを8言語で使えます。詳細は `mobile/README.md`。
