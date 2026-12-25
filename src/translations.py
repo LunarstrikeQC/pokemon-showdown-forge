@@ -100,3 +100,28 @@ STRINGS = {
 
 def t(key, lang='en'):
     return STRINGS.get(key, {}).get(lang) or STRINGS.get(key, {}).get('en') or key
+
+# Plain-language output fragments (live/analyzer summaries)
+OUTPUT_PHRASES = {
+ 'Tour ': {'en': 'Turn ', 'fr': 'Tour ', 'es': 'Turno ', 'de': 'Zug ', 'it': 'Turno ', 'pt': 'Turno ', 'ja': 'ターン ', 'zh': '回合 '},
+ 'gagne le combat': {'en': 'wins the battle', 'fr': 'gagne le combat', 'es': 'gana el combate', 'de': 'gewinnt den Kampf', 'it': 'vince la battaglia', 'pt': 'vence a batalha', 'ja': 'バトルに勝利', 'zh': '赢得战斗'},
+ 'Combat terminé :': {'en': 'Battle finished:', 'fr': 'Combat terminé :', 'es': 'Combate terminado:', 'de': 'Kampf beendet:', 'it': 'Battaglia terminata:', 'pt': 'Batalha terminada:', 'ja': 'バトル終了：', 'zh': '战斗结束：'},
+ 'Pokémon en vie': {'en': 'Pokémon alive', 'fr': 'Pokémon en vie', 'es': 'Pokémon en pie', 'de': 'Pokémon am Leben', 'it': 'Pokémon in vita', 'pt': 'Pokémon vivos', 'ja': '生存ポケモン', 'zh': '存活宝可梦'},
+ 'K.O. infligé(s)': {'en': 'K.O.s scored', 'fr': 'K.O. infligé(s)', 'es': 'K.O. infligidos', 'de': 'erzielte K.O.s', 'it': 'K.O. inflitti', 'pt': 'K.O.s aplicados', 'ja': '倒した数', 'zh': '击倒数'},
+ 'Avantage estimé :': {'en': 'Estimated advantage:', 'fr': 'Avantage estimé :', 'es': 'Ventaja estimada:', 'de': 'Geschätzter Vorteil:', 'it': 'Vantaggio stimato:', 'pt': 'Vantagem estimada:', 'ja': '推定優位：', 'zh': '估计优势：'},
+ "Combat serré pour l'instant": {'en': 'Close battle for now', 'fr': "Combat serré pour l'instant", 'es': 'Combate igualado por ahora', 'de': 'Enger Kampf bisher', 'it': 'Battaglia equilibrata per ora', 'pt': 'Batalha equilibrada por enquanto', 'ja': '今のところ接戦', 'zh': '目前势均力敌'},
+ 'Météo :': {'en': 'Weather:', 'fr': 'Météo :', 'es': 'Clima:', 'de': 'Wetter:', 'it': 'Meteo:', 'pt': 'Clima:', 'ja': '天気：', 'zh': '天气：'},
+ 'se booste avec': {'en': 'boosts with', 'fr': 'se booste avec', 'es': 'se potencia con', 'de': 'boostet mit', 'it': 'si potenzia con', 'pt': 'se fortalece com', 'ja': 'で強化', 'zh': '使用强化招式'},
+ 'danger si on le laisse faire': {'en': 'danger if left unchecked', 'fr': 'danger si on le laisse faire', 'es': 'peligro si se le deja', 'de': 'Gefahr, wenn man ihn lässt', 'it': 'pericolo se lasciato fare', 'pt': 'perigo se deixarem', 'ja': '放置すると危険', 'zh': '放任会有危险'},
+ 'rate son attaque': {'en': 'misses its attack', 'fr': 'rate son attaque', 'es': 'falla su ataque', 'de': 'verfehlt seine Attacke', 'it': 'sbaglia l’attacco', 'pt': 'erra o ataque', 'ja': '攻撃を外した', 'zh': '攻击落空'},
+ 'coup critique sur': {'en': 'critical hit on', 'fr': 'coup critique sur', 'es': 'golpe crítico a', 'de': 'Volltreffer auf', 'it': 'brutto colpo su', 'pt': 'acerto crítico em', 'ja': 'への急所', 'zh': '击中要害'},
+ 'part de chance': {'en': 'luck factor', 'fr': 'part de chance', 'es': 'factor suerte', 'de': 'Glücksfaktor', 'it': 'fattore fortuna', 'pt': 'fator sorte', 'ja': '運の要素', 'zh': '运气因素'},
+ 'est maintenant': {'en': 'is now', 'fr': 'est maintenant', 'es': 'ahora está', 'de': 'ist jetzt', 'it': 'ora è', 'pt': 'agora está', 'ja': 'になった', 'zh': '现在是'},
+ ' mène ': {'en': ' leads ', 'fr': ' mène ', 'es': ' lidera ', 'de': ' führt ', 'it': ' è avanti ', 'pt': ' lidera ', 'ja': ' リード ', 'zh': ' 领先 '},
+}
+
+def translate_output(text, lang='en'):
+    if lang=='fr' or not isinstance(text,str): return text
+    for fr,vals in OUTPUT_PHRASES.items():
+        text=text.replace(fr, vals.get(lang,fr))
+    return text

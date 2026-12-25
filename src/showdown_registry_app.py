@@ -307,7 +307,12 @@ class App(tk.Tk):
 
     def afficher(self, zone, obj):
         zone.delete("1.0", "end")
-        zone.insert("end", obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False, indent=1))
+        texte = obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False, indent=1)
+        try:
+            import translations as _i18n
+            texte = _i18n.translate_output(texte, getattr(self, "lang", "en"))
+        except Exception: pass
+        zone.insert("end", texte)
 
     def lancer(self, zone, fn):
         self.afficher(zone, _tr(self,"working"))
