@@ -1,0 +1,15 @@
+# Showdown Registry Toolkit — 日本語
+
+競技ポケモンShowdownプレイヤー向けの無料オープンソース・デスクトップツール。公開データのみ使用。
+
+ユーザー名リストは**空**で出荷されます。`src/collect_usernames.mjs`（公開ルーム、ゲスト、読み取り専用）で `data/usernames.txt` に自分のリストを作成してください。**全ユーザー名を確認 → ZIP** ボタン：replay.pokemonshowdown.com で各ユーザーを1人ずつ確認し、公開リプレイをすべて1つのZIPにダウンロードします。保存先は選択可能、未選択なら**ダウンロード**フォルダが既定。進捗バー、同時実行制限、重複排除、403/429で即時停止、ローカル保持60日。その他：プレイヤープロフィール、ローカルリプレイ分析、ラダー、Smogon使用率、ペースト分析、ダメージ計算、素早さランク。インターフェースは8言語、既定は英語。
+
+## Installation / Install
+
+```bash
+npm install --ignore-scripts
+cp data/usernames.txt.example data/usernames.txt
+python3 src/showdown_registry_app.py
+```
+
+Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.

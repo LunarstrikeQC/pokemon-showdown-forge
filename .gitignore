@@ -1,0 +1,7 @@
+data/*
+!data/.gitkeep
+!data/usernames.txt.example
+node_modules/
+__pycache__/
+*.log
+*.zip

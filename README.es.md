@@ -1,0 +1,15 @@
+# Showdown Registry Toolkit — Español
+
+Herramienta de escritorio gratuita y de código abierto para jugadores competitivos de Pokémon Showdown. Solo datos públicos.
+
+Lista de usuarios **vacía** de fábrica: crea la tuya con `src/collect_usernames.mjs` (salas públicas, invitado, solo lectura) en `data/usernames.txt`. Botón **Verificar TODOS los usuarios → ZIP**: comprueba cada usuario uno por uno en replay.pokemonshowdown.com y descarga todas sus repeticiones públicas en un solo ZIP, destino a elegir o carpeta **Descargas** por defecto, barra de progreso, concurrencia limitada, deduplicación, parada inmediata ante 403/429, retención local de 60 días. Además: perfiles, análisis de repeticiones locales, clasificaciones, uso Smogon, análisis de paste, calculadora de daño, niveles de velocidad. Interfaz en 8 idiomas, inglés por defecto.
+
+## Installation / Install
+
+```bash
+npm install --ignore-scripts
+cp data/usernames.txt.example data/usernames.txt
+python3 src/showdown_registry_app.py
+```
+
+Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.

@@ -1,0 +1,134 @@
+# Showdown Registry Toolkit
+
+A free, open-source desktop toolkit for competitive Pokémon Showdown players.
+One window to know the players, the meta, and your replays — using **public
+data only**. No account, no private replays, no bypassing anything.
+
+**Languages / Langues:** English (default) · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [中文](README.zh.md)
+
+The desktop interface ships in the same 8 languages (EN default, FR, ES, DE, IT, PT, JA, ZH) with a language selector in the top bar.
+
+## What it does
+
+- **Username bank (ships empty)** — this repository contains **no usernames**.
+  `data/usernames.txt.example` is an empty list; you build your own. Your list
+  stays on your machine, is git-ignored, and is never uploaded anywhere.
+- **Username collector plugin** — `src/collect_usernames.mjs` connects as a
+  guest (read-only, sends no chat messages), enumerates every public room
+  (main + side rooms), reads the connected usernames, samples public battles,
+  deduplicates everything, and writes/updates your `data/usernames.txt`.
+  Run it whenever you want to grow your list; each run only adds new names.
+- **Verify ALL usernames → one ZIP** — one button checks every username in
+  your list, one by one, on <https://replay.pokemonshowdown.com/>, and
+  downloads **all of their public replays** into a **single ZIP file**
+  containing `replays/*.log`, a `manifest.json` (counts, per-replay metadata)
+  and an `index.csv`. You pick the destination in a save dialog; if you
+  cancel or don't choose, the ZIP lands in your **Downloads folder**
+  (`~/Téléchargements`, falling back to `~/Downloads`) as
+  `replays-showdown-YYYY-MM-DD.zip`. A progress bar follows the run
+  (usernames checked / total, unique replays found).
+  Example: a list of a few thousand usernames produces one ZIP with all
+  of their public replays, deduplicated by replay ID.
+- **Player profiles** — public replays of any username: formats played,
+  frequent opponents, average replay rating, latest public replays.
+- **Local replay analysis** — point it at replay `.log` files you downloaded
+  and get species, moves, leads, winners and formats, aggregated — handy to
+  study strategies: what to do, and what not to do.
+- **Ladders** — top of any public ladder (Elo, GXE, wins/losses).
+- **Smogon usage stats** — monthly chaos usage: top Pokémon, moves, items,
+  with a local cache so you never hammer the source.
+- **Team paste analysis** — parse a Showdown export/paste into species,
+  items, abilities and moves.
+- **Damage calculator** — powered by the official `@smogon/calc` engine
+  (installed as an npm dependency, not vendored in this repository).
+- **Speed tiers** — fastest base speeds from a local Pokémon Showdown
+  pokedex checkout, if you provide one.
+- **Tool inventory** — list third-party tools you keep locally, with their
+  license files, so attribution stays honest.
+
+## Rules built in (fair play)
+
+- **Public data only**: public replays, public ladders, public usage stats,
+  public rooms. Private replays are filtered out; no account access, no
+  login, no bypassing.
+- **Bounded and polite**: limited concurrency (4 workers by default), a
+  global request-rate cap (4 requests/second by default), deduplication by
+  replay ID, reuse of already-downloaded local logs, and an **immediate stop
+  on HTTP 403/429** (rate limiting). Caps are configurable but always finite.
+- **No usernames bundled**: the shipped list is empty, your list and your
+  replays live in git-ignored `data/`, and ZIP exports are git-ignored too.
+- **Retention**: locally stored raw replay logs older than 60 days are purged
+  after a run (the ZIP you chose to save is yours and is kept).
+
+## Installation
+
+Requirements: Python 3.10+ with Tkinter, Node.js 18+ (collector + damage
+calc).
+
+```bash
+git clone https://github.com/LunarstrikeQC/showdown-registry-toolkit.git
+cd showdown-registry-toolkit
+npm install --ignore-scripts   # installs @smogon/calc (damage calc only)
+cp data/usernames.txt.example data/usernames.txt   # your empty list
+python3 src/showdown_registry_app.py               # desktop interface
+```
+
+Linux is the reference platform; the code is plain Python + Node and should
+run anywhere Tkinter is available.
+
+## Usage
+
+Desktop interface tabs: Players / Bank, Local replays, Ladders / Smogon
+usage, Team / Paste, Damage Calc / Speed, Downloaded tools. The
+**"Vérifier TOUS les pseudos → ZIP"** button (Verify ALL usernames → ZIP) is
+in the Local replays tab.
+
+Command line:
+
+```bash
+# 1. Build your username list from public rooms (guest, read-only)
+node src/collect_usernames.mjs all
+#    -> writes/updates data/usernames.txt (union, deduplicated)
+
+# 2. Verify every username and download all their public replays into one ZIP
+python3 src/ps_replay_downloader.py --verify-all \
+  --users-file data/usernames.txt --out data/replays
+#    ZIP destination: --zip-out PATH, otherwise ~/Téléchargements
+#    (or ~/Downloads) / replays-showdown-YYYY-MM-DD.zip
+#    Options: --per-user 0 (all, default in verify-all), --global-cap 20000,
+#             --workers 4, --rate 4.0, --max-users N
+
+# 3. Explore
+python3 src/showdown_registry_core.py profil "Some Username"
+python3 src/showdown_registry_core.py ladder gen9ou
+python3 src/showdown_registry_core.py usage 2026-11:gen9ou
+python3 src/showdown_registry_core.py replays
+python3 src/showdown_registry_core.py banque
+```
+
+Set `REGISTRE_BASE` to choose where your local data lives (default `./data`).
+
+## Repository layout
+
+```
+src/showdown_registry_app.py    desktop interface (Tkinter)
+src/showdown_registry_core.py   profiles, ladders, usage, replay analysis
+src/ps_replay_downloader.py     replay search/download, verify-all → ZIP
+src/collect_usernames.mjs       public-room username collector → usernames.txt
+src/calc-bridge.mjs             bridge to @smogon/calc
+src/translations.py             interface strings, 8 languages (EN default)
+data/usernames.txt.example      empty list — build your own
+THIRD_PARTY.md                  third-party projects and their licenses
+```
+
+## Licenses
+
+MIT for the code in this repository (see `LICENSE`). Third-party tools are
+**not** included; see `THIRD_PARTY.md` for the projects this toolkit can sit
+next to and their licenses (MIT for most, AGPL for the Showdown client and
+Showdex — those stay out of this repository). `@smogon/calc` is an npm
+dependency, not vendored code.
+
+Pokémon and Pokémon Showdown are trademarks of their respective owners. This
+is an unofficial fan-made tool, not affiliated with Nintendo, Game Freak,
+Smogon, or Pokémon Showdown.

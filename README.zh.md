@@ -1,0 +1,15 @@
+# Showdown Registry Toolkit — 中文
+
+面向竞技宝可梦 Showdown 玩家的免费开源桌面工具。仅使用公开数据。
+
+用户名名单出厂为**空**：用 `src/collect_usernames.mjs`（公开房间、访客、只读）在 `data/usernames.txt` 建立自己的名单。**验证所有用户名 → ZIP** 按钮：在 replay.pokemonshowdown.com 逐个验证每个用户名，并将其所有公开录像下载到单个 ZIP，位置可选，未选则默认**下载文件夹**，带进度条、并发限制、去重、403/429 立即停止、本地保留 60 天。另有：玩家资料、本地录像分析、天梯、Smogon 使用率、Paste 分析、伤害计算、速度档位。界面支持 8 种语言，默认英语。
+
+## Installation / Install
+
+```bash
+npm install --ignore-scripts
+cp data/usernames.txt.example data/usernames.txt
+python3 src/showdown_registry_app.py
+```
+
+Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.

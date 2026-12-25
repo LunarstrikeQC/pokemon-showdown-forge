@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Showdown Registry Toolkit — interface Showdown ultime (usage prive, donnees publiques).
+Reunit : banque de pseudos, profil joueur, replays locaux, ladders, usage Smogon,
+analyse de paste, outils telecharges, lanceurs PsReplayDownloader / calc."""
+import json, subprocess, threading, tkinter as tk
+from tkinter import ttk, scrolledtext, filedialog
+import showdown_registry_core as core
+
+
+def appliquer_theme_showdown(root):
+    """Theme inspire de l'ambiance Showdown (sombre, bleu/rouge), 100% maison :
+    aucune image, aucun asset protege, seulement des couleurs et des formes."""
+    from tkinter import ttk
+    BG, PANEL, ACCENT, ACCENT2, TXT, MUTED = "#14171f", "#1e2430", "#3b6ea5", "#c0392b", "#e8ecf3", "#9aa7ba"
+    root.configure(bg=BG)
+    st = ttk.Style(root)
+    try: st.theme_use("clam")
+    except Exception: pass
+    st.configure(".", background=BG, foreground=TXT, fieldbackground=PANEL,
+                 bordercolor="#2c3547", lightcolor=PANEL, darkcolor=BG, font=("Sans", 10))
+    st.configure("TFrame", background=BG)
+    st.configure("TLabel", background=BG, foreground=TXT)
+    st.configure("TNotebook", background=BG, borderwidth=0)
+    st.configure("TNotebook.Tab", background=PANEL, foreground=MUTED, padding=(14, 7),
+                 font=("Sans", 10, "bold"))
+    st.map("TNotebook.Tab", background=[("selected", ACCENT)], foreground=[("selected", "white")])
+    st.configure("TButton", background=PANEL, foreground=TXT, padding=(10, 6),
+                 borderwidth=1, relief="flat", font=("Sans", 10, "bold"))
+    st.map("TButton", background=[("active", ACCENT), ("pressed", ACCENT2)],
+           foreground=[("active", "white"), ("pressed", "white")])
+    st.configure("TEntry", fieldbackground="#0f1219", foreground=TXT, insertcolor=TXT, padding=5)
+    st.configure("TCombobox", fieldbackground="#0f1219", foreground=TXT, arrowcolor=TXT, padding=4)
+    st.configure("TCheckbutton", background=BG, foreground=TXT)
+    st.map("TCheckbutton", background=[("active", BG)])
+    st.configure("Horizontal.TProgressbar", background=ACCENT2, troughcolor=PANEL, borderwidth=0)
+    # Bandeau decoratif maison : barre bicolore bleu/rouge + titre
+    import tkinter as tk
+    bandeau = tk.Frame(root, bg=BG); bandeau.pack(fill="x", side="top")
+    tk.Frame(bandeau, bg=ACCENT, height=6).pack(fill="x")
+    tk.Frame(bandeau, bg=ACCENT2, height=3).pack(fill="x")
+    tk.Label(bandeau, text="⚔  SHOWDOWN REGISTRY  ⚔", bg=BG, fg=TXT,
+             font=("Sans", 15, "bold")).pack(pady=(8, 2))
+    tk.Label(bandeau, text="Public data only · Replays · Ladders · Usage · Calc",
+             bg=BG, fg=MUTED, font=("Sans", 9, "italic")).pack(pady=(0, 8))
+    return bandeau
+
+class App(tk.Tk):
+    def __init__(self):
+        super().__init__()
+        self.title("Showdown Registry Toolkit — Interface Showdown ultime")
+        self.geometry("980x700")
+        appliquer_theme_showdown(self)
+        nb = ttk.Notebook(self); nb.pack(fill="both", expand=True)
+        self.onglet_joueurs(nb); self.onglet_replays(nb); self.onglet_meta(nb)
+        self.onglet_paste(nb); self.onglet_calc(nb); self.onglet_outils(nb)
+        self.installer_selecteur_langue(nb)
+
+
+    # --- i18n : 8 langues, anglais par defaut, selecteur ---
+    def installer_selecteur_langue(self, nb):
+        import translations as i18n
+        self.i18n = i18n; self.lang = "en"
+        barre = ttk.Frame(self); barre.pack(fill="x", side="top", before=nb)
+        self.lang_label = ttk.Label(barre, text=i18n.t("language", "en"))
+        self.lang_label.pack(side="right", padx=4)
+        self.lang_box = ttk.Combobox(barre, state="readonly", width=12,
+            values=[i18n.LANG_NAMES[c] for c in i18n.LANGS])
+        self.lang_box.set(i18n.LANG_NAMES["en"]); self.lang_box.pack(side="right")
+        self.lang_box.bind("<<ComboboxSelected>>", lambda e: self.changer_langue(
+            i18n.LANGS[[i18n.LANG_NAMES[c] for c in i18n.LANGS].index(self.lang_box.get())]))
+        # refs : textes francais connus -> cles
+        self._refs = []
+        fr2key = {v.get("fr"): k for k, v in i18n.STRINGS.items()}
+        def walk(w):
+            for c in w.winfo_children():
+                try: txt = c.cget("text")
+                except Exception: txt = None
+                if txt in fr2key: self._refs.append((c, fr2key[txt]))
+                walk(c)
+        walk(self)
+        self._nb = nb
+        self._tab_keys = ["players_bank","local_replays","ladders_usage","team_paste","damage_speed","tools"]
+        self.changer_langue("en")
+    def changer_langue(self, lang):
+        self.lang = lang
+        for w, k in getattr(self, "_refs", []):
+            try: w.configure(text=self.i18n.t(k, lang))
+            except Exception: pass
+        for i, k in enumerate(getattr(self, "_tab_keys", [])):
+            try: self._nb.tab(i, text=self.i18n.t(k, lang))
+            except Exception: pass
+        self.lang_label.configure(text=self.i18n.t("language", lang))
+
+    def zone(self, parent):
+        z = scrolledtext.ScrolledText(parent, wrap="word", font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat")
+        z.pack(fill="both", expand=True); return z
+
+    def afficher(self, zone, obj):
+        zone.delete("1.0", "end")
+        zone.insert("end", obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False, indent=1))
+
+    def lancer(self, zone, fn):
+        self.afficher(zone, "En cours…")
+        def run():
+            try: res = fn()
+            except Exception as e: res = f"Obstacle : {e}"
+            self.after(0, lambda: self.afficher(zone, res))
+        threading.Thread(target=run, daemon=True).start()
+
+    def onglet_joueurs(self, nb):
+        f = ttk.Frame(nb); nb.add(f, text="Joueurs / Banque")
+        haut = ttk.Frame(f); haut.pack(fill="x")
+        ttk.Label(haut, text="Pseudo :").pack(side="left")
+        self.pseudo = ttk.Entry(haut, width=28); self.pseudo.pack(side="left")
+        z = self.zone(f)
+        ttk.Button(haut, text="Profil (replays publics)", command=lambda: self.lancer(z, lambda: core.profil_joueur(self.pseudo.get().strip()))).pack(side="left")
+        ttk.Button(haut, text="Chercher dans la banque", command=lambda: self.lancer(z, lambda: core.chercher_pseudo(self.pseudo.get().strip()))).pack(side="left")
+        ttk.Button(haut, text="État de la banque", command=lambda: self.lancer(z, core.banque)).pack(side="left")
+        self.lancer(z, core.banque)
+
+    def onglet_replays(self, nb):
+        f = ttk.Frame(nb); nb.add(f, text="Local replays")
+        z = self.zone(f)
+        ttk.Button(f, text="Analyser les replays locaux (espèces, moves, leads, vainqueurs)",
+                   command=lambda: self.lancer(z, core.analyser_replays_locaux)).pack(anchor="w")
+        ttk.Label(f, text="Votre liste (vide au départ) : data/usernames.txt — collectez-la avec collect_usernames.mjs.").pack(anchor="w")
+        prog = ttk.Progressbar(f, mode="determinate"); prog.pack(fill="x", pady=4)
+        def verifier_tous():
+            import datetime, pathlib
+            tele = pathlib.Path.home() / "Téléchargements"
+            if not tele.exists(): tele = pathlib.Path.home() / "Downloads"
+            dest = filedialog.asksaveasfilename(
+                title="Enregistrer le zip des replays", initialdir=str(tele),
+                initialfile=f"replays-showdown-{datetime.date.today().isoformat()}.zip",
+                defaultextension=".zip", filetypes=[("Zip", "*.zip")])
+            if not dest:  # annulation = Téléchargements par défaut
+                dest = str(tele / f"replays-showdown-{datetime.date.today().isoformat()}.zip")
+            src = pathlib.Path(__file__).resolve().parent
+            users_file = src.parent / "data" / "usernames.txt"
+            def run():
+                proc = subprocess.Popen(
+                    ["python3", str(src / "ps_replay_downloader.py"), "--verify-all",
+                     "--users-file", str(users_file), "--zip-out", dest,
+                     "--out", str(src.parent / "data" / "replays"),
+                     "--per-user", "0", "--global-cap", "20000", "--workers", "4", "--rate", "4.0"],
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                for ligne in proc.stdout:
+                    try:
+                        evt = json.loads(ligne); total = evt.get("pseudos_total") or 1
+                        self.after(0, lambda e=evt, t=total: prog.configure(maximum=t, value=e.get("checked", 0)))
+                        if evt.get("phase") == "termine":
+                            self.after(0, lambda e=evt: self.afficher(z, e))
+                    except Exception: pass
+                proc.wait()
+            self.afficher(z, f"Vérification de tous les pseudos → {dest} …")
+            threading.Thread(target=run, daemon=True).start()
+        ttk.Button(f, text="Vérifier TOUS les pseudos → ZIP (destination au choix, sinon Téléchargements)",
+                   command=verifier_tous).pack(anchor="w")
+
+    def onglet_meta(self, nb):
+        f = ttk.Frame(nb); nb.add(f, text="Ladders / Usage Smogon")
+        haut = ttk.Frame(f); haut.pack(fill="x")
+        ttk.Label(haut, text="Format :").pack(side="left")
+        self.fmt = ttk.Entry(haut, width=22); self.fmt.insert(0, "gen9ou"); self.fmt.pack(side="left")
+        ttk.Label(haut, text="Mois usage :").pack(side="left")
+        self.mois = ttk.Entry(haut, width=10); self.mois.insert(0, "2026-11"); self.mois.pack(side="left")
+        z = self.zone(f)
+        ttk.Button(haut, text="Top ladder", command=lambda: self.lancer(z, lambda: core.ladder(self.fmt.get().strip()))).pack(side="left")
+        ttk.Button(haut, text="Usage top", command=lambda: self.lancer(z, lambda: core.usage_top(self.mois.get().strip(), self.fmt.get().strip()))).pack(side="left")
+
+    def onglet_paste(self, nb):
+        f = ttk.Frame(nb); nb.add(f, text="Équipe / Paste")
+        entree = scrolledtext.ScrolledText(f, height=12, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat"); entree.pack(fill="x")
+        z = self.zone(f)
+        ttk.Button(f, text="Analyser le paste", command=lambda: self.afficher(z, core.analyser_paste(entree.get("1.0", "end")))).pack(anchor="w")
+
+    def onglet_calc(self, nb):
+        f = ttk.Frame(nb); nb.add(f, text="Damage Calc / Speed")
+        haut = ttk.Frame(f); haut.pack(fill="x")
+        self.atk = ttk.Entry(haut, width=18); self.atk.insert(0, "Pikachu"); self.atk.pack(side="left")
+        self.move = ttk.Entry(haut, width=18); self.move.insert(0, "Thunderbolt"); self.move.pack(side="left")
+        self.defn = ttk.Entry(haut, width=18); self.defn.insert(0, "Charizard"); self.defn.pack(side="left")
+        z = self.zone(f)
+        ttk.Button(haut, text="Calculer (@smogon/calc)", command=lambda: self.lancer(z, lambda: core.damage_calc(self.atk.get(), self.defn.get(), self.move.get()))).pack(side="left")
+        ttk.Button(haut, text="Speed tiers", command=lambda: self.lancer(z, core.speed_tiers)).pack(side="left")
+
+    def onglet_outils(self, nb):
+        f = ttk.Frame(nb); nb.add(f, text="Outils téléchargés")
+        z = self.zone(f)
+        ttk.Button(f, text="Inventaire + licences", command=lambda: self.lancer(z, core.inventaire_outils)).pack(anchor="w")
+        ttk.Button(f, text="Ouvrir PsReplayDownloader couteau suisse",
+                   command=lambda: subprocess.Popen(["python3", str(core.BASE / "ps-replay-downloader" / "PsReplayDownloader.py")])).pack(anchor="w")
+        ttk.Button(f, text="Ouvrir le dossier des outils téléchargés",
+                   command=lambda: subprocess.Popen(["xdg-open", str(core.OUTILS)])).pack(anchor="w")
+        ttk.Button(f, text="Ouvrir le damage-calc téléchargé (local)",
+                   command=lambda: subprocess.Popen(["xdg-open", str(core.OUTILS / "smogon_damage-calc" / "index.html")])).pack(anchor="w")
+        self.lancer(z, core.inventaire_outils)
+
+if __name__ == "__main__":
+    App().mainloop()
