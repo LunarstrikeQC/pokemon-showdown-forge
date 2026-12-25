@@ -53,3 +53,7 @@ forces an immediate check. Default is **all formats**; pick one (e.g.
 Replay Finder only fetch that format, using Showdown's native
 `search.json?format=` filter. CLI: `--format gen9ou`, and
 `python3 src/showdown_registry_core.py formats` prints the current list.
+
+## ワンクリックインストーラー、個人ダッシュボード、ライブトーナメント
+
+Windows/Linux/macOS用ワンクリックインストーラーはReleasesにあります（ダブルクリック、管理者不要、リストは空。Python 3とNode.jsが必要）。**マイダッシュボード**タブは公開リプレイから戦績、フォーマット別レーティング、頻出対戦相手、活躍ポケモン、繰り返すミスを作成します。**ライブトーナメント**タブは複数の公開バトルを同時追跡し、フォロー中のプレイヤーが対戦に入ると通知し、各バトルを自動要約します。

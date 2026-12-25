@@ -53,3 +53,7 @@ forces an immediate check. Default is **all formats**; pick one (e.g.
 Replay Finder only fetch that format, using Showdown's native
 `search.json?format=` filter. CLI: `--format gen9ou`, and
 `python3 src/showdown_registry_core.py formats` prints the current list.
+
+## Installer in un clic, dashboard personale e torneo live
+
+Installer in un clic per Windows/Linux/macOS nelle Releases (doppio clic, senza admin, lista vuota; servono Python 3 + Node.js). La scheda **La mia dashboard** crea la dashboard personale dai replay pubblici: record, rating per formato, avversari frequenti, Pokémon migliori ed errori ricorrenti. La scheda **Torneo live** segue più battaglie pubbliche insieme, avvisa quando un giocatore seguito entra in battaglia e riassume ogni battaglia automaticamente.

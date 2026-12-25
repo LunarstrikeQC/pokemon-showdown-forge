@@ -74,3 +74,33 @@ publiée), formats ajoutés/retirés reflétés, choix préservé. Par défaut
 téléchargements de replays (log ou ZIP HTML) ainsi que le Replay Finder ne
 récupèrent que ce format, via le filtre natif `search.json?format=`.
 CLI : `--format gen9ou`.
+
+## Installateurs en un clic (Windows / Linux / macOS)
+
+Aucune ligne de commande : téléchargez le ZIP d'installation de votre OS
+depuis les Releases GitHub (ou construisez-les avec
+`python3 installers/build_installers.py`), dézippez, double-cliquez
+l'installateur — `install-windows.bat`, `install-linux.sh` ou
+`install-macos.command`. Installation pour votre utilisateur seulement
+(sans droits admin), lanceur Bureau/menu créé, liste de pseudos **vide** au
+départ. Requiert Python 3 (avec Tkinter) et Node.js. Un tag de release
+(`v*`) construit et publie les trois ZIP automatiquement via GitHub Actions.
+
+## Mon tableau de bord (coach personnel)
+
+L'onglet **Mon tableau de bord** construit votre tableau de bord personnel
+depuis vos replays publics : victoires/défaites et winrate, rating des
+replays par format, adversaires fréquents, Pokémon révélés qui performent,
+erreurs récurrentes (attaques ratées, balance K.O., switches excessifs,
+hazards/setup absents, score de construction) et points de coaching
+concrets. CLI : `python3 src/showdown_registry_core.py dashboard <pseudo>`.
+
+## Mode tournoi en direct
+
+L'onglet **Tournoi en direct** suit **plusieurs combats publics en même
+temps** (spectateur invité lecture seule, aucun compte) : entrez les
+joueurs suivis (séparés par des virgules), **alerte quand un joueur suivi
+entre en combat public**, vue en langage clair de chaque combat suivi, et
+**résumé automatique à la fin de chaque combat**. Les places libérées se
+remplissent de nouveaux combats publics. CLI :
+`node src/tournament_live.mjs --followed "Joueur1,Joueur2" --max-battles 6`.

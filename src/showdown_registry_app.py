@@ -142,13 +142,16 @@ def appliquer_theme_showdown(root):
             bandeau.create_line(0, y, w, y, fill="#%02x%02x%02x" % (r, g, b))
         bandeau.create_rectangle(0, h - 7, w, h - 3, fill=RED, outline="")
         bandeau.create_rectangle(0, h - 3, w, h, fill=GOLD, outline="")
-        bandeau.create_text(w // 2, 34, text="\u2694  SHOWDOWN REGISTRY  \u2694",
+        bandeau.create_text(w // 2, 34, text="\u2694  POK\u00c9MON SHOWDOWN REGISTRY  \u2694",
                             fill="white", font=("Verdana", 19, "bold"))
         bandeau.create_text(w // 2, 62,
-                            text="Public data only \u00b7 Replays \u00b7 Ladders \u00b7 Usage \u00b7 Calc",
+                            text="Replays \u00b7 Dashboard \u00b7 Live Tournament \u00b7 Ladders \u00b7 Calc",
                             fill="#cfe0f4", font=("Verdana", 10, "italic"))
         bandeau.create_text(w - 12, 20, anchor="e", text="MAIN \u00b7 SIDE SERVERS",
                             fill=GOLD, font=("Verdana", 8, "bold"))
+        bandeau.create_text(w // 2, 79,
+                            text="Unofficial third-party tool \u00b7 Not affiliated with Nintendo, Game Freak, Smogon or Pok\u00e9mon Showdown",
+                            fill="#8fa5c2", font=("Verdana", 7, "italic"))
     bandeau.bind("<Configure>", _dessiner_bandeau)
     bandeau.after(50, _dessiner_bandeau)
     return bandeau
@@ -158,7 +161,7 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Showdown Registry Toolkit — Interface Showdown ultime")
-        self.geometry("980x700")
+        self.geometry("1280x800")
         appliquer_theme_showdown(self)
         barre_serveur = ttk.Frame(self); barre_serveur.pack(fill="x")
         ttk.Label(barre_serveur, text="Serveur :").pack(side="left")
@@ -228,7 +231,7 @@ class App(tk.Tk):
         self.after(15 * 60 * 1000, boucle_auto_formats)
         actualiser_formats()
         nb = ttk.Notebook(self); nb.pack(fill="both", expand=True)
-        self.onglet_joueurs(nb); self.onglet_replays(nb); self.onglet_meta(nb)
+        self.onglet_joueurs(nb); self.onglet_tableau_bord(nb); self.onglet_tournoi(nb); self.onglet_replays(nb); self.onglet_meta(nb)
         self.onglet_paste(nb); self.onglet_analyseur(nb); self.onglet_calc(nb); self.onglet_outils(nb)
         self.installer_selecteur_langue(nb)
 
@@ -256,7 +259,7 @@ class App(tk.Tk):
                 walk(c)
         walk(self)
         self._nb = nb
-        self._tab_keys = ["players_bank","local_replays","ladders_usage","team_paste","battle_analyzer_tab","damage_speed","tools"]
+        self._tab_keys = ["players_bank","dashboard_tab","tournament_tab","local_replays","ladders_usage","team_paste","battle_analyzer_tab","damage_speed","tools"]
         self.changer_langue("en")
     def changer_langue(self, lang):
         self.lang = lang
@@ -373,6 +376,76 @@ class App(tk.Tk):
         ttk.Button(ajout, text="Ajouter à usernames.txt (dédoublonné)",
                    command=ajouter).pack(anchor="w", pady=(4, 6))
         self.lancer(z, core.banque)
+
+    def onglet_tableau_bord(self, nb):
+        f = ttk.Frame(nb); nb.add(f, text="Mon tableau de bord")
+        haut = ttk.Frame(f); haut.pack(fill="x")
+        ttk.Label(haut, text="Pseudo :").pack(side="left")
+        self.dashboard_pseudo = ttk.Entry(haut, width=28); self.dashboard_pseudo.pack(side="left")
+        z = self.zone(f)
+        ttk.Button(haut, text="Construire mon tableau de bord (replays publics)", style="Primary.TButton",
+                   command=lambda: self.lancer(z, lambda: core.tableau_de_bord_personnel(self.dashboard_pseudo.get().strip()))).pack(side="left", padx=(6, 0))
+        ttk.Label(f, text="Vos replays, rating par format, adversaires fréquents, Pokémon qui performent et erreurs récurrentes — un coach, pas juste une archive.").pack(anchor="w", before=z)
+        compte = ttk.Frame(f); compte.pack(fill="x", pady=(6, 0), before=z)
+        ttk.Label(compte, text="Mot de passe Showdown :").pack(side="left")
+        self.dashboard_password = ttk.Entry(compte, width=28, show="*")
+        self.dashboard_password.pack(side="left")
+        def connecter_compte():
+            # Read + clear the password field immediately; it is passed via
+            # stdin only and never stored anywhere.
+            pseudo = self.dashboard_pseudo.get().strip()
+            mot_de_passe = self.dashboard_password.get()
+            self.dashboard_password.delete(0, "end")
+            self.lancer(z, lambda: core.tableau_de_bord_compte(pseudo, mot_de_passe))
+        ttk.Button(compte, text="🔐 Connecter mon compte et collecter (Elo, équipes, replays privés)",
+                   style="Battle.TButton", command=connecter_compte).pack(side="left", padx=(6, 0))
+        ttk.Label(f, text="Votre mot de passe n’est jamais stocké : session en mémoire seulement, jetée après la collecte. Collecte Elo par format, équipes du compte, replays publics et privés.").pack(anchor="w", before=z)
+
+    def onglet_tournoi(self, nb):
+        f = ttk.Frame(nb); nb.add(f, text="Tournoi en direct")
+        haut = ttk.Frame(f); haut.pack(fill="x")
+        ttk.Label(haut, text="Joueurs suivis (séparés par des virgules) :").pack(side="left")
+        self.followed_players = ttk.Entry(haut, width=42); self.followed_players.pack(side="left")
+        z = self.zone(f)
+        self._tournament_proc = None
+        def start():
+            import pathlib as _pl
+            script = _pl.Path(__file__).resolve().parent / "tournament_live.mjs"
+            followed = self.followed_players.get().strip()
+            gestionnaire = core.GestionnaireTournoi([x.strip() for x in followed.split(",") if x.strip()])
+            self._tournament_proc = subprocess.Popen(
+                ["node", str(script), "--followed", followed, "--max-battles", "6", "--seconds", "3600"],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            self.afficher(z, "🔴 Mode tournoi en direct — recherche de combats publics…")
+            def reader():
+                for ligne in self._tournament_proc.stdout:
+                    try: evt = json.loads(ligne)
+                    except Exception: continue
+                    if evt.get("type") == "alerte_joueur_suivi":
+                        self.after(0, lambda e=evt: self.afficher(z, e.get("message", "")))
+                    elif evt.get("type") == "battle_line":
+                        for out in gestionnaire.feed(evt.get("room"), evt.get("line", "")):
+                            if out["type"] == "alerte_joueur_suivi":
+                                self.after(0, lambda o=out: self.afficher(z, o["message"]))
+                            elif out["type"] == "combat_termine":
+                                self.after(0, lambda o=out: self.afficher(z, o["resume_automatique"]))
+                            elif out["type"] == "tour":
+                                etat = gestionnaire.etat()
+                                resume = "\n\n".join(
+                                    f"{room}\n{snap['resume_usager_moyen']}"
+                                    for room, snap in list(etat["en_cours"].items())[:6])
+                                if resume:
+                                    self.after(0, lambda r=resume: self.afficher(z, r))
+                    elif evt.get("type") in ("battles", "status"):
+                        self.after(0, lambda e=evt: self.afficher(z, e))
+            threading.Thread(target=reader, daemon=True).start()
+        def stop():
+            if self._tournament_proc:
+                self._tournament_proc.terminate(); self._tournament_proc = None
+                self.afficher(z, "Mode tournoi arrêté.")
+        ttk.Button(haut, text="🔴 Suivre les combats en direct", style="Battle.TButton", command=start).pack(side="left", padx=(6, 0))
+        ttk.Button(haut, text="Arrêter", command=stop).pack(side="left", padx=(6, 0))
+        ttk.Label(f, text="Plusieurs combats publics en même temps (invité lecture seule, aucun compte). Alerte quand un joueur suivi entre en combat ; résumé automatique en langage clair à la fin de chaque combat.").pack(anchor="w", before=z)
 
     def onglet_replays(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Local replays")

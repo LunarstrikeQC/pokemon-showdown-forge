@@ -355,18 +355,33 @@ def connecter_outil(nom):
 def speed_tiers(maximum=30):
     """Vitesses de base depuis le pokedex telecharge (smogon/pokemon-showdown, MIT)."""
     f = OUTILS / "smogon_pokemon-showdown" / "data" / "pokedex.ts"
-    if not f.exists():
-        return {"obstacle": "pokedex.ts absent"}
-    txt = f.read_text(errors="replace")
     rows = []
-    for m in re.finditer(r"^\t(\w+): \{.*?name: \"([^\"]+)\".*?baseStats: \{[^}]*spe: (\d+)", txt, re.S | re.M):
-        rows.append((m.group(2), int(m.group(3))))
+    if f.exists():
+        txt = f.read_text(errors="replace")
+        for m in re.finditer(r"^\t(\w+): \{.*?name: \"([^\"]+)\".*?baseStats: \{[^}]*spe: (\d+)", txt, re.S | re.M):
+            rows.append((m.group(2), int(m.group(3))))
+    if not rows:
+        # Official public pokedex JSON fallback, cached locally for 7 days.
+        cache = Path(__file__).resolve().parent.parent / "data" / "pokedex-cache.json"
+        try:
+            if cache.exists() and time.time() - cache.stat().st_mtime < 7 * 86400:
+                dex = json.loads(cache.read_text())
+            else:
+                dex = fetch_json("https://play.pokemonshowdown.com/data/pokedex.json", timeout=60)
+                cache.parent.mkdir(parents=True, exist_ok=True)
+                cache.write_text(json.dumps(dex))
+            for entry in dex.values():
+                spe = (entry.get("baseStats") or {}).get("spe")
+                if entry.get("name") and spe:
+                    rows.append((entry["name"], int(spe)))
+        except Exception as e:
+            return {"obstacle": f"pokedex indisponible: {e}"}
     rows = sorted(set(rows), key=lambda x: -x[1])[:maximum]
-    return {"source": "data/pokedex.ts (MIT)", "plus_rapides": rows}
+    return {"source": "pokedex officiel (local ou play.pokemonshowdown.com/data/pokedex.json)", "plus_rapides": rows}
 
 def damage_calc(attaquant, defenseur, move, gen=9):
     """Pont @smogon/calc installe localement (MIT), aucun reseau."""
-    script = BASE / "." / "calc-bridge.mjs"
+    script = Path(__file__).resolve().parent / "calc-bridge.mjs"
     if not script.exists():
         return {"obstacle": "calc-bridge.mjs absent"}
     out = subprocess.run(["node", str(script), attaquant, defenseur, move, str(gen)],
@@ -515,8 +530,17 @@ def _replay_rows(user=None, opponent=None, formatid=None, maximum=100):
     return rows[:maximum]
 
 def _fetch_replay_log(rid):
-    req=urllib.request.Request(f"https://replay.pokemonshowdown.com/{urllib.parse.quote(rid)}.log",headers={"User-Agent":UA})
-    with urllib.request.urlopen(req,timeout=20) as r:return r.read().decode("utf-8","replace")
+    url=f"https://replay.pokemonshowdown.com/{urllib.parse.quote(rid)}.log"
+    last=None
+    for attempt in range(3):
+        try:
+            req=urllib.request.Request(url,headers={"User-Agent":UA,"Accept-Encoding":"identity"})
+            with urllib.request.urlopen(req,timeout=20) as r:return r.read().decode("utf-8","replace")
+        except Exception as e:
+            last=e; time.sleep(0.5*(attempt+1))
+    out=subprocess.run(["curl","-sS","--max-time","30","-A",UA,url],capture_output=True,timeout=40)
+    if out.returncode==0 and out.stdout:return out.stdout.decode("utf-8","replace")
+    raise last
 
 def _parse_replay_log(txt):
     players={}; species={"p1":[],"p2":[]}; moves=Counter(); winner=None; fmt=None; turns=0; items=set(); abilities=set()
@@ -1005,6 +1029,175 @@ def analyser_temps_reel(texte=None, replay_id=None):
             "note": "Probabilités heuristiques sur informations révélées; le direct se fait via l'onglet Analyseur (salle battle-...)."}
 
 
+# --- Tableau de bord personnel : coach a partir des replays publics ---
+def tableau_de_bord_personnel(user, maximum=30):
+    """Personal dashboard from a player's public replays: record, rating by
+    format, frequent opponents, best-performing revealed Pokemon, recurring
+    mistakes (heuristic, transparent) and concrete coaching points."""
+    if not user or not str(user).strip():
+        return {"obstacle": "pseudo requis"}
+    user = str(user).strip(); uid = to_id(user)
+    maximum = max(1, min(int(maximum), 50))
+    rows = _replay_rows(user=user, maximum=maximum)
+    formats = {}; opponents = Counter(); species = {}
+    wins = losses = analysed = 0
+    totals = Counter(); turns_total = 0; build_scores = []
+    recent = []
+    for r in rows:
+        fmt = r.get("format", "?")
+        slot = formats.setdefault(fmt, {"replays": 0, "ratings": [], "wins": 0, "losses": 0})
+        slot["replays"] += 1
+        if r.get("rating"): slot["ratings"].append(r["rating"])
+        for p in r.get("players", []):
+            if to_id(p) != uid: opponents[p] += 1
+        try:
+            txt = _fetch_replay_log(r["id"])
+            parsed = _parse_replay_log(txt)
+            analysis = analyser_combat(texte=txt, rating=r.get("rating"))
+        except Exception:
+            continue
+        side = next((s for s, n in parsed["players"].items() if to_id(n) == uid), None)
+        if not side or analysis.get("mode") != "combat":
+            continue
+        analysed += 1
+        won = bool(parsed["winner"] and to_id(parsed["winner"]) == uid)
+        if parsed["winner"]:
+            if won: wins += 1; slot["wins"] += 1
+            else: losses += 1; slot["losses"] += 1
+        camp = analysis["camps"][side]; st = camp["statistiques"]
+        turns_total += analysis.get("tours") or 0
+        build_scores.append(camp["construction_equipe"]["score"])
+        for k in ("kos", "faints", "switches", "misses", "crits", "crits_subis",
+                  "setup", "hazards_posés"):
+            totals[k] += st.get(k, 0)
+        totals["degats_infliges_pct"] += st.get("degats_infliges_pct", 0)
+        totals["degats_subis_pct"] += st.get("degats_subis_pct", 0)
+        for name in camp["equipe_revelee"]:
+            s = species.setdefault(name, {"appearances": 0, "wins": 0, "losses": 0})
+            s["appearances"] += 1
+            if parsed["winner"]: s["wins" if won else "losses"] += 1
+        if len(recent) < 10:
+            recent.append({"id": r.get("id"), "format": fmt, "rating": r.get("rating"),
+                           "winner": parsed["winner"], "turns": analysis.get("tours"),
+                           "url": f"https://replay.pokemonshowdown.com/{r.get('id')}"})
+        time.sleep(0.2)
+    decided = wins + losses
+    per_format = []
+    for fmt, s in sorted(formats.items(), key=lambda kv: -kv[1]["replays"]):
+        d = s["wins"] + s["losses"]
+        per_format.append({"format": fmt, "replays": s["replays"],
+            "rating_moyen_replays": round(sum(s["ratings"]) / len(s["ratings"]), 1) if s["ratings"] else None,
+            "rating_max_replay": max(s["ratings"]) if s["ratings"] else None,
+            "victoires": s["wins"], "defaites": s["losses"],
+            "winrate_pct": round(100 * s["wins"] / d, 1) if d else None})
+    best = []
+    for name, s in species.items():
+        d = s["wins"] + s["losses"]
+        best.append({"pokemon": name, **s,
+                     "winrate_pct": round(100 * s["wins"] / d, 1) if d else None})
+    best.sort(key=lambda x: (-(x["winrate_pct"] or 0), -x["appearances"]))
+    avg_turns = round(turns_total / analysed, 1) if analysed else None
+    mistakes = []
+    if analysed:
+        if totals["misses"] / analysed >= 1:
+            mistakes.append(f"Attaques ratées fréquentes ({totals['misses']} en {analysed} combats) : vérifier la précision des moves clés et prévoir un plan B.")
+        if totals["faints"] > totals["kos"]:
+            mistakes.append(f"Plus de K.O. subis qu'infligés ({totals['faints']} contre {totals['kos']}) : préserver les checks défensifs plus longtemps.")
+        if avg_turns and totals["switches"] / max(turns_total, 1) > 0.45:
+            mistakes.append("Switches très fréquents par tour : risque de perdre l'initiative et de subir les hazards; envisager plus de pivots offensifs.")
+        if totals["hazards_posés"] == 0:
+            mistakes.append("Aucun hazard posé sur l'échantillon : ajouter Stealth Rock/Spikes ou un moyen de pression passive.")
+        if totals["setup"] == 0:
+            mistakes.append("Aucun setup tenté sur l'échantillon : un win condition clair aiderait à conclure les parties serrées.")
+        if build_scores and sum(build_scores) / len(build_scores) < 55:
+            mistakes.append("Score moyen de construction d'équipe faible sur les informations révélées : revoir les rôles couverts (hazards, removal, pivot, speed control).")
+    if not mistakes and analysed:
+        mistakes.append("Aucune erreur récurrente nette sur cet échantillon; continuer à accumuler des replays pour affiner.")
+    summary = (f"{user} : {wins}V-{losses}D"
+               + (f" ({round(100*wins/decided,1)} %)" if decided else "")
+               + f" sur {analysed} replay(s) public(s) analysé(s). "
+               + (f"Meilleur Pokémon révélé : {best[0]['pokemon']}." if best else ""))
+    return {"pseudo": user, "resume_coach": summary,
+            "replays_publics_trouves": len(rows), "replays_analyses": analysed,
+            "victoires": wins, "defaites": losses,
+            "winrate_pct": round(100 * wins / decided, 1) if decided else None,
+            "tours_moyens": avg_turns,
+            "score_construction_moyen": round(sum(build_scores) / len(build_scores), 1) if build_scores else None,
+            "rating_par_format": per_format,
+            "adversaires_frequents": opponents.most_common(10),
+            "pokemon_qui_performent": best[:12],
+            "totaux": dict(totals), "erreurs_recurrentes": mistakes,
+            "derniers_replays": recent,
+            "note": "Données publiques seulement; équipes révélées partielles; rating = rating du replay, pas un Elo ladder officiel en direct."}
+
+
+def tableau_de_bord_compte(username, password, maximum=30):
+    """Connect to the user's own Showdown account and collect dashboard
+    essentials: Elo/ratings, account teams, public + own private replays.
+    Credentials are passed to the Node helper ONLY via stdin, never argv,
+    never written to disk or logs; the session lives in memory and is
+    discarded when the helper exits."""
+    if not username or not password:
+        return {"obstacle": "pseudo et mot de passe requis"}
+    script = Path(__file__).resolve().parent / "account_dashboard.mjs"
+    payload = json.dumps({"username": str(username).strip(),
+                          "password": password, "maximum": maximum})
+    password = None
+    proc = subprocess.run(["node", str(script)], input=payload,
+                          capture_output=True, text=True, timeout=90)
+    payload = None
+    try:
+        result = json.loads(proc.stdout)
+    except Exception:
+        return {"status": "error", "error": (proc.stderr or proc.stdout or "échec connexion")[:300]}
+    if result.get("status") == "ok":
+        # Merge the public-replay coach dashboard for the same account.
+        try:
+            result["tableau_de_bord_public"] = tableau_de_bord_personnel(
+                result.get("connected_as") or username, maximum=maximum)
+        except Exception as e:
+            result["tableau_de_bord_public"] = {"obstacle": str(e)}
+    return result
+
+# --- Mode tournoi en direct : plusieurs combats publics, alertes, resumes ---
+class GestionnaireTournoi:
+    """Multiplex live public battles: one AnalyseurTempsReel per room,
+    alert when a followed player enters a battle, automatic summary when
+    a battle ends. Feed lines as (room, line); returns event dicts."""
+    def __init__(self, followed=None):
+        self.followed = {to_id(x): x for x in (followed or []) if to_id(x)}
+        self.battles = {}; self.finished = []; self.alerts = []
+    def feed(self, room, line):
+        events = []
+        if not room or not str(room).startswith("battle-"):
+            return events
+        rt = self.battles.setdefault(room, AnalyseurTempsReel())
+        before_players = dict(rt.players)
+        snap = rt.feed(line)
+        for side, name in rt.players.items():
+            if before_players.get(side) != name and to_id(name) in self.followed:
+                alert = {"type": "alerte_joueur_suivi", "room": room, "joueur": name,
+                          "message": f"🔔 {name} vient d'entrer en combat public ({room})."}
+                self.alerts.append(alert); events.append(alert)
+        if snap:
+            events.append({"type": "tour", "room": room, "snapshot": snap})
+        if rt.winner and room not in [f["room"] for f in self.finished]:
+            final = rt.snapshot()
+            done = {"type": "combat_termine", "room": room, "vainqueur": rt.winner,
+                    "joueurs": dict(rt.players), "tours": rt.turn,
+                    "resume_automatique": final["resume_usager_moyen"],
+                    "moments_cles": list(rt.moments[-10:])}
+            self.finished.append(done); events.append(done)
+        return events
+    def etat(self):
+        return {"combats_suivis": len(self.battles),
+                "combats_termines": len(self.finished),
+                "alertes": list(self.alerts),
+                "en_cours": {room: rt.snapshot() for room, rt in self.battles.items()
+                             if not rt.winner},
+                "termines": list(self.finished)}
+
+
 if __name__ == "__main__":
     import sys
     cmd = sys.argv[1] if len(sys.argv) > 1 else "banque"
@@ -1035,6 +1228,8 @@ if __name__ == "__main__":
         print(json.dumps(analyser_combat(texte=None if arg else sys.stdin.read(), replay_id=arg or None), ensure_ascii=False, indent=1))
     elif cmd in ("temps-reel", "live-analyzer"):
         print(json.dumps(analyser_temps_reel(texte=None if arg else sys.stdin.read(), replay_id=arg or None), ensure_ascii=False, indent=1))
+    elif cmd in ("dashboard", "tableau-de-bord", "coach"):
+        print(json.dumps(tableau_de_bord_personnel(arg), ensure_ascii=False, indent=1))
     elif cmd in ("scout",):
         print(json.dumps(scout_joueur(arg), ensure_ascii=False, indent=1))
     elif cmd in ("replay-search", "finder"):

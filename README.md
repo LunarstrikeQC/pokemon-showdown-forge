@@ -212,3 +212,34 @@ forces an immediate check. Default is **all formats**; pick one (e.g.
 Replay Finder only fetch that format, using Showdown's native
 `search.json?format=` filter. CLI: `--format gen9ou`, and
 `python3 src/showdown_registry_core.py formats` prints the current list.
+
+## One-click installers (Windows / Linux / macOS)
+
+No command line needed: download the installer ZIP for your OS from the
+GitHub Releases page (or build them with
+`python3 installers/build_installers.py`), unzip, and double-click the
+installer — `install-windows.bat`, `install-linux.sh`, or
+`install-macos.command`. It installs the app for your user only (no admin
+rights), creates a Desktop/menu launcher, and starts with an **empty**
+username list. Requires Python 3 (with Tkinter) and Node.js. Tagging a
+release (`v*`) builds and publishes the three installer ZIPs automatically
+via GitHub Actions.
+
+## My dashboard (personal coach)
+
+The **My dashboard** tab builds your personal dashboard from your public
+replays: win/loss record and winrate, replay rating by format, frequent
+opponents, your best-performing revealed Pokémon, recurring mistakes
+(missed moves, K.O. balance, over-switching, missing hazards/setup, team
+build score) and concrete coaching points. CLI:
+`python3 src/showdown_registry_core.py dashboard <username>`.
+
+## Live tournament mode
+
+The **Live tournament** tab follows **several public battles at once**
+(read-only guest spectator, no account): enter followed players
+(comma-separated) and you get an **alert when a followed player enters a
+public battle**, a plain-language view of every followed battle, and an
+**automatic summary at the end of each battle**. Freed slots refill with
+new public battles automatically. CLI:
+`node src/tournament_live.mjs --followed "Player1,Player2" --max-battles 6`.

@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Build one-click installer ZIPs for Windows, Linux and macOS.
+
+Each ZIP contains the app (src/), an empty data/usernames.txt (users build
+their own list), the READMEs, LICENSE, and the OS one-click installer.
+No usernames, no personal data, ever.
+"""
+import pathlib, zipfile
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "dist"
+TARGETS = {
+    "windows": "installers/install-windows.bat",
+    "linux": "installers/install-linux.sh",
+    "macos": "installers/install-macos.command",
+}
+COMMON = ["LICENSE", "THIRD_PARTY.md", "package.json"] + \
+         [f"README{s}.md" for s in ("", ".fr", ".es", ".de", ".it", ".pt", ".ja", ".zh")]
+
+def build():
+    OUT.mkdir(exist_ok=True)
+    made = []
+    for os_name, installer in TARGETS.items():
+        zpath = OUT / f"showdown-registry-toolkit-{os_name}.zip"
+        with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+            for f in sorted((ROOT / "src").iterdir()):
+                if f.is_file() and f.suffix in (".py", ".mjs"):
+                    z.write(f, f"showdown-registry-toolkit/src/{f.name}")
+            for name in COMMON:
+                f = ROOT / name
+                if f.exists():
+                    z.write(f, f"showdown-registry-toolkit/{name}")
+            z.write(ROOT / installer,
+                    f"showdown-registry-toolkit/{pathlib.Path(installer).name}")
+            z.writestr("showdown-registry-toolkit/data/usernames.txt", "")
+            z.writestr("showdown-registry-toolkit/INSTALL.txt",
+                       "One-click install: double-click the installer for your OS "
+                       f"({pathlib.Path(installer).name}).\n"
+                       "Requires Python 3 (with Tkinter) and Node.js.\n"
+                       "Your username list starts empty: build your own in the app.\n")
+        made.append(str(zpath))
+    return made
+
+if __name__ == "__main__":
+    for p in build():
+        print(p)

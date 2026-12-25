@@ -53,3 +53,7 @@ forces an immediate check. Default is **all formats**; pick one (e.g.
 Replay Finder only fetch that format, using Showdown's native
 `search.json?format=` filter. CLI: `--format gen9ou`, and
 `python3 src/showdown_registry_core.py formats` prints the current list.
+
+## Instaladores de un clic, panel personal y torneo en vivo
+
+Instaladores de un clic para Windows/Linux/macOS en las Releases (doble clic, sin admin, lista vacía; requiere Python 3 + Node.js). La pestaña **Mi panel** crea tu panel personal desde repeticiones públicas: récord, rating por formato, rivales frecuentes, mejores Pokémon y errores recurrentes. La pestaña **Torneo en vivo** sigue varios combates públicos a la vez, avisa cuando un jugador seguido entra en combate y resume cada combate automáticamente.

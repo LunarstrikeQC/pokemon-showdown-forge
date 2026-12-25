@@ -53,3 +53,7 @@ forces an immediate check. Default is **all formats**; pick one (e.g.
 Replay Finder only fetch that format, using Showdown's native
 `search.json?format=` filter. CLI: `--format gen9ou`, and
 `python3 src/showdown_registry_core.py formats` prints the current list.
+
+## 一键安装器、个人仪表盘和实时锦标赛
+
+Windows/Linux/macOS 一键安装器位于 Releases（双击安装，无需管理员，名单为空；需要 Python 3 和 Node.js）。**我的仪表盘**标签页根据公开录像生成战绩、各格式评分、常见对手、表现最佳的宝可梦和反复出现的失误。**实时锦标赛**标签页同时跟踪多场公开战斗，关注玩家进入战斗时提醒，并自动总结每场战斗。
