@@ -19,6 +19,8 @@ Escolha de coleta: **todas as salas públicas de uma vez** por padrão, ou atual
 
 Seletor de servidor: principal por padrão, servidores laterais registrados ativos da lista oficial, ou seu endereço personalizado/não registrado (`https://host:porta`), apenas local. Coleta, salas e verificação de replays seguem sua escolha. Novas ferramentas: Replay Finder (filtros por jogador, oponente, formato, Pokémon, golpe, vencedor e rating), Scout (equipes reveladas e winrate de replays públicos), Team Vault (backup local de equipes) e Ladder Journal (fotos locais de ladders). Apenas dados públicos.
 
+A lista de servidores atualiza-se automaticamente: verificação ao iniciar e a cada 15 minutos contra a lista pública oficial, cache local (`data/server-list-cache.json`, nunca publicado), servidores novos/desaparecidos refletidos preservando a sua escolha.
+
 ```bash
 node src/collect_usernames.mjs --list-servers
 node src/collect_usernames.mjs --server dawn all

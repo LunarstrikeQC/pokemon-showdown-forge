@@ -55,15 +55,31 @@ class App(tk.Tk):
         self.server_box = ttk.Combobox(barre_serveur, width=52)
         self.server_box.set("main"); self.server_box.pack(side="left")
         self.serveurs = []
-        def actualiser_serveurs():
+        self.server_status = ttk.Label(barre_serveur, text="")
+        def actualiser_serveurs(force=False):
             def run():
                 try:
-                    res = core.lister_serveurs(); self.serveurs = res.get("servers", [])
+                    res = core.lister_serveurs(force=force); self.serveurs = res.get("servers", [])
                     valeurs = ["main"] + [f"{x['id']} — {x['name']} ({x.get('users')})" for x in self.serveurs if x['id'] != 'showdown']
-                    self.after(0, lambda: self.server_box.configure(values=valeurs))
+                    import datetime
+                    quand = datetime.datetime.fromtimestamp(res.get("updated_at", 0)).strftime("%H:%M")
+                    statut = f"{len(self.serveurs)} serveurs · maj {quand} · auto 15 min"
+                    if res.get("added"): statut += f" · +{len(res['added'])}"
+                    if res.get("removed"): statut += f" · -{len(res['removed'])}"
+                    def appliquer():
+                        choix = self.server_box.get()
+                        self.server_box.configure(values=valeurs)
+                        if choix: self.server_box.set(choix)  # preserve user selection/custom address
+                        self.server_status.configure(text=statut)
+                    self.after(0, appliquer)
                 except Exception: pass
             threading.Thread(target=run, daemon=True).start()
-        ttk.Button(barre_serveur, text="Actualiser les serveurs", command=actualiser_serveurs).pack(side="left", padx=6)
+        def boucle_auto_serveurs():
+            actualiser_serveurs()
+            self.after(15 * 60 * 1000, boucle_auto_serveurs)  # auto-refresh every 15 min
+        ttk.Button(barre_serveur, text="Actualiser les serveurs", command=lambda: actualiser_serveurs(force=True)).pack(side="left", padx=6)
+        self.server_status.pack(side="left", padx=6)
+        self.after(15 * 60 * 1000, boucle_auto_serveurs)
         ttk.Label(barre_serveur, text="Main, side server enregistré, ou votre adresse personnalisée/non enregistrée (https://hôte:port)").pack(side="left")
         actualiser_serveurs()
         nb = ttk.Notebook(self); nb.pack(fill="both", expand=True)

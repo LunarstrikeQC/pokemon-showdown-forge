@@ -19,6 +19,8 @@ Sammelwahl: standardmäßig **alle öffentlichen Räume in einem Lauf**, oder Ra
 
 Serverauswahl: Main als Standard, aktive registrierte Side-Server aus der offiziellen Liste oder deine eigene benutzerdefinierte/nicht registrierte Adresse (`https://Host:Port`), nur lokal. Sammlung, Raumliste und Replay-Prüfung folgen deiner Wahl. Neue Werkzeuge: Replay Finder (Filter nach Spieler, Gegner, Format, Pokémon, Attacke, Sieger, Rating), Scout (offenbarte Teams und Winrate aus öffentlichen Replays), Team Vault (lokale Team-Sicherung) und Ladder Journal (lokale Ladder-Snapshots). Nur öffentliche Daten.
 
+Die Serverliste aktualisiert sich automatisch: Prüfung beim Start und alle 15 Minuten gegen die offizielle öffentliche Liste, lokaler Cache (`data/server-list-cache.json`, nie veröffentlicht), neue/verschwundene Server werden übernommen, deine Auswahl bleibt erhalten.
+
 ```bash
 node src/collect_usernames.mjs --list-servers
 node src/collect_usernames.mjs --server dawn all

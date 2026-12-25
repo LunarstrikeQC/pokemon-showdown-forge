@@ -19,6 +19,8 @@ Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English
 
 服务器选择：默认主服务器；可从官方列表选择活跃的已注册侧服务器，或输入自定义/未注册地址（`https://host:port`，仅本地使用）。收集、房间列表和录像验证都遵循你的选择。新工具：Replay Finder（按玩家、对手、格式、宝可梦、招式、胜者、评分筛选）、Scout（从公开录像汇总已揭示队伍与胜率）、Team Vault（本地备份队伍）、Ladder Journal（本地记录天梯）。仅使用公开数据。
 
+服务器列表会自动更新：启动时及每15分钟与官方公开列表核对，本地缓存（`data/server-list-cache.json`，永不发布），新增/消失的服务器会反映在选择器中并保留你的选择。
+
 ```bash
 node src/collect_usernames.mjs --list-servers
 node src/collect_usernames.mjs --server dawn all

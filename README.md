@@ -151,9 +151,13 @@ Smogon, or Pokémon Showdown.
 
 ## Servers: main, registered side servers, and custom servers
 
-The server selector at the top of the interface defaults to **main**. Click
-**Refresh server list** to load every currently active registered side server
-from the official public server list, then pick one — username collection,
+The server selector at the top of the interface defaults to **main**. The
+registered side-server list **updates itself automatically**: checked at
+startup and re-checked every 15 minutes against the official public server
+list, cached locally in `data/server-list-cache.json` (never published),
+with newly appeared/disappeared servers reflected in the selector while
+your current choice is preserved. **Refresh server list** forces an
+immediate check. Pick one — username collection,
 room listing, and replay verification all follow your choice. You can also
 type your own **custom/unregistered server address** (`https://host:port`,
 `host:port`, or a `ws://`/`wss://` URL); it is used locally only and never

@@ -18,8 +18,12 @@ Choix de collecte : **tous les salons publics en une fois** par défaut, ou actu
 ## Serveurs : main, side servers enregistrés et serveurs personnalisés
 
 Le sélecteur de serveur en haut de l'interface est sur **main** par défaut.
-**Actualiser les serveurs** charge tous les side servers enregistrés actifs
-depuis la liste publique officielle, puis choisissez-en un : collecte de
+La liste des side servers enregistrés **se met à jour automatiquement** :
+vérifiée au démarrage et revérifiée toutes les 15 minutes contre la liste
+publique officielle, mise en cache locale (`data/server-list-cache.json`,
+jamais publiée), serveurs apparus/disparus reflétés dans le sélecteur en
+préservant votre choix ; **Actualiser les serveurs** force une vérification
+immédiate. Choisissez-en un : collecte de
 pseudos, liste des salons et vérification des replays suivent votre choix.
 Vous pouvez aussi saisir votre **adresse personnalisée/non enregistrée**
 (`https://hôte:port`, `hôte:port`, ou URL `ws://`/`wss://`) ; elle reste

@@ -306,9 +306,43 @@ def damage_calc(attaquant, defenseur, move, gen=9):
     return json.loads(out.stdout)
 
 # --- Servers: main, registered side servers, and custom/unregistered ---
-def lister_serveurs():
-    """Active registered servers from the official public server list."""
-    return _lancer_collecteur(["--list-servers"], timeout=60)
+SERVER_LIST_CACHE = Path(__file__).resolve().parent.parent / "data" / "server-list-cache.json"
+SERVER_LIST_REFRESH_SECONDS = 900  # auto-refresh every 15 minutes
+
+def _read_server_cache():
+    try: return json.loads(SERVER_LIST_CACHE.read_text())
+    except Exception: return None
+
+def lister_serveurs(force=False, max_age=SERVER_LIST_REFRESH_SECONDS):
+    """Active registered servers, auto-updated from the official public list.
+
+    Cached in data/server-list-cache.json (git-ignored). A fresh cache
+    (< max_age seconds) is served instantly; otherwise the official list is
+    re-fetched, the cache rewritten, and added/removed servers reported.
+    On network failure the stale cache is served instead of failing."""
+    cache = _read_server_cache(); now = int(time.time())
+    if cache and not force and now - int(cache.get("updated_at", 0)) < max_age:
+        return {**cache, "source": "cache", "cache_age_seconds": now - int(cache["updated_at"]),
+                "auto_refresh_seconds": SERVER_LIST_REFRESH_SECONDS}
+    try:
+        res = _lancer_collecteur(["--list-servers"], timeout=60)
+    except Exception:
+        if cache: return {**cache, "source": "stale-cache", "auto_refresh_seconds": SERVER_LIST_REFRESH_SECONDS}
+        raise
+    servers = res.get("servers", [])
+    old_ids = {x.get("id") for x in (cache or {}).get("servers", [])}
+    new_ids = {x.get("id") for x in servers}
+    out = {"status": "ok", "mode": "list-servers", "source": "https://pokemonshowdown.com/servers/",
+           "updated_at": now, "servers_total": len(servers), "servers": servers,
+           "added": sorted(new_ids - old_ids) if cache else [],
+           "removed": sorted(old_ids - new_ids) if cache else [],
+           "auto_refresh_seconds": SERVER_LIST_REFRESH_SECONDS}
+    try:
+        SERVER_LIST_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = SERVER_LIST_CACHE.with_suffix(".tmp"); tmp.write_text(json.dumps(out, ensure_ascii=False))
+        tmp.replace(SERVER_LIST_CACHE)
+    except Exception: pass
+    return out
 
 def lister_salons_publics_serveur(server="main"):
     return _lancer_collecteur(["--server", str(server), "--list-rooms"], timeout=60)

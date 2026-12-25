@@ -19,6 +19,8 @@ Scelta di raccolta: **tutte le stanze pubbliche in una volta** per impostazione 
 
 Selettore server: principale predefinito, server laterali registrati attivi dall'elenco ufficiale, o il tuo indirizzo personalizzato/non registrato (`https://host:porta`), solo locale. Raccolta, stanze e verifica replay seguono la tua scelta. Nuovi strumenti: Replay Finder (filtri per giocatore, avversario, formato, Pokémon, mossa, vincitore e rating), Scout (squadre rivelate e winrate dai replay pubblici), Team Vault (backup locale delle squadre) e Ladder Journal (snapshot locali delle ladder). Solo dati pubblici.
 
+L'elenco dei server si aggiorna automaticamente: controllo all'avvio e ogni 15 minuti rispetto all'elenco pubblico ufficiale, cache locale (`data/server-list-cache.json`, mai pubblicata), server nuovi/scomparsi riflessi conservando la tua scelta.
+
 ```bash
 node src/collect_usernames.mjs --list-servers
 node src/collect_usernames.mjs --server dawn all

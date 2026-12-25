@@ -19,6 +19,8 @@ Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English
 
 サーバー選択：既定はメイン。公式リストの登録済みアクティブ・サイドサーバー、またはカスタム／未登録アドレス（`https://host:port`、ローカルのみ）を選べます。収集・ルーム一覧・リプレイ確認は選択に従います。新ツール：Replay Finder（プレイヤー／相手／フォーマット／ポケモン／技／勝者／レーティングで絞り込み）、Scout（公開リプレイから判明したチームと勝率）、Team Vault（チームのローカル保存）、Ladder Journal（ラダーのローカル記録）。公開データのみ。
 
+サーバー一覧は自動更新されます：起動時と15分ごとに公式公開リストと照合し、ローカルキャッシュ（`data/server-list-cache.json`、非公開）に保存、新規・消滅したサーバーを反映しつつ選択を保持します。
+
 ```bash
 node src/collect_usernames.mjs --list-servers
 node src/collect_usernames.mjs --server dawn all
