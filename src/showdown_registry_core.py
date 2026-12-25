@@ -344,6 +344,72 @@ def lister_serveurs(force=False, max_age=SERVER_LIST_REFRESH_SECONDS):
     except Exception: pass
     return out
 
+
+# --- Battle formats: every official format, auto-updated at startup ---
+FORMAT_LIST_CACHE = Path(__file__).resolve().parent.parent / "data" / "format-list-cache.json"
+FORMAT_LIST_REFRESH_SECONDS = 900  # re-checked every 15 minutes
+FORMATS_SOURCE = "https://play.pokemonshowdown.com/data/formats.js"
+
+def _fetch_text(url, timeout=30):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read().decode("utf-8", "replace")
+    except Exception:
+        out = subprocess.run(["curl", "-sS", "--max-time", str(timeout), "-A", UA, url],
+                             capture_output=True, timeout=timeout + 10)
+        if out.returncode == 0 and out.stdout:
+            return out.stdout.decode("utf-8", "replace")
+        raise
+
+def _parse_formats_js(text):
+    """exports.Formats = [{section:"..."}, {name:"[Gen 9] OU", ...}, ...]"""
+    formats, section = [], None
+    for m in re.finditer(r'\{(section|name):"((?:[^"\\]|\\.)*)"', text):
+        kind, value = m.group(1), m.group(2).replace('\\"', '"')
+        if kind == "section":
+            section = value
+        else:
+            formats.append({"id": to_id(value), "name": value, "section": section})
+    return formats
+
+def lister_formats(force=False, max_age=FORMAT_LIST_REFRESH_SECONDS):
+    """Every official battle format, auto-updated from Showdown itself.
+
+    Checked at application startup and re-checked every 15 minutes against
+    https://play.pokemonshowdown.com/data/formats.js (the official list).
+    Cached in data/format-list-cache.json (git-ignored, never published);
+    a fresh cache is served instantly, added/removed formats are reported,
+    and on network failure the stale cache is served instead of failing."""
+    cache = None
+    try: cache = json.loads(FORMAT_LIST_CACHE.read_text())
+    except Exception: pass
+    now = int(time.time())
+    if cache and not force and now - int(cache.get("updated_at", 0)) < max_age:
+        return {**cache, "source": "cache", "cache_age_seconds": now - int(cache["updated_at"]),
+                "auto_refresh_seconds": FORMAT_LIST_REFRESH_SECONDS}
+    try:
+        formats = _parse_formats_js(_fetch_text(FORMATS_SOURCE))
+        if len(formats) < 50: raise RuntimeError("format list too small")
+    except Exception:
+        if cache: return {**cache, "source": "stale-cache", "auto_refresh_seconds": FORMAT_LIST_REFRESH_SECONDS}
+        raise
+    old_ids = {x.get("id") for x in (cache or {}).get("formats", [])}
+    new_ids = {x.get("id") for x in formats}
+    out = {"status": "ok", "mode": "list-formats", "source": FORMATS_SOURCE,
+           "updated_at": now, "formats_total": len(formats),
+           "sections": sorted({x["section"] for x in formats if x.get("section")}),
+           "formats": formats,
+           "added": sorted(new_ids - old_ids) if cache else [],
+           "removed": sorted(old_ids - new_ids) if cache else [],
+           "auto_refresh_seconds": FORMAT_LIST_REFRESH_SECONDS}
+    try:
+        FORMAT_LIST_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = FORMAT_LIST_CACHE.with_suffix(".tmp"); tmp.write_text(json.dumps(out, ensure_ascii=False))
+        tmp.replace(FORMAT_LIST_CACHE)
+    except Exception: pass
+    return out
+
 def lister_salons_publics_serveur(server="main"):
     return _lancer_collecteur(["--server", str(server), "--list-rooms"], timeout=60)
 
@@ -886,6 +952,8 @@ if __name__ == "__main__":
         print(json.dumps(inventaire_outils(), ensure_ascii=False, indent=1))
     elif cmd in ("servers", "list-servers", "serveurs"):
         print(json.dumps(lister_serveurs(), ensure_ascii=False, indent=1))
+    elif cmd in ("formats", "list-formats"):
+        print(json.dumps(lister_formats(), ensure_ascii=False, indent=1))
     elif cmd in ("rooms", "list-rooms", "salons"):
         print(json.dumps(lister_salons_publics_serveur(arg or "main"), ensure_ascii=False, indent=1))
     elif cmd in ("collect-server",):

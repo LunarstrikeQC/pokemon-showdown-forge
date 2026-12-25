@@ -195,3 +195,16 @@ The **Battle analyzer** tab takes a public replay ID/URL, a raw battle log, a re
 ## Real-time battle analysis (plain language)
 
 Not just a downloader: the Battle analyzer tab also follows a **live public battle** (`battle-...` room, read-only guest spectator, no account) and explains every turn in plain language for the average user — who is ahead, estimated win probability (heuristic), K.O.s, active Pokémon HP, hazards, boosts to watch, and key moments. Any replay can also be replayed turn by turn the same way. CLI: `python3 src/showdown_registry_core.py temps-reel <replay-id>`.
+
+## Battle formats: all of them, auto-updated, filterable
+
+The **battle-format selector** lists **every official format** directly from
+Showdown (`https://play.pokemonshowdown.com/data/formats.js`). The list is
+**checked at every startup and re-checked every 15 minutes**, cached locally
+in `data/format-list-cache.json` (never published), with added/removed
+formats reflected while your choice is preserved. **Refresh format list**
+forces an immediate check. Default is **all formats**; pick one (e.g.
+`gen9ou — [Gen 9] OU`) and replay downloads (log or HTML ZIP) plus the
+Replay Finder only fetch that format, using Showdown's native
+`search.json?format=` filter. CLI: `--format gen9ou`, and
+`python3 src/showdown_registry_core.py formats` prints the current list.

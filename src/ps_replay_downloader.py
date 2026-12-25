@@ -5,6 +5,10 @@ Replays publics seulement, lecture seule, plafond et pauses. Aucun compte offici
 import argparse, collections, concurrent.futures, csv, hashlib, io, json, re, threading, time, urllib.parse, urllib.request, urllib.error, pathlib, sys, zipfile
 BASE="https://replay.pokemonshowdown.com"
 SERVER_FILTER=None
+FORMAT_FILTER=None
+def replay_matches_format(row):
+    if not FORMAT_FILTER: return True
+    return re.sub(r'[^a-z0-9]','',str(row.get('format','')).lower())==re.sub(r'[^a-z0-9]','',FORMAT_FILTER.lower())
 def replay_matches_server(rid):
     if not SERVER_FILTER or SERVER_FILTER in ("main","showdown"): return True
     return str(rid).startswith(SERVER_FILTER+"-")
@@ -40,18 +44,28 @@ def fetch(url, timeout=20):
                 try: conns.pop(key, None).close()
                 except Exception: pass
                 if attempt == 2: break
-    req=urllib.request.Request(url, headers={"User-Agent":UA,"Accept":"application/json,text/plain,*/*"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.status, r.read()
+    try:
+        req=urllib.request.Request(url, headers={"User-Agent":UA,"Accept":"application/json,text/plain,*/*"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError:
+        raise
+    except Exception:
+        import subprocess
+        out=subprocess.run(["curl","-sS","--max-time",str(timeout),"-A",UA,"-w","\n%{http_code}",url],capture_output=True,timeout=timeout+10)
+        if out.returncode==0 and out.stdout:
+            body,_,code=out.stdout.rpartition(b"\n")
+            return int(code or 200), body
+        raise
 def search(user, cap):
     out=[]; page=1
     while len(out)<cap:
-        url=f"{BASE}/search.json?user={urllib.parse.quote(user)}&page={page}"
+        url=f"{BASE}/search.json?user={urllib.parse.quote(user)}&page={page}" + (f"&format={urllib.parse.quote(FORMAT_FILTER)}" if FORMAT_FILTER else "")
         status,data=fetch(url)
         if status!=200: raise RuntimeError(f"HTTP {status}")
         rows=json.loads(data)
         if not isinstance(rows,list): raise RuntimeError(str(rows)[:200])
-        out.extend([r for r in rows[:50] if replay_matches_server(r.get("id",""))])
+        out.extend([r for r in rows[:50] if replay_matches_server(r.get("id","")) and replay_matches_format(r)])
         if len(rows)!=51: break
         page+=1; time.sleep(1.0)
     return out[:cap]
@@ -140,7 +154,9 @@ class RateLimiter:
         if delay > 0: time.sleep(delay)
 
 def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, workers=8,
-                   rate=6.0, state_path=None, progress=None, file_format="log"):
+                   rate=6.0, state_path=None, progress=None, file_format="log", format_filter=None):
+    global FORMAT_FILTER
+    if format_filter: FORMAT_FILTER=format_filter
     ext = "html" if file_format == "html" else "log"
     """Verifie TOUS les pseudos un par un, telecharge leurs replays PUBLICS
     (per_user=0 : tous, pages completes, plafond 500/pseudo), dedup par id,
@@ -169,10 +185,10 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
         cap = per_user if per_user and per_user > 0 else 500
         rows_all, page = [], 1
         while len(rows_all) < cap and not stop.is_set():
-            status, data = fetch_limited(f"{BASE}/search.json?user={urllib.parse.quote(user)}&page={page}")
+            status, data = fetch_limited(f"{BASE}/search.json?user={urllib.parse.quote(user)}&page={page}" + (f"&format={urllib.parse.quote(FORMAT_FILTER)}" if FORMAT_FILTER else ""))
             rows = json.loads(data)
             if not isinstance(rows, list): break
-            rows_all.extend([r for r in rows if not r.get("private") and replay_matches_server(r.get("id",""))])
+            rows_all.extend([r for r in rows if not r.get("private") and replay_matches_server(r.get("id","")) and replay_matches_format(r)])
             if len(rows) != 51: break
             page += 1
         return rows_all[:cap]
@@ -239,7 +255,7 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
                 "replays_uniques": len(seen), "telecharges": stats["downloaded"],
                 "reutilises_locaux": stats["reused"], "erreurs": stats["errors"],
                 "doublons_elimines": stats["duplicates"], "format_fichier": ext,
-                "stopped": stopped[0], "public_only": True,
+                "stopped": stopped[0], "public_only": True, "filtre_format": FORMAT_FILTER,
                 "replays": sorted(seen.values(), key=lambda r: r["id"])}
     included = 0
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
@@ -286,9 +302,11 @@ def main():
     ap.add_argument("--server",help="registered side-server id filter, e.g. dawn; main = all central replays")
     ap.add_argument("--replay-base",help="custom replay host base URL for unregistered servers that expose one")
     ap.add_argument("--file-format",choices=["log","html"],default="log",help="html = one HTML file per battle, deduplicated")
+    ap.add_argument("--format",help="battle format filter, e.g. gen9ou (official format id); default: all formats")
     a=ap.parse_args()
-    global BASE,SERVER_FILTER
+    global BASE,SERVER_FILTER,FORMAT_FILTER
     SERVER_FILTER=a.server
+    FORMAT_FILTER=a.format
     if a.replay_base: BASE=a.replay_base.rstrip("/")
     if a.verify_all:
         raw=[l.strip() for l in pathlib.Path(a.users_file).read_text(errors="ignore").splitlines() if l.strip()]

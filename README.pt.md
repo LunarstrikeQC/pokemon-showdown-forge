@@ -38,3 +38,16 @@ O botão de download automático verifica cada usuário da sua lista e baixa cad
 ## Real-time battle analysis
 
 Live public battle spectator (`battle-...`, read-only) with plain-language turn-by-turn explanation. CLI: `python3 src/showdown_registry_core.py temps-reel <replay-id>`.
+
+## Battle formats: all of them, auto-updated, filterable
+
+The **battle-format selector** lists **every official format** directly from
+Showdown (`https://play.pokemonshowdown.com/data/formats.js`). The list is
+**checked at every startup and re-checked every 15 minutes**, cached locally
+in `data/format-list-cache.json` (never published), with added/removed
+formats reflected while your choice is preserved. **Refresh format list**
+forces an immediate check. Default is **all formats**; pick one (e.g.
+`gen9ou — [Gen 9] OU`) and replay downloads (log or HTML ZIP) plus the
+Replay Finder only fetch that format, using Showdown's native
+`search.json?format=` filter. CLI: `--format gen9ou`, and
+`python3 src/showdown_registry_core.py formats` prints the current list.

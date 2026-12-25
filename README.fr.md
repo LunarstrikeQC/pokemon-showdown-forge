@@ -60,3 +60,15 @@ L'onglet **Analyseur de combat** accepte un ID/URL de replay public, un log brut
 ## Analyse de combat en temps réel (langage clair)
 
 Pas juste un téléchargeur : l'onglet Analyseur de combat suit aussi un **combat public en direct** (salle `battle-...`, spectateur lecture seule, aucun compte) et explique chaque tour en langage clair pour l'usager moyen — qui mène, probabilité de victoire estimée (heuristique), K.O., PV des actifs, hazards, boosts à surveiller, moments clés. Tout replay peut aussi être rejoué tour par tour. CLI : `python3 src/showdown_registry_core.py temps-reel <replay-id>`.
+
+## Formats de combat : tous, auto-mis à jour, filtrables
+
+Le **sélecteur de format de combat** liste **tous les formats officiels**
+directement depuis Showdown (`https://play.pokemonshowdown.com/data/formats.js`).
+La liste est **vérifiée à chaque ouverture et revérifiée toutes les
+15 minutes**, cachée localement dans `data/format-list-cache.json` (jamais
+publiée), formats ajoutés/retirés reflétés, choix préservé. Par défaut
+**tous les formats** ; choisissez-en un (ex. `gen9ou — [Gen 9] OU`) et les
+téléchargements de replays (log ou ZIP HTML) ainsi que le Replay Finder ne
+récupèrent que ce format, via le filtre natif `search.json?format=`.
+CLI : `--format gen9ou`.

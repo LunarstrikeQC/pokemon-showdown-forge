@@ -82,6 +82,41 @@ class App(tk.Tk):
         self.after(15 * 60 * 1000, boucle_auto_serveurs)
         ttk.Label(barre_serveur, text="Main, side server enregistré, ou votre adresse personnalisée/non enregistrée (https://hôte:port)").pack(side="left")
         actualiser_serveurs()
+        # Battle-format filter: official list checked at startup + every 15 min
+        barre_format = ttk.Frame(self); barre_format.pack(fill="x")
+        ttk.Label(barre_format, text="Format de combat :").pack(side="left")
+        self.format_box = ttk.Combobox(barre_format, width=52)
+        self.format_box.set("Tous les formats de combat"); self.format_box.pack(side="left")
+        self.formats = []
+        self.format_status = ttk.Label(barre_format, text="")
+        def actualiser_formats(force=False):
+            def run():
+                try:
+                    res = core.lister_formats(force=force); self.formats = res.get("formats", [])
+                    import translations as _i18n
+                    valeurs = [_i18n.t("all_formats", getattr(self, "lang", "en"))] + \
+                        [f"{x['id']} — {x['name']}" for x in self.formats]
+                    import datetime
+                    quand = datetime.datetime.fromtimestamp(res.get("updated_at", 0)).strftime("%H:%M")
+                    statut = f"{len(self.formats)} formats officiels · maj {quand} · auto 15 min"
+                    if res.get("added"): statut += f" · +{len(res['added'])}"
+                    if res.get("removed"): statut += f" · -{len(res['removed'])}"
+                    def appliquer():
+                        choix = self.format_box.get()
+                        self.format_box.configure(values=valeurs)
+                        if choix: self.format_box.set(choix)
+                        self.format_status.configure(text=statut)
+                    self.after(0, appliquer)
+                except Exception: pass
+            threading.Thread(target=run, daemon=True).start()
+        def boucle_auto_formats():
+            actualiser_formats()
+            self.after(15 * 60 * 1000, boucle_auto_formats)
+        ttk.Button(barre_format, text="Actualiser les formats", command=lambda: actualiser_formats(force=True)).pack(side="left", padx=6)
+        self.format_status.pack(side="left", padx=6)
+        ttk.Label(barre_format, text="S’applique aux téléchargements de replays et au Replay Finder. La liste officielle des formats est vérifiée à l’ouverture et toutes les 15 minutes.").pack(side="left")
+        self.after(15 * 60 * 1000, boucle_auto_formats)
+        actualiser_formats()
         nb = ttk.Notebook(self); nb.pack(fill="both", expand=True)
         self.onglet_joueurs(nb); self.onglet_replays(nb); self.onglet_meta(nb)
         self.onglet_paste(nb); self.onglet_analyseur(nb); self.onglet_calc(nb); self.onglet_outils(nb)
@@ -125,6 +160,10 @@ class App(tk.Tk):
         if hasattr(self, "_maj_valeurs_collecte"):
             self._maj_valeurs_collecte(lang)
 
+    def format_choisi(self):
+        valeur = self.format_box.get().strip() if hasattr(self, "format_box") else ""
+        if " — " not in valeur: return None
+        return valeur.split(" — ")[0].strip() or None
     def serveur_choisi(self):
         valeur = self.server_box.get().strip() if hasattr(self, "server_box") else "main"
         return valeur.split(" — ")[0].strip() or "main"
@@ -159,7 +198,7 @@ class App(tk.Tk):
         self.finder_pokemon = ttk.Entry(finder, width=18); self.finder_pokemon.pack(side="left")
         self.finder_move = ttk.Entry(finder, width=18); self.finder_move.pack(side="left")
         ttk.Button(finder, text="Replay Finder (filtre Pokémon / move)",
-                   command=lambda: self.lancer(z, lambda: core.rechercher_replays(user=self.pseudo.get().strip() or None, pokemon=self.finder_pokemon.get().strip() or None, move=self.finder_move.get().strip() or None, maximum=20))).pack(side="left")
+                   command=lambda: self.lancer(z, lambda: core.rechercher_replays(user=self.pseudo.get().strip() or None, formatid=self.format_choisi(), pokemon=self.finder_pokemon.get().strip() or None, move=self.finder_move.get().strip() or None, maximum=20))).pack(side="left")
         # Collector choice: ALL public rooms in one run (default), or one
         # precise room picked from the refreshed public-room list.
         collecte = ttk.Frame(f); collecte.pack(fill="x", pady=(6, 0), before=z)
@@ -250,7 +289,8 @@ class App(tk.Tk):
                      "--users-file", str(users_file), "--zip-out", dest,
                      "--out", str(src.parent / "data" / ("replays-html" if file_format=="html" else "replays")),
                      "--per-user", "0", "--global-cap", "20000", "--workers", "8", "--rate", "6.0", "--file-format", file_format,
-                     "--server", self.serveur_choisi() if self.serveur_choisi().replace("-","").isalnum() else "main"],
+                     "--server", self.serveur_choisi() if self.serveur_choisi().replace("-","").isalnum() else "main"]
+                     + (["--format", self.format_choisi()] if self.format_choisi() else []),
                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
                 for ligne in proc.stdout:
                     try:
