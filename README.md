@@ -78,8 +78,9 @@ The interface wears a Showdown-inspired theme (navy gradient banner, blue/green/
 
 ## Installation
 
-Requirements: Python 3.10+ with Tkinter, Node.js 18+ (collector + damage
-calc).
+**Portable edition (recommended): nothing to install.** Download the portable ZIP for your OS from GitHub Releases, unzip it, and double-click the launcher (`Showdown Registry Toolkit.bat` / `.sh` / `.command`). Python with Tkinter, Node.js and the damage-calc dependency are **embedded** in the package. Your username list starts empty.
+
+Developers can still run from source (Python 3.10+ with Tkinter, Node.js 18+):
 
 ```bash
 git clone https://github.com/LunarstrikeQC/showdown-registry-toolkit.git
@@ -221,7 +222,7 @@ GitHub Releases page (or build them with
 installer — `install-windows.bat`, `install-linux.sh`, or
 `install-macos.command`. It installs the app for your user only (no admin
 rights), creates a Desktop/menu launcher, and starts with an **empty**
-username list. Requires Python 3 (with Tkinter) and Node.js. Tagging a
+username list. The portable edition embeds Python (with Tkinter) and Node.js: nothing to install. Tagging a
 release (`v*`) builds and publishes the three installer ZIPs automatically
 via GitHub Actions.
 

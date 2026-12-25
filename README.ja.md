@@ -35,7 +35,9 @@
 
 ## インストール
 
-要件：Tkinter付きPython 3.10+、Node.js 18+。
+**ポータブル版（推奨）：インストール不要。** GitHub Releasesからお使いのOS用ポータブルZIPをダウンロードし、展開してランチャーをダブルクリックしてください。Tkinter付きPython、Node.js、ダメージ計算の依存関係は**同梱**されています。リストは空で始まります。
+
+ソースから実行する場合（Tkinter付きPython 3.10+、Node.js 18+）：
 
 ```bash
 git clone https://github.com/LunarstrikeQC/showdown-registry-toolkit.git

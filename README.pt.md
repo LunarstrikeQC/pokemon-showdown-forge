@@ -35,7 +35,9 @@ Seletor de servidor: **principal** por padrão, servidores laterais registrados 
 
 ## Instalação
 
-Requisitos: Python 3.10+ com Tkinter, Node.js 18+.
+**Edição portátil (recomendada): nada para instalar.** Baixe o ZIP portátil do seu sistema nas Releases do GitHub, descompacte e dê duplo clique no lançador. Python com Tkinter, Node.js e a dependência da calculadora estão **integrados**. Sua lista começa vazia.
+
+Do código-fonte (Python 3.10+ com Tkinter, Node.js 18+):
 
 ```bash
 git clone https://github.com/LunarstrikeQC/showdown-registry-toolkit.git

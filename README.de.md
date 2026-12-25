@@ -35,7 +35,9 @@ Serverauswahl: **Main** als Standard, registrierte Side-Server oder deine eigene
 
 ## Installation
 
-Voraussetzungen: Python 3.10+ mit Tkinter, Node.js 18+.
+**Portable Edition (empfohlen): nichts zu installieren.** Portable ZIP für dein System aus den GitHub Releases laden, entpacken, Starter doppelklicken. Python mit Tkinter, Node.js und die Damage-Calc-Abhängigkeit sind **eingebettet**. Deine Liste startet leer.
+
+Aus dem Quellcode (Python 3.10+ mit Tkinter, Node.js 18+):
 
 ```bash
 git clone https://github.com/LunarstrikeQC/showdown-registry-toolkit.git

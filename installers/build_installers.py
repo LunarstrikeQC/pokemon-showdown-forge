@@ -36,7 +36,7 @@ def build():
             z.writestr("showdown-registry-toolkit/INSTALL.txt",
                        "One-click install: double-click the installer for your OS "
                        f"({pathlib.Path(installer).name}).\n"
-                       "Requires Python 3 (with Tkinter) and Node.js.\n"
+                       "Portable edition embeds Python (Tkinter) and Node.js: nothing to install.\n"
                        "Your username list starts empty: build your own in the app.\n")
         made.append(str(zpath))
     return made

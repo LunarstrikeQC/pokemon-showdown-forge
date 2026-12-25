@@ -2,7 +2,7 @@
 """Showdown Registry Toolkit — interface Showdown ultime (usage prive, donnees publiques).
 Reunit : banque de pseudos, profil joueur, replays locaux, ladders, usage Smogon,
 analyse de paste, outils telecharges, lanceurs PsReplayDownloader / calc."""
-import json, subprocess, threading, tkinter as tk
+import json, subprocess, sys, threading, tkinter as tk
 from tkinter import ttk, scrolledtext, filedialog, messagebox
 import showdown_registry_core as core
 
@@ -440,7 +440,7 @@ class App(tk.Tk):
             followed = self.followed_players.get().strip()
             gestionnaire = core.GestionnaireTournoi([x.strip() for x in followed.split(",") if x.strip()])
             self._tournament_proc = subprocess.Popen(
-                ["node", str(script), "--followed", followed, "--max-battles", "6", "--seconds", "3600"],
+                [core.trouver_node(), str(script), "--followed", followed, "--max-battles", "6", "--seconds", "3600"],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             self.afficher(z, _tr(self,"tournament_searching"))
             def reader():
@@ -495,7 +495,7 @@ class App(tk.Tk):
             users_file = src.parent / "data" / "usernames.txt"
             def run():
                 proc = subprocess.Popen(
-                    ["python3", str(src / "ps_replay_downloader.py"), "--verify-all",
+                    [sys.executable, str(src / "ps_replay_downloader.py"), "--verify-all",
                      "--users-file", str(users_file), "--zip-out", dest,
                      "--out", str(src.parent / "data" / ("replays-html" if file_format=="html" else "replays")),
                      "--per-user", "0", "--global-cap", "20000", "--workers", "8", "--rate", "6.0", "--file-format", file_format,
@@ -588,7 +588,7 @@ class App(tk.Tk):
                 self.afficher(z, _tr(self,"live_invalid")); return
             import pathlib as _pl
             script = _pl.Path(__file__).resolve().parent / "live_battle.mjs"
-            self._live_proc = subprocess.Popen(["node", str(script), room, "1800"],
+            self._live_proc = subprocess.Popen([core.trouver_node(), str(script), room, "1800"],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             rt = core.AnalyseurTempsReel()
             self.afficher(z, _tr(self,"live_waiting",room=room))
@@ -641,7 +641,7 @@ class App(tk.Tk):
         ttk.Label(f, text="Télécharger installe l’outil localement (jamais lancé automatiquement). Se connecter ouvre sa page officielle en ligne. Les licences restent celles de chaque projet.").pack(anchor="w", pady=(2, 6))
         ttk.Button(f, text="Inventaire + licences", command=lambda: self.lancer(z, core.catalogue_outils)).pack(anchor="w")
         ttk.Button(f, text="Ouvrir PsReplayDownloader couteau suisse",
-                   command=lambda: subprocess.Popen(["python3", str(core.BASE / "ps-replay-downloader" / "PsReplayDownloader.py")])).pack(anchor="w")
+                   command=lambda: subprocess.Popen([sys.executable, str(core.BASE / "ps-replay-downloader" / "PsReplayDownloader.py")])).pack(anchor="w")
         ttk.Button(f, text="Ouvrir le dossier des outils téléchargés",
                    command=lambda: subprocess.Popen(["xdg-open", str(core.OUTILS)])).pack(anchor="w")
         ttk.Button(f, text="Ouvrir le damage-calc téléchargé (local)",

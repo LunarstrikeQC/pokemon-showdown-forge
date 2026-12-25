@@ -35,7 +35,9 @@
 
 ## 安装
 
-要求：带 Tkinter 的 Python 3.10+、Node.js 18+。
+**便携版（推荐）：无需安装任何东西。** 从 GitHub Releases 下载适用于您系统的便携 ZIP，解压后双击启动器。带 Tkinter 的 Python、Node.js 和伤害计算依赖均已**内置**。您的名单从空开始。
+
+从源码运行（带 Tkinter 的 Python 3.10+、Node.js 18+）：
 
 ```bash
 git clone https://github.com/LunarstrikeQC/showdown-registry-toolkit.git

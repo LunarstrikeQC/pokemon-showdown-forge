@@ -16,6 +16,22 @@ LISTE_PSEUDOS = Path(__file__).resolve().parent.parent / "data" / "usernames.txt
 REPLAYS_DIR = Path(__file__).resolve().parent.parent / "data" / "replays"
 COLLECTEUR = Path(__file__).resolve().parent / "collect_usernames.mjs"
 
+def trouver_node():
+    """Node embarque (paquet portable) d'abord, sinon Node du systeme."""
+    import shutil
+    env = os.environ.get("SHOWDOWN_NODE")
+    if env and Path(env).exists():
+        return env
+    here = Path(__file__).resolve()
+    for parent in [here.parent, *here.parents]:
+        for cand in (parent/"runtime"/"node"/"bin"/"node",
+                     parent/"runtime"/"node"/"node.exe",
+                     parent/"runtime"/"node"/"node"):
+            if cand.exists():
+                return str(cand)
+    return shutil.which("node") or "node"
+
+
 def fetch_json(url, timeout=20):
     derniere = None
     for essai in range(3):
@@ -218,7 +234,7 @@ def _lancer_collecteur(arguments, timeout=240):
     The summary contains counts and room metadata only, never a username list.
     Collected names are written locally to data/usernames.txt (git-ignored).
     """
-    out = subprocess.run(["node", str(COLLECTEUR), *arguments],
+    out = subprocess.run([trouver_node(), str(COLLECTEUR), *arguments],
                          capture_output=True, text=True, timeout=timeout)
     texte = (out.stdout or "").strip()
     try:
@@ -384,7 +400,7 @@ def damage_calc(attaquant, defenseur, move, gen=9):
     script = Path(__file__).resolve().parent / "calc-bridge.mjs"
     if not script.exists():
         return {"obstacle": "calc-bridge.mjs absent"}
-    out = subprocess.run(["node", str(script), attaquant, defenseur, move, str(gen)],
+    out = subprocess.run([trouver_node(), str(script), attaquant, defenseur, move, str(gen)],
                          capture_output=True, text=True, timeout=30)
     if out.returncode != 0:
         return {"obstacle": out.stderr.strip()[-300:]}
@@ -1143,7 +1159,7 @@ def tableau_de_bord_compte(username, password, maximum=30):
     payload = json.dumps({"username": str(username).strip(),
                           "password": password, "maximum": maximum})
     password = None
-    proc = subprocess.run(["node", str(script)], input=payload,
+    proc = subprocess.run([trouver_node(), str(script)], input=payload,
                           capture_output=True, text=True, timeout=90)
     payload = None
     try:
