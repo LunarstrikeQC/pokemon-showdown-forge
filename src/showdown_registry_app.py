@@ -7,6 +7,21 @@ from tkinter import ttk, scrolledtext, filedialog, messagebox
 import showdown_registry_core as core
 
 
+def _tr(app, key, **kw):
+    try:
+        import translations as _i18n
+        txt = _i18n.t(key, getattr(app, "lang", "en"))
+        return txt.format(**kw) if kw else txt
+    except Exception:
+        return key
+
+def _banner_text(root, key):
+    try:
+        import translations as _i18n
+        return _i18n.t(key, getattr(root, "_lang", "en"))
+    except Exception:
+        return key
+
 def appliquer_theme_showdown(root):
     """Theme tres inspire de l'ambiance Pokemon Showdown, 100% maison :
     aucune image, aucun asset protege, seulement couleurs/formes/police.
@@ -145,13 +160,15 @@ def appliquer_theme_showdown(root):
         bandeau.create_text(w // 2, 34, text="\u2694  POK\u00c9MON SHOWDOWN REGISTRY  \u2694",
                             fill="white", font=("Verdana", 19, "bold"))
         bandeau.create_text(w // 2, 62,
-                            text="Replays \u00b7 Dashboard \u00b7 Live Tournament \u00b7 Ladders \u00b7 Calc",
+                            text=_banner_text(root,"banner_subtitle"),
                             fill="#cfe0f4", font=("Verdana", 10, "italic"))
         bandeau.create_text(w - 12, 20, anchor="e", text="MAIN \u00b7 SIDE SERVERS",
                             fill=GOLD, font=("Verdana", 8, "bold"))
         bandeau.create_text(w // 2, 79,
-                            text="Unofficial third-party tool \u00b7 Not affiliated with Nintendo, Game Freak, Smogon or Pok\u00e9mon Showdown",
+                            text=_banner_text(root,"banner_disclaimer"),
                             fill="#8fa5c2", font=("Verdana", 7, "italic"))
+    bandeau._redraw = _dessiner_bandeau
+    root._bandeau = bandeau
     bandeau.bind("<Configure>", _dessiner_bandeau)
     bandeau.after(50, _dessiner_bandeau)
     return bandeau
@@ -160,7 +177,7 @@ def appliquer_theme_showdown(root):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Showdown Registry Toolkit — Interface Showdown ultime")
+        self.title("Showdown Registry Toolkit")
         self.geometry("1280x800")
         appliquer_theme_showdown(self)
         barre_serveur = ttk.Frame(self); barre_serveur.pack(fill="x")
@@ -176,7 +193,7 @@ class App(tk.Tk):
                     valeurs = ["main"] + [f"{x['id']} — {x['name']} ({x.get('users')})" for x in self.serveurs if x['id'] != 'showdown']
                     import datetime
                     quand = datetime.datetime.fromtimestamp(res.get("updated_at", 0)).strftime("%H:%M")
-                    statut = f"{len(self.serveurs)} serveurs · maj {quand} · auto 15 min"
+                    statut = _tr(self,"servers_status",count=len(self.serveurs),time=quand)
                     if res.get("added"): statut += f" · +{len(res['added'])}"
                     if res.get("removed"): statut += f" · -{len(res['removed'])}"
                     def appliquer():
@@ -211,7 +228,7 @@ class App(tk.Tk):
                         [f"{x['id']} — {x['name']}" for x in self.formats]
                     import datetime
                     quand = datetime.datetime.fromtimestamp(res.get("updated_at", 0)).strftime("%H:%M")
-                    statut = f"{len(self.formats)} formats officiels · maj {quand} · auto 15 min"
+                    statut = _tr(self,"formats_status",count=len(self.formats),time=quand)
                     if res.get("added"): statut += f" · +{len(res['added'])}"
                     if res.get("removed"): statut += f" · -{len(res['removed'])}"
                     def appliquer():
@@ -262,7 +279,11 @@ class App(tk.Tk):
         self._tab_keys = ["players_bank","dashboard_tab","tournament_tab","local_replays","ladders_usage","team_paste","battle_analyzer_tab","damage_speed","tools"]
         self.changer_langue("en")
     def changer_langue(self, lang):
-        self.lang = lang
+        self.lang = lang; self._lang = lang
+        try: self.title(self.i18n.t("window_title", lang))
+        except Exception: pass
+        try: self._bandeau._redraw()
+        except Exception: pass
         for w, k in getattr(self, "_refs", []):
             try: w.configure(text=self.i18n.t(k, lang))
             except Exception: pass
@@ -289,10 +310,10 @@ class App(tk.Tk):
         zone.insert("end", obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False, indent=1))
 
     def lancer(self, zone, fn):
-        self.afficher(zone, "En cours…")
+        self.afficher(zone, _tr(self,"working"))
         def run():
             try: res = fn()
-            except Exception as e: res = f"Obstacle : {e}"
+            except Exception as e: res = _tr(self,"obstacle",error=e)
             self.after(0, lambda: self.afficher(zone, res))
         threading.Thread(target=run, daemon=True).start()
 
@@ -342,7 +363,7 @@ class App(tk.Tk):
             self.collect_selection = "all" if index <= 0 else self.salons_publics[index - 1]["id"]
         self.collect_box.bind("<<ComboboxSelected>>", choix_collecte)
         def actualiser_salons():
-            self.afficher(z, "En cours…")
+            self.afficher(z, _tr(self,"working"))
             def run():
                 try:
                     res = core.lister_salons_publics_serveur(self.serveur_choisi())
@@ -353,7 +374,7 @@ class App(tk.Tk):
                         self.afficher(z, res)
                     self.after(0, maj)
                 except Exception as e:
-                    self.after(0, lambda: self.afficher(z, f"Obstacle : {e}"))
+                    self.after(0, lambda: self.afficher(z, _tr(self,"obstacle",error=e)))
             threading.Thread(target=run, daemon=True).start()
         ttk.Button(ligne_collecte, text="Actualiser la liste des salons",
                    command=actualiser_salons).pack(side="left", padx=(6, 0))
@@ -416,7 +437,7 @@ class App(tk.Tk):
             self._tournament_proc = subprocess.Popen(
                 ["node", str(script), "--followed", followed, "--max-battles", "6", "--seconds", "3600"],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-            self.afficher(z, "🔴 Mode tournoi en direct — recherche de combats publics…")
+            self.afficher(z, _tr(self,"tournament_searching"))
             def reader():
                 for ligne in self._tournament_proc.stdout:
                     try: evt = json.loads(ligne)
@@ -442,24 +463,24 @@ class App(tk.Tk):
         def stop():
             if self._tournament_proc:
                 self._tournament_proc.terminate(); self._tournament_proc = None
-                self.afficher(z, "Mode tournoi arrêté.")
+                self.afficher(z, _tr(self,"tournament_stopped"))
         ttk.Button(haut, text="🔴 Suivre les combats en direct", style="Battle.TButton", command=start).pack(side="left", padx=(6, 0))
         ttk.Button(haut, text="Arrêter", command=stop).pack(side="left", padx=(6, 0))
         ttk.Label(f, text="Plusieurs combats publics en même temps (invité lecture seule, aucun compte). Alerte quand un joueur suivi entre en combat ; résumé automatique en langage clair à la fin de chaque combat.").pack(anchor="w", before=z)
 
     def onglet_replays(self, nb):
-        f = ttk.Frame(nb); nb.add(f, text="Local replays")
+        f = ttk.Frame(nb); nb.add(f, text="Replays locaux / Entraînement")
         z = self.zone(f)
         ttk.Button(f, text="Analyser les replays locaux (espèces, moves, leads, vainqueurs)",
                    command=lambda: self.lancer(z, core.analyser_replays_locaux)).pack(anchor="w")
-        ttk.Label(f, text="Votre liste (vide au départ) : data/usernames.txt — collectez-la avec collect_usernames.mjs.").pack(anchor="w")
+        ttk.Label(f, text="Votre liste (vide au départ) : data/usernames.txt — collectez-la avec le collecteur ci-dessus.").pack(anchor="w")
         prog = ttk.Progressbar(f, mode="determinate"); prog.pack(fill="x", pady=4)
         def verifier_tous(file_format="log"):
             import datetime, pathlib
             tele = pathlib.Path.home() / "Téléchargements"
             if not tele.exists(): tele = pathlib.Path.home() / "Downloads"
             dest = filedialog.asksaveasfilename(
-                title="Enregistrer le zip des replays", initialdir=str(tele),
+                title=_tr(self,"save_zip_title"), initialdir=str(tele),
                 initialfile=f"replays-{'html-' if file_format=='html' else ''}{datetime.date.today().isoformat()}.zip",
                 defaultextension=".zip", filetypes=[("Zip", "*.zip")])
             if not dest:  # annulation = aucun telechargement, aucun ZIP
@@ -484,7 +505,7 @@ class App(tk.Tk):
                             self.after(0, lambda e=evt: self.afficher(z, e))
                     except Exception: pass
                 proc.wait()
-            self.afficher(z, f"Vérification de tous les pseudos → {dest} …")
+            self.afficher(z, _tr(self,"verifying_all",dest=dest))
             threading.Thread(target=run, daemon=True).start()
         ttk.Button(f, text="Vérifier TOUS les pseudos → ZIP (destination au choix ; annuler = aucun téléchargement)", style="Primary.TButton",
                    command=verifier_tous).pack(anchor="w")
@@ -542,7 +563,7 @@ class App(tk.Tk):
         self.replay_id = ttk.Entry(haut, width=42); self.replay_id.pack(side="left")
         z = self.zone(f)
         entree = scrolledtext.ScrolledText(f, height=10, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat"); entree.pack(fill="x", before=z)
-        ttk.Label(f, text="…ou collez un log, un HTML de replay, ou un paste d'équipe ci-dessus.").pack(anchor="w", before=z)
+        ttk.Label(f, text="…ou collez un log, un HTML de replay, ou un paste d’équipe ci-dessus.").pack(anchor="w", before=z)
         def analyser():
             rid = self.replay_id.get().strip()
             texte = entree.get("1.0", "end").strip()
@@ -559,13 +580,13 @@ class App(tk.Tk):
         def live_start():
             room = self.live_room.get().strip()
             if not room.startswith("battle-"):
-                self.afficher(z, "Entrez une salle de combat publique, ex. battle-gen9ou-123456789"); return
+                self.afficher(z, _tr(self,"live_invalid")); return
             import pathlib as _pl
             script = _pl.Path(__file__).resolve().parent / "live_battle.mjs"
             self._live_proc = subprocess.Popen(["node", str(script), room, "1800"],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             rt = core.AnalyseurTempsReel()
-            self.afficher(z, f"🔴 Analyse en temps réel de {room} — en attente des tours…")
+            self.afficher(z, _tr(self,"live_waiting",room=room))
             def reader():
                 for ligne in self._live_proc.stdout:
                     snap = rt.feed(ligne)
@@ -576,21 +597,21 @@ class App(tk.Tk):
         def live_stop():
             if self._live_proc:
                 self._live_proc.terminate(); self._live_proc = None
-                self.afficher(z, "Analyse en direct arrêtée.")
-        ttk.Button(live, text="🔴 Démarrer l'analyse en direct", style="Battle.TButton", command=live_start).pack(side="left", padx=(6, 0))
+                self.afficher(z, _tr(self,"live_stopped"))
+        ttk.Button(live, text="🔴 Démarrer l’analyse en direct", style="Battle.TButton", command=live_start).pack(side="left", padx=(6, 0))
         ttk.Button(live, text="Arrêter", command=live_stop).pack(side="left", padx=(6, 0))
         ttk.Label(f, text="En direct : spectateur lecture seule, aucun compte. Résumé clair à chaque tour : qui mène, pourquoi, quoi surveiller.").pack(anchor="w", before=z)
 
 
     def onglet_calc(self, nb):
-        f = ttk.Frame(nb); nb.add(f, text="Damage Calc / Speed")
+        f = ttk.Frame(nb); nb.add(f, text="Damage Calc / Vitesse")
         haut = ttk.Frame(f); haut.pack(fill="x")
         self.atk = ttk.Entry(haut, width=18); self.atk.insert(0, "Pikachu"); self.atk.pack(side="left")
         self.move = ttk.Entry(haut, width=18); self.move.insert(0, "Thunderbolt"); self.move.pack(side="left")
         self.defn = ttk.Entry(haut, width=18); self.defn.insert(0, "Charizard"); self.defn.pack(side="left")
         z = self.zone(f)
         ttk.Button(haut, text="Calculer (@smogon/calc)", style="Primary.TButton", command=lambda: self.lancer(z, lambda: core.damage_calc(self.atk.get(), self.defn.get(), self.move.get()))).pack(side="left")
-        ttk.Button(haut, text="Speed tiers", command=lambda: self.lancer(z, core.speed_tiers)).pack(side="left")
+        ttk.Button(haut, text="Paliers de vitesse", command=lambda: self.lancer(z, core.speed_tiers)).pack(side="left")
 
     def onglet_outils(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Outils téléchargés")

@@ -1,59 +1,91 @@
 # Showdown Registry Toolkit — Deutsch
 
-Kostenloses Open-Source-Desktop-Tool für kompetitive Pokémon-Showdown-Spieler. Nur öffentliche Daten.
+Kostenloses Open-Source-Desktop-Toolkit für kompetitive Pokémon-Showdown-Spieler: Spieler, Meta und Replays in einem Fenster, standardmäßig nur mit **öffentlichen Daten**.
 
-Benutzernamenliste wird **leer** ausgeliefert: eigene Liste mit `src/collect_usernames.mjs` (öffentliche Räume, Gast, nur Lesen) in `data/usernames.txt` aufbauen. Du kannst im Tab Spieler / Bank auch einen Benutzernamen, mehrere durch Kommas getrennte Namen oder einen Namen pro Zeile eingeben und sie dedupliziert zu `data/usernames.txt` hinzufügen. Schaltfläche **ALLE Benutzernamen prüfen → ZIP**: prüft jeden Namen einzeln auf replay.pokemonshowdown.com und lädt alle öffentlichen Replays in eine einzige ZIP-Datei, Ziel wählbar; **Abbrechen bricht den Download ab**, keine ZIP wird erstellt, Fortschrittsbalken, begrenzte Parallelität, Deduplizierung, sofortiger Stopp bei 403/429, keine automatische Löschung, alles bleibt erhalten, bis du es selbst löschst; manueller Button **⚠ ALLE lokalen Replays löschen…** mit deutlicher Warnung vor unwiderruflicher Löschung und ausdrücklicher Bestätigung (Benutzernamen und ZIPs bleiben). Dazu: Spielerprofile, lokale Replay-Analyse, Ladders, Smogon-Nutzung, Paste-Analyse, Schadensrechner, Geschwindigkeitsstufen. Oberfläche in 8 Sprachen, Englisch Standard.
+**Sprachen:** English (default) · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [中文](README.zh.md)
 
-Oberfläche im Showdown-inspirierten Design (marineblauer Verlauf, differenzierte blaue/grüne/rote Schaltflächen, Raum-Tabs), 100 % eigenständig, keine geschützten Assets: inoffizielles Tool.
+Oberfläche in 8 Sprachen (Englisch als Standard), Auswahl oben, Showdown-inspiriertes Thema zu 100 % selbst gemacht, keine geschützten Assets: unabhängiges inoffizielles Tool.
 
-## Installation / Install
+## Funktionen
+
+- **Benutzernamen-Bank ab Werk leer**: keine Benutzernamen im Repository, `data/usernames.txt.example` ist leer, du baust deine eigene Liste. Sie bleibt auf deinem Rechner, wird von Git ignoriert und nie hochgeladen.
+- **Benutzernamen-Sammler**: Gast nur zum Lesen, keine Chatnachrichten, zählt alle öffentlichen Räume auf (Haupt- + Nebenräume), nimmt Stichproben öffentlicher Kämpfe, dedupliziert und aktualisiert `data/usernames.txt`. Wahl: **alle öffentlichen Räume in einem Lauf** (Standard) oder **ein genauer Raum** nach Aktualisieren der Liste; ein genauer Raum bleibt genau.
+- **Manuelle Eingabe**: ein Benutzername, mehrere kommagetrennt oder einer pro Zeile, dedupliziert nach normalisierter Showdown-ID hinzugefügt.
+- **ALLE Benutzernamen prüfen → eine ZIP**: jeder Benutzername wird einzeln auf replay.pokemonshowdown.com geprüft, alle öffentlichen Replays in einer ZIP (`replays/*.log`, `manifest.json`, `index.csv`), Ziel frei wählbar; **Abbrechen bricht den Download ab**, keine ZIP wird erstellt. Fortschrittsbalken, Deduplizierung per Replay-ID.
+- **ALLE Replays als HTML herunterladen**: eine HTML-Datei pro Kampf (`replays-html/*.html` + Manifest + Index), Duplikate per ID und identischem Inhalt (SHA-256) entfernt.
+- **Profile, Scout, Replay-Finder**: gespielte Formate, häufige Gegner, durchschnittliches Rating, enthüllte Arten/Leads/Attacken/Items; Filter nach Spieler, Gegner, Format, Pokémon, Attacke, Sieger und Rating.
+- **Lokale Analyse, Ladders, Smogon-Nutzung**: Arten, Attacken, Leads, Sieger; Top öffentlicher Ladders (Elo, GXE, Siege/Niederlagen); monatliche Nutzung mit lokalem Cache; lokales Ladder-Journal.
+- **Team / Paste und Team-Tresor**: Export/Paste analysieren und Teams lokal sichern.
+- **Schadensrechner und Geschwindigkeitsstufen**: offizielle `@smogon/calc`-Engine als npm-Abhängigkeit, nicht im Repo enthalten.
+- **Kampf-Analysator**: Replay-ID/URL, Log, HTML oder Paste; geschätztes Niveau, besser gebautes Team (transparente Punktzahl), Stärken, Schwächen und konkrete Verbesserungen, nur aus enthüllten Informationen.
+- **Echtzeitanalyse**: öffentlichen Live-Kampf verfolgen (nur lesender Zuschauer, kein Konto), klare Zusammenfassung pro Zug, wer führt, geschätzte Wahrscheinlichkeit, K.O.s, KP, Hazards, Boosts, Schlüsselmomente; jedes Replay Zug für Zug wiederholbar.
+- **Mein Dashboard**: Bilanz, Winrate, Rating pro Format, häufige Gegner, beste Pokémon, wiederkehrende Fehler und Coaching. Optionale Verbindung zu deinem Showdown-Konto in der App: Passwort wird nie gespeichert, Sitzung nur im Speicher, sammelt Elo pro Format, Konto-Teams und deine öffentlichen **und privaten** Replays.
+- **Live-Turnier**: mehrere öffentliche Kämpfe gleichzeitig, Alarm wenn ein verfolgter Spieler kämpft, automatische Zusammenfassung am Ende jedes Kampfes.
+- **Unabhängige Tools**: freie Tools (damage-calc, poke-env, pkmn-Tools, pokepaste…) aus ihren eigenen Repositories herunterladen, nie automatisch gestartet, oder offizielle Seite öffnen; Lizenzen werden angezeigt.
+
+## Eingebaute Regeln (Fair Play)
+
+- Standardmäßig nur öffentliche Daten; private Replays nur von deinem eigenen, von dir verbundenen Konto. Keine Umgehungen.
+- Begrenzt und höflich: begrenzte Parallelität, Anfrage-Obergrenze, Deduplizierung, Wiederverwendung lokaler Logs und **sofortiger Stopp bei HTTP 403/429**.
+- Kein automatisches Löschen: Replays und ZIPs bleiben, bis du sie selbst löschst. Manueller Knopf **⚠ ALLE lokalen Replays löschen…** mit sehr klarer irreversibler Warnung und ausdrücklicher Bestätigung (Benutzernamen und ZIPs bleiben).
+
+## Server und Formate, automatisch aktualisiert
+
+Serverauswahl: **Main** als Standard, registrierte Side-Server oder deine eigene benutzerdefinierte/nicht registrierte Adresse (`https://Host:Port`, nur lokal, nie veröffentlicht). Die offizielle Liste aktiver Server wird **beim Start und alle 15 Minuten geprüft**, lokaler Cache nie veröffentlicht, Auswahl bleibt erhalten, Knopf für sofortige Prüfung. Gleiches für **alle offiziellen Kampfformate**: Liste beim Start und alle 15 Minuten geprüft, Filter für Replay-Downloads und Replay-Finder (Standard: alle Formate).
+
+## Installation
+
+Voraussetzungen: Python 3.10+ mit Tkinter, Node.js 18+.
 
 ```bash
+git clone https://github.com/LunarstrikeQC/showdown-registry-toolkit.git
+cd showdown-registry-toolkit
 npm install --ignore-scripts
 cp data/usernames.txt.example data/usernames.txt
 python3 src/showdown_registry_app.py
 ```
 
-Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
-Sammelwahl: standardmäßig **alle öffentlichen Räume in einem Lauf**, oder Raumliste im Tab Spieler / Bank aktualisieren und **einen bestimmten Raum** sammeln (`node src/collect_usernames.mjs --list-rooms`, dann `--room lobby`); ein bestimmter Raum bleibt präzise, Spieler öffentlicher Kämpfe werden nur im Alle-Räume-Modus abgetastet.
+Oder Ein-Klick-Installer für Windows/Linux/macOS aus den GitHub Releases (oder `python3 installers/build_installers.py`): Doppelklick, Installation nur für deinen Benutzer ohne Admin, Desktop-/Menü-Starter, leere Liste zum Start.
 
-## Server und neue Werkzeuge
-
-Serverauswahl: Main als Standard, aktive registrierte Side-Server aus der offiziellen Liste oder deine eigene benutzerdefinierte/nicht registrierte Adresse (`https://Host:Port`), nur lokal. Sammlung, Raumliste und Replay-Prüfung folgen deiner Wahl. Neue Werkzeuge: Replay Finder (Filter nach Spieler, Gegner, Format, Pokémon, Attacke, Sieger, Rating), Scout (offenbarte Teams und Winrate aus öffentlichen Replays), Team Vault (lokale Team-Sicherung) und Ladder Journal (lokale Ladder-Snapshots). Nur öffentliche Daten.
-
-Die Serverliste aktualisiert sich automatisch: Prüfung beim Start und alle 15 Minuten gegen die offizielle öffentliche Liste, lokaler Cache (`data/server-list-cache.json`, nie veröffentlicht), neue/verschwundene Server werden übernommen, deine Auswahl bleibt erhalten.
+## Kommandozeile
 
 ```bash
+node src/collect_usernames.mjs all
+node src/collect_usernames.mjs --list-rooms
+node src/collect_usernames.mjs --room lobby
 node src/collect_usernames.mjs --list-servers
 node src/collect_usernames.mjs --server dawn all
 node src/collect_usernames.mjs --server https://your-server.example:8000 all
+python3 src/ps_replay_downloader.py --verify-all --users-file data/usernames.txt --out data/replays --zip-out ~/replays.zip
+python3 src/ps_replay_downloader.py --verify-all --file-format html --format gen9ou --users-file data/usernames.txt --zip-out ~/replays-html.zip
+python3 src/showdown_registry_core.py profil "Some Username"
+python3 src/showdown_registry_core.py ladder gen9ou
+python3 src/showdown_registry_core.py usage 2026-11:gen9ou
+python3 src/showdown_registry_core.py analyse-combat <replay-id>
+python3 src/showdown_registry_core.py temps-reel <replay-id>
+python3 src/showdown_registry_core.py dashboard <username>
+python3 src/showdown_registry_core.py formats
+node src/tournament_live.mjs --followed "Player1,Player2" --max-battles 6
 ```
 
-## ALLE Replays als HTML herunterladen
+`REGISTRE_BASE` wählt, wo deine lokalen Daten liegen (Standard `./data`).
 
-Die Schaltfläche zum automatischen Download prüft jeden Benutzernamen deiner Liste und lädt jedes öffentliche Replay als **eine HTML-Datei pro Kampf** herunter (`replays-html/*.html` in einer ZIP-Datei, plus `manifest.json` und `index.csv`). Duplikate werden per Replay-ID und identischem Inhalt (SHA-256) entfernt. CLI: `--file-format html` zu `--verify-all` hinzufügen.
+## Repository-Aufbau
 
-## Battle analyzer
+```
+src/showdown_registry_app.py    desktop interface (Tkinter)
+src/showdown_registry_core.py   profiles, ladders, usage, analysis, dashboard
+src/ps_replay_downloader.py     replay search/download, verify-all → ZIP
+src/collect_usernames.mjs       public-room username collector
+src/calc-bridge.mjs             bridge to @smogon/calc
+src/translations.py             interface strings, 8 languages (EN default)
+installers/                     one-click installers (Windows/Linux/macOS)
+data/usernames.txt.example      empty list — build your own
+THIRD_PARTY.md                  third-party projects and licenses
+```
 
-`python3 src/showdown_registry_core.py analyse-combat <replay-id>` — player level estimate, better-built team, strengths, weaknesses, improvements (revealed information only).
+## Lizenzen und Zugehörigkeit
 
-## Real-time battle analysis
+MIT für den Code dieses Repositorys. Drittanbieter-Tools sind nicht enthalten; siehe `THIRD_PARTY.md` (meist MIT, AGPL für Showdown-Client und Showdex, außerhalb des Repos). `@smogon/calc` ist eine npm-Abhängigkeit.
 
-Live public battle spectator (`battle-...`, read-only) with plain-language turn-by-turn explanation. CLI: `python3 src/showdown_registry_core.py temps-reel <replay-id>`.
-
-## Battle formats: all of them, auto-updated, filterable
-
-The **battle-format selector** lists **every official format** directly from
-Showdown (`https://play.pokemonshowdown.com/data/formats.js`). The list is
-**checked at every startup and re-checked every 15 minutes**, cached locally
-in `data/format-list-cache.json` (never published), with added/removed
-formats reflected while your choice is preserved. **Refresh format list**
-forces an immediate check. Default is **all formats**; pick one (e.g.
-`gen9ou — [Gen 9] OU`) and replay downloads (log or HTML ZIP) plus the
-Replay Finder only fetch that format, using Showdown's native
-`search.json?format=` filter. CLI: `--format gen9ou`, and
-`python3 src/showdown_registry_core.py formats` prints the current list.
-
-## Ein-Klick-Installer, persönliches Dashboard und Live-Turnier
-
-Ein-Klick-Installer für Windows/Linux/macOS in den Releases (Doppelklick, ohne Admin, leere Liste; Python 3 + Node.js erforderlich). Der Tab **Mein Dashboard** erstellt dein persönliches Dashboard aus öffentlichen Replays: Bilanz, Rating pro Format, häufige Gegner, beste Pokémon, wiederkehrende Fehler. Der Tab **Live-Turnier** verfolgt mehrere öffentliche Kämpfe gleichzeitig, alarmiert bei verfolgten Spielern und fasst jeden Kampf automatisch zusammen.
+Pokémon und Pokémon Showdown sind Marken ihrer jeweiligen Eigentümer. Unabhängiges inoffizielles Drittanbieter-Tool, nicht mit Nintendo, Game Freak, Smogon oder Pokémon Showdown verbunden.

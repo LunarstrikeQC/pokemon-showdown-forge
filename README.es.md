@@ -1,59 +1,91 @@
 # Showdown Registry Toolkit — Español
 
-Herramienta de escritorio gratuita y de código abierto para jugadores competitivos de Pokémon Showdown. Solo datos públicos.
+Herramienta de escritorio gratuita y de código abierto para jugadores competitivos de Pokémon Showdown: jugadores, meta y repeticiones en una sola ventana, con **datos públicos** por defecto.
 
-Lista de usuarios **vacía** de fábrica: crea la tuya con `src/collect_usernames.mjs` (salas públicas, invitado, solo lectura) en `data/usernames.txt`. También puedes escribir o pegar un usuario, varios separados por comas o uno por línea en la pestaña Jugadores / Banco y añadirlos a `data/usernames.txt` sin duplicados. Botón **Verificar TODOS los usuarios → ZIP**: comprueba cada usuario uno por uno en replay.pokemonshowdown.com y descarga todas sus repeticiones públicas en un solo ZIP, destino a elegir; **cancelar cancela la descarga**, no se crea ningún ZIP, barra de progreso, concurrencia limitada, deduplicación, parada inmediata ante 403/429, sin borrado automático, todo se conserva hasta que lo elimines tú mismo; botón manual **⚠ Purgar TODAS las repeticiones locales…** con advertencia clara de borrado irreversible y confirmación explícita (usuarios y ZIP se conservan). Además: perfiles, análisis de repeticiones locales, clasificaciones, uso Smogon, análisis de paste, calculadora de daño, niveles de velocidad. Interfaz en 8 idiomas, inglés por defecto.
+**Idiomas:** English (default) · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [中文](README.zh.md)
 
-Interfaz con tema inspirado en Showdown (degradado azul marino, botones azul/verde/rojo diferenciados, pestañas tipo salas), 100 % propio, sin recursos protegidos: herramienta no oficial.
+Interfaz en 8 idiomas (inglés por defecto), selector arriba, tema inspirado en Showdown 100 % propio, sin recursos protegidos: herramienta independiente no oficial.
 
-## Installation / Install
+## Qué hace
+
+- **Banco de usuarios vacío de fábrica**: ningún usuario en el repositorio; `data/usernames.txt.example` está vacío y tú creas el tuyo. Queda en tu máquina, ignorado por Git, nunca se sube.
+- **Recopilador de usuarios**: invitado de solo lectura, sin mensajes de chat, enumera las salas públicas (principal + secundarias), muestrea combates públicos, elimina duplicados y actualiza `data/usernames.txt`. Elige **todas las salas públicas de una vez** (defecto) o **una sala precisa** tras actualizar la lista; una sala precisa se mantiene precisa.
+- **Entrada manual**: un usuario, varios separados por comas o uno por línea, añadidos sin duplicados según el ID normalizado de Showdown.
+- **Verificar TODOS los usuarios → un ZIP**: cada usuario se comprueba uno por uno en replay.pokemonshowdown.com y todas sus repeticiones públicas van a un solo ZIP (`replays/*.log`, `manifest.json`, `index.csv`), destino a elegir; **cancelar cancela la descarga**, no se crea ningún ZIP. Barra de progreso y deduplicación por ID.
+- **Descargar TODAS las repeticiones en HTML**: un HTML por combate (`replays-html/*.html` + manifest + index), duplicados eliminados por ID y por contenido idéntico (SHA-256).
+- **Perfiles, Scout y buscador de repeticiones**: formatos, rivales frecuentes, rating medio, especies/leads/movimientos/objetos revelados; filtro por jugador, rival, formato, Pokémon, movimiento, ganador y rating.
+- **Análisis local, clasificaciones y uso Smogon**: especies, movimientos, leads, ganadores; top de clasificaciones públicas (Elo, GXE, victorias/derrotas); uso mensual con caché local; diario local de clasificación.
+- **Equipo / Paste y bóveda de equipos**: análisis de export/paste y copia local de tus equipos.
+- **Calculadora de daño y niveles de velocidad**: motor oficial `@smogon/calc` como dependencia npm, no incluido en el repo.
+- **Analizador de combate**: ID/URL de repetición, log, HTML o paste; nivel estimado, equipo mejor construido (puntuación transparente), fortalezas, debilidades y mejoras concretas, solo con información revelada.
+- **Análisis en tiempo real**: sigue un combate público en vivo (espectador de solo lectura, sin cuenta), resumen claro cada turno, quién lidera, probabilidad estimada, K.O., PS, hazards, boosts y momentos clave; cualquier repetición puede reproducirse turno a turno.
+- **Mi panel**: récord, winrate, rating por formato, rivales frecuentes, mejores Pokémon, errores recurrentes y consejos. Conexión opcional a tu cuenta de Showdown en la aplicación: contraseña nunca guardada, sesión solo en memoria, recopila Elo por formato, equipos de la cuenta y tus repeticiones públicas **y privadas**.
+- **Torneo en vivo**: varios combates públicos a la vez, alerta cuando un jugador seguido entra en combate y resumen automático al final de cada combate.
+- **Herramientas independientes**: descarga herramientas libres (damage-calc, poke-env, herramientas pkmn, pokepaste…) desde sus propios repositorios, nunca se ejecutan solas, o abre su página oficial; licencias visibles.
+
+## Reglas integradas (juego limpio)
+
+- Datos públicos por defecto; repeticiones privadas solo las de tu propia cuenta conectada por ti. Sin atajos.
+- Limitado y educado: concurrencia limitada, tope de peticiones, deduplicación, reutilización de logs locales y **parada inmediata ante HTTP 403/429**.
+- Sin borrado automático: tus repeticiones y ZIP se quedan hasta que tú los borres. Botón manual **⚠ Purgar TODAS las repeticiones locales…** con advertencia irreversible muy clara y confirmación explícita (usuarios y ZIP se conservan).
+
+## Servidores y formatos, actualizados automáticamente
+
+Selector de servidor: **principal** por defecto, servidores laterales registrados o tu dirección personalizada/no registrada (`https://host:puerto`, solo local, nunca publicada). La lista oficial de servidores activos se **comprueba al abrir y cada 15 minutos**, caché local nunca publicada, elección preservada y botón de actualización inmediata. Igual con **todos los formatos oficiales de combate**: lista comprobada al abrir y cada 15 minutos, filtro para descargas y buscador (defecto: todos los formatos).
+
+## Instalación
+
+Requisitos: Python 3.10+ con Tkinter, Node.js 18+.
 
 ```bash
+git clone https://github.com/LunarstrikeQC/showdown-registry-toolkit.git
+cd showdown-registry-toolkit
 npm install --ignore-scripts
 cp data/usernames.txt.example data/usernames.txt
 python3 src/showdown_registry_app.py
 ```
 
-Requirements: Python 3.10+ (Tkinter), Node.js 18+. Full documentation in English: [README.md](README.md). MIT license; third-party tools not included, see THIRD_PARTY.md. Unofficial fan-made tool.
-Elección de recopilación: **todas las salas públicas de una vez** por defecto, o actualiza la lista de salas en Jugadores / Banco y recopila **una sala precisa** (`node src/collect_usernames.mjs --list-rooms`, luego `--room lobby`); una sala precisa sigue siendo precisa, los jugadores de batallas públicas solo se muestrean en modo todas las salas.
+O instalador de un clic Windows/Linux/macOS desde GitHub Releases (o `python3 installers/build_installers.py`): doble clic, instalación de usuario sin admin, lanzador en Escritorio/menú y lista vacía al empezar.
 
-## Servidores y nuevas herramientas
-
-Selector de servidor: principal por defecto, servidores laterales registrados activos desde la lista oficial, o tu dirección personalizada/no registrada (`https://host:puerto`), solo local. La recopilación, las salas y la verificación de repeticiones siguen tu elección. Nuevas herramientas: Replay Finder (filtros por jugador, rival, formato, Pokémon, movimiento, ganador y rating), Scout (equipos revelados y winrate desde repeticiones públicas), Team Vault (copia local de equipos) y Ladder Journal (fotos locales de clasificaciones). Solo datos públicos.
-
-La lista de servidores se actualiza automáticamente: comprobación al iniciar y cada 15 minutos contra la lista pública oficial, caché local (`data/server-list-cache.json`, nunca publicado), servidores nuevos/desaparecidos reflejados conservando tu elección.
+## Uso por línea de comandos
 
 ```bash
+node src/collect_usernames.mjs all
+node src/collect_usernames.mjs --list-rooms
+node src/collect_usernames.mjs --room lobby
 node src/collect_usernames.mjs --list-servers
 node src/collect_usernames.mjs --server dawn all
 node src/collect_usernames.mjs --server https://your-server.example:8000 all
+python3 src/ps_replay_downloader.py --verify-all --users-file data/usernames.txt --out data/replays --zip-out ~/replays.zip
+python3 src/ps_replay_downloader.py --verify-all --file-format html --format gen9ou --users-file data/usernames.txt --zip-out ~/replays-html.zip
+python3 src/showdown_registry_core.py profil "Some Username"
+python3 src/showdown_registry_core.py ladder gen9ou
+python3 src/showdown_registry_core.py usage 2026-11:gen9ou
+python3 src/showdown_registry_core.py analyse-combat <replay-id>
+python3 src/showdown_registry_core.py temps-reel <replay-id>
+python3 src/showdown_registry_core.py dashboard <username>
+python3 src/showdown_registry_core.py formats
+node src/tournament_live.mjs --followed "Player1,Player2" --max-battles 6
 ```
 
-## Descargar TODAS las repeticiones en HTML
+`REGISTRE_BASE` elige dónde viven tus datos locales (defecto `./data`).
 
-El botón de descarga automática verifica cada usuario de tu lista y descarga cada repetición pública como **un archivo HTML por combate** (`replays-html/*.html` en un solo ZIP, con `manifest.json` e `index.csv`). Los duplicados se eliminan por ID de repetición y por contenido idéntico (SHA-256). CLI: añade `--file-format html` a `--verify-all`.
+## Estructura del repositorio
 
-## Battle analyzer
+```
+src/showdown_registry_app.py    desktop interface (Tkinter)
+src/showdown_registry_core.py   profiles, ladders, usage, analysis, dashboard
+src/ps_replay_downloader.py     replay search/download, verify-all → ZIP
+src/collect_usernames.mjs       public-room username collector
+src/calc-bridge.mjs             bridge to @smogon/calc
+src/translations.py             interface strings, 8 languages (EN default)
+installers/                     one-click installers (Windows/Linux/macOS)
+data/usernames.txt.example      empty list — build your own
+THIRD_PARTY.md                  third-party projects and licenses
+```
 
-`python3 src/showdown_registry_core.py analyse-combat <replay-id>` — player level estimate, better-built team, strengths, weaknesses, improvements (revealed information only).
+## Licencias y afiliación
 
-## Real-time battle analysis
+MIT para el código de este repositorio. Las herramientas de terceros no están incluidas; ver `THIRD_PARTY.md` (MIT en su mayoría, AGPL para el cliente Showdown y Showdex, fuera del repo). `@smogon/calc` es una dependencia npm.
 
-Live public battle spectator (`battle-...`, read-only) with plain-language turn-by-turn explanation. CLI: `python3 src/showdown_registry_core.py temps-reel <replay-id>`.
-
-## Battle formats: all of them, auto-updated, filterable
-
-The **battle-format selector** lists **every official format** directly from
-Showdown (`https://play.pokemonshowdown.com/data/formats.js`). The list is
-**checked at every startup and re-checked every 15 minutes**, cached locally
-in `data/format-list-cache.json` (never published), with added/removed
-formats reflected while your choice is preserved. **Refresh format list**
-forces an immediate check. Default is **all formats**; pick one (e.g.
-`gen9ou — [Gen 9] OU`) and replay downloads (log or HTML ZIP) plus the
-Replay Finder only fetch that format, using Showdown's native
-`search.json?format=` filter. CLI: `--format gen9ou`, and
-`python3 src/showdown_registry_core.py formats` prints the current list.
-
-## Instaladores de un clic, panel personal y torneo en vivo
-
-Instaladores de un clic para Windows/Linux/macOS en las Releases (doble clic, sin admin, lista vacía; requiere Python 3 + Node.js). La pestaña **Mi panel** crea tu panel personal desde repeticiones públicas: récord, rating por formato, rivales frecuentes, mejores Pokémon y errores recurrentes. La pestaña **Torneo en vivo** sigue varios combates públicos a la vez, avisa cuando un jugador seguido entra en combate y resume cada combate automáticamente.
+Pokémon y Pokémon Showdown son marcas de sus respectivos propietarios. Herramienta independiente no oficial, sin afiliación con Nintendo, Game Freak, Smogon ni Pokémon Showdown.
