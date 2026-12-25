@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12284b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Showdown Registry">
+<title>Pokémon Showdown Registry — Mobile</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span aria-hidden="true">⚔</span><div><h1>POKÉMON SHOWDOWN REGISTRY</h1><p>MAIN · SIDE SERVERS · MOBILE</p></div><span aria-hidden="true">⚔</span></div>
+  <p class="disclaimer" data-i18n="disclaimer">Unofficial third-party tool · Not affiliated with Nintendo, Game Freak, Smogon or Pokémon Showdown</p>
+  <div class="topbar">
+    <label><span data-i18n="language">Language</span>
+      <select id="language"><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="it">Italiano</option><option value="pt">Português</option><option value="ja">日本語</option><option value="zh">中文</option></select>
+    </label>
+    <button id="install" class="green hidden" data-i18n="install">Install app</button>
+  </div>
+  <p id="installHelp" class="help"></p>
+  <div class="statusGrid">
+    <label><span data-i18n="server">Server</span><select id="server"></select></label>
+    <label><span data-i18n="format">Battle format</span><select id="format"></select></label>
+  </div>
+  <p id="listStatus" class="status" role="status"></p>
+  <button id="refreshLists" data-i18n="refresh">Refresh servers & formats</button>
+</header>
+
+<main>
+<section id="tab-players" class="tab active">
+  <h2 data-i18n="players">Players / Bank</h2>
+  <p data-i18n="bankHelp">Your list starts empty and stays on this phone.</p>
+  <textarea id="usernameInput" rows="3" placeholder="One username, several separated by commas, or one per line"></textarea>
+  <button id="addUsers" class="primary" data-i18n="addUsers">Add usernames (deduplicated)</button>
+  <div class="row"><button id="exportUsers" data-i18n="export">Export TXT</button><button id="clearUsers" class="danger" data-i18n="clear">Clear list</button></div>
+  <p><strong id="userCount">0</strong> <span data-i18n="savedUsers">saved usernames</span></p>
+  <ul id="userList" class="cards"></ul>
+</section>
+
+<section id="tab-replays" class="tab">
+  <h2 data-i18n="replayFinder">Replay Finder</h2>
+  <input id="replayUser" autocomplete="off" placeholder="Username">
+  <button id="findReplays" class="primary" data-i18n="find">Find public replays</button>
+  <button id="downloadAll" class="green" data-i18n="downloadAll">Download public replays for my list</button>
+  <p class="help" data-i18n="downloadHelp">Bounded mobile download: public replays only, one HTML file per battle, duplicates removed. Cancelling the save/share step cancels the export.</p>
+  <p id="replayStatus" class="status" role="status"></p>
+  <div id="replayResults"></div>
+</section>
+
+<section id="tab-analyzer" class="tab">
+  <h2 data-i18n="analyzer">Battle analyzer</h2>
+  <input id="replayId" autocomplete="off" placeholder="Replay ID or URL">
+  <textarea id="battleText" rows="7" placeholder="…or paste a replay log / team export"></textarea>
+  <button id="analyze" class="primary" data-i18n="analyze">Analyze battle</button>
+  <pre id="analysis" class="result"></pre>
+</section>
+
+<section id="tab-dashboard" class="tab">
+  <h2 data-i18n="dashboard">My dashboard</h2>
+  <input id="dashboardUser" autocomplete="off" placeholder="Username">
+  <button id="loadDashboard" class="primary" data-i18n="loadDashboard">Load public dashboard</button>
+  <p class="help" data-i18n="dashboardHelp">Public profile only on mobile. Account login and private replays stay in the desktop app, where credentials are never stored.</p>
+  <button id="officialLogin">Log in on official Showdown (new tab)</button>
+  <p class="help">Secure mobile workaround: your password is only ever typed on the official site, never in this app or through a relay. Then paste a private replay link below to analyze it here; the link is never stored.</p>
+  <input id="privateReplayUrl" autocomplete="off" placeholder="Private replay link or ID (never stored)">
+  <button id="privateReplay">Analyze private replay from link</button>
+  <pre id="dashboardResult" class="result"></pre>
+</section>
+
+<section id="tab-live" class="tab">
+  <h2 data-i18n="live">Tournament live</h2>
+  <input id="followed" autocomplete="off" placeholder="Followed players, separated by commas">
+  <button id="startLive" class="green" data-i18n="startLive">Watch public battles</button>
+  <button id="stopLive" class="danger hidden" data-i18n="stop">Stop</button>
+  <p class="help" data-i18n="liveHelp">Read-only guest spectating on the selected main/side server. Keep the app open: phones limit background work.</p>
+  <button id="notifyBtn">Enable followed-player alerts</button>
+  <p id="liveStatus" class="status" role="status"></p>
+  <div id="liveResults"></div>
+</section>
+<section id="exportBox" class="hidden" aria-live="polite">
+  <h2>Export ready</h2>
+  <p id="exportName"></p>
+  <div class="row"><a id="exportSave" href="#" download>Save file</a><button id="exportShare">Share…</button><button id="exportCancel" class="danger">Cancel export</button></div>
+  <p class="help">Nothing is saved until you tap Save or Share. Cancel discards the file. On iOS, Save goes to Files / Downloads.</p>
+</section>
+</main>
+
+<nav aria-label="Mobile">
+  <button data-tab="players" class="active" data-i18n="playersShort">Players</button>
+  <button data-tab="replays" data-i18n="replaysShort">Replays</button>
+  <button data-tab="analyzer" data-i18n="analyzerShort">Analyzer</button>
+  <button data-tab="dashboard" data-i18n="dashboardShort">Dashboard</button>
+  <button data-tab="live" data-i18n="liveShort">Live</button>
+</nav>
+<script src="app.js" defer></script>
+</body>
+</html>
