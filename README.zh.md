@@ -34,3 +34,7 @@ node src/collect_usernames.mjs --server https://your-server.example:8000 all
 ## Battle analyzer
 
 `python3 src/showdown_registry_core.py analyse-combat <replay-id>` — player level estimate, better-built team, strengths, weaknesses, improvements (revealed information only).
+
+## Real-time battle analysis
+
+Live public battle spectator (`battle-...`, read-only) with plain-language turn-by-turn explanation. CLI: `python3 src/showdown_registry_core.py temps-reel <replay-id>`.

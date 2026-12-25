@@ -324,6 +324,38 @@ class App(tk.Tk):
             texte = entree.get("1.0", "end").strip()
             self.lancer(z, lambda: core.analyser_combat(texte=texte or None, replay_id=rid or None))
         ttk.Button(haut, text="Analyser le combat (niveau, équipe mieux bâtie, forces/faiblesses)", command=analyser).pack(side="left", padx=(6, 0))
+        ttk.Button(haut, text="Rejouer tour par tour (temps réel, langage clair)",
+                   command=lambda: self.lancer(z, lambda: core.analyser_temps_reel(
+                       texte=entree.get("1.0", "end").strip() or None,
+                       replay_id=self.replay_id.get().strip() or None)["resume_usager_moyen"])).pack(side="left", padx=(6, 0))
+        live = ttk.Frame(f); live.pack(fill="x", before=z)
+        ttk.Label(live, text="Combat EN DIRECT (salle publique battle-...) :").pack(side="left")
+        self.live_room = ttk.Entry(live, width=34); self.live_room.pack(side="left")
+        self._live_proc = None
+        def live_start():
+            room = self.live_room.get().strip()
+            if not room.startswith("battle-"):
+                self.afficher(z, "Entrez une salle de combat publique, ex. battle-gen9ou-123456789"); return
+            import pathlib as _pl
+            script = _pl.Path(__file__).resolve().parent / "live_battle.mjs"
+            self._live_proc = subprocess.Popen(["node", str(script), room, "1800"],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            rt = core.AnalyseurTempsReel()
+            self.afficher(z, f"🔴 Analyse en temps réel de {room} — en attente des tours…")
+            def reader():
+                for ligne in self._live_proc.stdout:
+                    snap = rt.feed(ligne)
+                    if snap:
+                        self.after(0, lambda s=snap: self.afficher(z, s["resume_usager_moyen"]))
+                self.after(0, lambda: self.afficher(z, rt.snapshot()["resume_usager_moyen"]))
+            threading.Thread(target=reader, daemon=True).start()
+        def live_stop():
+            if self._live_proc:
+                self._live_proc.terminate(); self._live_proc = None
+                self.afficher(z, "Analyse en direct arrêtée.")
+        ttk.Button(live, text="🔴 Démarrer l'analyse en direct", command=live_start).pack(side="left", padx=(6, 0))
+        ttk.Button(live, text="Arrêter", command=live_stop).pack(side="left", padx=(6, 0))
+        ttk.Label(f, text="En direct : spectateur lecture seule, aucun compte. Résumé clair à chaque tour : qui mène, pourquoi, quoi surveiller.").pack(anchor="w", before=z)
 
 
     def onglet_calc(self, nb):

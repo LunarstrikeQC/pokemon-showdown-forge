@@ -56,3 +56,7 @@ Le bouton **⬇ Télécharger automatiquement TOUS les replays de TOUS les pseud
 ## Analyseur de combat
 
 L'onglet **Analyseur de combat** accepte un ID/URL de replay public, un log brut, un HTML de replay ou un paste d'équipe. Il estime le niveau de chaque joueur (rating du replay si connu, sinon performance dans ce combat), note l'équipe mieux bâtie selon les informations révélées (rôles couverts, couverture offensive, diversité des moves) et liste forces, faiblesses et améliorations concrètes par camp. CLI : `python3 src/showdown_registry_core.py analyse-combat <replay-id>` ou log/paste via stdin. Un seul combat ne prouve jamais le niveau réel.
+
+## Analyse de combat en temps réel (langage clair)
+
+Pas juste un téléchargeur : l'onglet Analyseur de combat suit aussi un **combat public en direct** (salle `battle-...`, spectateur lecture seule, aucun compte) et explique chaque tour en langage clair pour l'usager moyen — qui mène, probabilité de victoire estimée (heuristique), K.O., PV des actifs, hazards, boosts à surveiller, moments clés. Tout replay peut aussi être rejoué tour par tour. CLI : `python3 src/showdown_registry_core.py temps-reel <replay-id>`.

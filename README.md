@@ -191,3 +191,7 @@ The **⬇ Automatically download ALL replays of ALL usernames (HTML per battle, 
 ## Battle analyzer
 
 The **Battle analyzer** tab takes a public replay ID/URL, a raw battle log, a replay HTML file, or a team paste. It estimates each player's level (replay rating when known, otherwise performance in that battle), scores which team is better built from revealed information (roles covered, offensive type coverage, move diversity), and lists strengths, weaknesses and concrete improvements per side. CLI: `python3 src/showdown_registry_core.py analyse-combat <replay-id>` or pipe a log/paste on stdin. One battle never proves a player's real level.
+
+## Real-time battle analysis (plain language)
+
+Not just a downloader: the Battle analyzer tab also follows a **live public battle** (`battle-...` room, read-only guest spectator, no account) and explains every turn in plain language for the average user — who is ahead, estimated win probability (heuristic), K.O.s, active Pokémon HP, hazards, boosts to watch, and key moments. Any replay can also be replayed turn by turn the same way. CLI: `python3 src/showdown_registry_core.py temps-reel <replay-id>`.

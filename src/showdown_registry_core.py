@@ -707,6 +707,168 @@ def analyser_combat(texte=None, replay_id=None, rating=None):
             "note": "Heuristique sur informations revelees seulement (equipes partielles si pas de team preview complet). Un combat ne prouve pas le niveau reel."}
 
 
+# --- Analyseur temps reel : information claire pour l'usager moyen ---
+class AnalyseurTempsReel:
+    """Analyse incrémentale d'un combat en cours, ligne par ligne.
+    Pensé pour l'usager moyen : résumé en langage clair à chaque tour,
+    qui mène, pourquoi, et quoi surveiller. Heuristique transparente."""
+    def __init__(self):
+        self.players = {}; self.turn = 0; self.winner = None; self.format = None
+        self.active = {"p1": None, "p2": None}
+        self.hp = {"p1": {}, "p2": {}}          # espece -> % PV restants
+        self.fainted = {"p1": set(), "p2": set()}
+        self.revealed = {"p1": [], "p2": []}
+        self.boosts = {"p1": {}, "p2": {}}
+        self.status = {"p1": {}, "p2": {}}
+        self.hazards = {"p1": set(), "p2": set()}  # hazards SUR ce camp
+        self.weather = None; self.terrain = None
+        self.moments = []; self.last_events = []
+        self.kos = {"p1": 0, "p2": 0}
+    def _name(self, side): return self.players.get(side, side)
+    def feed(self, line):
+        line = line.strip()
+        if not line.startswith("|"): return None
+        p = line.split("|")
+        if len(p) < 2: return None
+        kind = p[1]
+        event = None
+        if kind == "player" and len(p) > 3: self.players[p[2]] = p[3]
+        elif kind == "tier" and len(p) > 2: self.format = p[2]
+        elif kind == "turn" and len(p) > 2:
+            try: self.turn = int(p[2])
+            except Exception: pass
+            return self.snapshot()
+        elif kind == "win" and len(p) > 2:
+            self.winner = p[2]; event = f"🏆 {self.winner} gagne le combat."
+            self.moments.append(event)
+        elif kind in ("poke", "switch", "drag", "replace") and len(p) > 3:
+            side = p[2][:2]; name = p[3].split(",")[0].strip()
+            if side in self.revealed and name:
+                if name not in self.revealed[side]: self.revealed[side].append(name)
+                if kind != "poke":
+                    self.active[side] = name
+                    self.boosts[side] = {}
+                    if len(p) > 4:
+                        m = re.match(r"(\d+)(?:/(\d+))?", p[4].strip())
+                        if m: self.hp[side][name] = round(100.0 * int(m.group(1)) / int(m.group(2) or 100), 1)
+        elif kind == "move" and len(p) > 3:
+            side = p[2][:2]
+            if to_id(p[3]) in _ROLES_MOVES["setup"]:
+                event = f"⚠ Tour {self.turn} : {self._name(side)} se booste avec {p[3].strip()} — danger si on le laisse faire."
+                self.moments.append(event)
+            elif to_id(p[3]) in _ROLES_MOVES["hazards"]:
+                event = f"Tour {self.turn} : {self._name(side)} pose {p[3].strip()} (dégâts à chaque entrée adverse)."
+                self.moments.append(event)
+        elif kind in ("-damage", "-heal") and len(p) > 3:
+            side = p[2][:2]; name = self.active.get(side)
+            m = re.match(r"(\d+)(?:/(\d+))?", p[3].strip())
+            if side in self.hp and name and m:
+                self.hp[side][name] = round(100.0 * int(m.group(1)) / int(m.group(2) or 100), 1)
+        elif kind == "faint" and len(p) > 2:
+            side = p[2][:2]; name = self.active.get(side)
+            if side in self.fainted:
+                if name: self.fainted[side].add(name); self.hp[side][name] = 0
+                other = "p2" if side == "p1" else "p1"; self.kos[other] += 1
+                event = f"💥 Tour {self.turn} : {name or 'Un Pokémon'} de {self._name(side)} est K.O. ({self._name(other)} mène {self.kos[other]}-{self.kos[side]} en K.O.)."
+                self.moments.append(event)
+        elif kind == "-boost" and len(p) > 4:
+            side = p[2][:2]
+            if side in self.boosts:
+                try: self.boosts[side][p[3]] = self.boosts[side].get(p[3], 0) + int(p[4])
+                except Exception: pass
+        elif kind == "-unboost" and len(p) > 4:
+            side = p[2][:2]
+            if side in self.boosts:
+                try: self.boosts[side][p[3]] = self.boosts[side].get(p[3], 0) - int(p[4])
+                except Exception: pass
+        elif kind == "-status" and len(p) > 3:
+            side = p[2][:2]
+            if side in self.status and self.active.get(side):
+                self.status[side][self.active[side]] = p[3].strip()
+                event = f"Tour {self.turn} : {self.active[side]} ({self._name(side)}) est maintenant {p[3].strip()}."
+        elif kind == "-sidestart" and len(p) > 3:
+            side = p[2][:2]
+            if side in self.hazards: self.hazards[side].add(p[3].split(":")[-1].strip())
+        elif kind == "-sideend" and len(p) > 3:
+            side = p[2][:2]
+            if side in self.hazards: self.hazards[side].discard(p[3].split(":")[-1].strip())
+        elif kind == "-weather" and len(p) > 2:
+            self.weather = None if p[2] == "none" else p[2]
+        elif kind == "-fieldstart" and len(p) > 2:
+            self.terrain = p[2].split(":")[-1].strip()
+        elif kind == "-crit" and len(p) > 2:
+            event = f"🍀 Tour {self.turn} : coup critique sur {self.active.get(p[2][:2], '?')} — part de chance."
+            self.moments.append(event)
+        elif kind == "-miss" and len(p) > 2:
+            event = f"Tour {self.turn} : {self.active.get(p[2][:2], '?')} rate son attaque."
+            self.moments.append(event)
+        if event: self.last_events = (self.last_events + [event])[-5:]
+        return None
+    def _side_score(self, side):
+        alive = max(0, 6 - len(self.fainted[side]))
+        hp_total = sum(v for k, v in self.hp[side].items() if k not in self.fainted[side])
+        # Pokémon non révélés comptés pleins (100 %) : estimation prudente
+        unrevealed = max(0, 6 - len(self.revealed[side]))
+        hp_total += 100 * unrevealed
+        boosts = sum(v for v in self.boosts[side].values() if v > 0)
+        other = "p2" if side == "p1" else "p1"
+        return alive * 100 + hp_total + boosts * 25 - len(self.hazards[side]) * 20 \
+            - len(self.status[side]) * 15 + self.kos[side] * 40
+    def snapshot(self):
+        import math
+        s1, s2 = self._side_score("p1"), self._side_score("p2")
+        prob1 = round(100 / (1 + math.exp(-(s1 - s2) / 180)), 1)
+        alive = {s: max(0, 6 - len(self.fainted[s])) for s in ("p1", "p2")}
+        leader = "p1" if prob1 > 55 else ("p2" if prob1 < 45 else None)
+        lines = []
+        titre = f"Tour {self.turn}" + (f" — {self.format}" if self.format else "")
+        lines.append(titre)
+        for side in ("p1", "p2"):
+            act = self.active.get(side)
+            hp = self.hp[side].get(act) if act else None
+            lines.append(f"• {self._name(side)} : {alive[side]} Pokémon en vie, "
+                         f"{self.kos[side]} K.O. infligé(s)"
+                         + (f", actif {act} à {hp} % PV" if act and hp is not None else "")
+                         + (f", hazards subis : {', '.join(sorted(self.hazards[side]))}" if self.hazards[side] else ""))
+        if self.winner:
+            lines.append(f"🏆 Combat terminé : {self.winner} gagne.")
+        elif leader:
+            lines.append(f"➡ Avantage estimé : {self._name(leader)} "
+                         f"({prob1 if leader == 'p1' else round(100 - prob1, 1)} % — heuristique, pas une certitude).")
+        else:
+            lines.append(f"➡ Combat serré pour l'instant ({self._name('p1')} {prob1} % / {self._name('p2')} {round(100 - prob1, 1)} %).")
+        if self.weather: lines.append(f"Météo : {self.weather}.")
+        if self.terrain: lines.append(f"Terrain : {self.terrain}.")
+        for e in self.last_events[-2:]: lines.append(e)
+        return {"tour": self.turn, "format": self.format, "vainqueur": self.winner,
+                "joueurs": dict(self.players), "en_vie": alive, "kos": dict(self.kos),
+                "actifs": dict(self.active), "pv_actifs": {s: self.hp[s].get(self.active.get(s)) for s in ("p1", "p2")},
+                "probabilite_victoire_pct": {"p1": prob1, "p2": round(100 - prob1, 1)},
+                "avantage": self._name(leader) if leader else "serré",
+                "resume_usager_moyen": "\n".join(lines), "moments_cles": list(self.moments[-10:])}
+
+def analyser_temps_reel(texte=None, replay_id=None):
+    """Rejoue un combat tour par tour comme en temps réel, en langage clair."""
+    if replay_id and not texte:
+        rid = replay_id.strip().rstrip("/").split("/")[-1]
+        texte = _fetch_replay_log(rid)
+    if not texte:
+        return {"obstacle": "aucun combat fourni (log, HTML ou id de replay)"}
+    if "<html" in texte[:2000].lower() or "replaylog-" in texte:
+        m = re.search(r'class="log"[^>]*>(.*?)</script>', texte, re.S) or \
+            re.search(r'class="battle-log-data"[^>]*>(.*?)</script>', texte, re.S)
+        if m: texte = m.group(1)
+    rt = AnalyseurTempsReel(); timeline = []
+    for line in texte.splitlines():
+        snap = rt.feed(line)
+        if snap: timeline.append(snap)
+    final = rt.snapshot()
+    return {"mode": "temps_reel_replay", "tours": rt.turn, "vainqueur": rt.winner,
+            "timeline": timeline, "etat_final": final, "moments_cles": rt.moments,
+            "resume_usager_moyen": final["resume_usager_moyen"],
+            "note": "Probabilités heuristiques sur informations révélées; le direct se fait via l'onglet Analyseur (salle battle-...)."}
+
+
 if __name__ == "__main__":
     import sys
     cmd = sys.argv[1] if len(sys.argv) > 1 else "banque"
@@ -733,6 +895,8 @@ if __name__ == "__main__":
     elif cmd in ("analyse-combat", "battle-analyzer"):
         # arg: replay id, or empty = log/HTML/paste on stdin
         print(json.dumps(analyser_combat(texte=None if arg else sys.stdin.read(), replay_id=arg or None), ensure_ascii=False, indent=1))
+    elif cmd in ("temps-reel", "live-analyzer"):
+        print(json.dumps(analyser_temps_reel(texte=None if arg else sys.stdin.read(), replay_id=arg or None), ensure_ascii=False, indent=1))
     elif cmd in ("scout",):
         print(json.dumps(scout_joueur(arg), ensure_ascii=False, indent=1))
     elif cmd in ("replay-search", "finder"):
