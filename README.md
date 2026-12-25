@@ -61,8 +61,11 @@ The desktop interface ships in the same 8 languages (EN default, FR, ES, DE, IT,
   on HTTP 403/429** (rate limiting). Caps are configurable but always finite.
 - **No usernames bundled**: the shipped list is empty, your list and your
   replays live in git-ignored `data/`, and ZIP exports are git-ignored too.
-- **Retention**: locally stored raw replay logs older than 60 days are purged
-  after a run (the ZIP you chose to save is yours and is kept).
+- **Your files stay yours**: nothing is automatically deleted. Locally
+  stored replay logs and ZIP exports are kept until you delete them yourself.
+  A **⚠ Purge ALL local replays…** button is available if you want to clear
+  them manually; it shows a clear irreversible-deletion warning and asks for
+  explicit confirmation first (usernames and saved ZIPs are not deleted).
 
 ## Installation
 

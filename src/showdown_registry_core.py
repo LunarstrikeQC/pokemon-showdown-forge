@@ -13,6 +13,7 @@ PSEUDOS_TXT = BASE / "ps-replay-downloader" / "donnees" / "pseudos.txt"
 BACKUP = BASE / "ps-replay-downloader" / "donnees" / "pseudos-backup.txt"
 # Public toolkit list: data/usernames.txt next to src/, regardless of cwd.
 LISTE_PSEUDOS = Path(__file__).resolve().parent.parent / "data" / "usernames.txt"
+REPLAYS_DIR = Path(__file__).resolve().parent.parent / "data" / "replays"
 
 def fetch_json(url, timeout=20):
     derniere = None
@@ -81,6 +82,24 @@ def usage_top(mois, formatid, top=20, cutoff=0):
                      "moves_top": [m for m, _ in sorted(v.get("Moves", {}).items(), key=lambda kv: -kv[1])[:4]],
                      "items_top": [i for i, _ in sorted(v.get("Items", {}).items(), key=lambda kv: -kv[1])[:3]]}
                     for n, v in rows]}
+
+def etat_replays_locaux(dossier=None):
+    """Count/size of locally stored replay logs (for the purge warning)."""
+    d = Path(dossier) if dossier else REPLAYS_DIR
+    fichiers = sorted(d.glob("*.log")) if d.exists() else []
+    return {"dossier": str(d), "replays": len(fichiers),
+            "octets": sum(f.stat().st_size for f in fichiers)}
+
+def purger_tous_replays(dossier=None):
+    """MANUAL purge only, called after an explicit user confirmation in the UI.
+    Deletes every local replay log (*.log) in the replays folder. Usernames,
+    ZIP exports and everything else are left untouched. Never automatic."""
+    d = Path(dossier) if dossier else REPLAYS_DIR
+    fichiers = sorted(d.glob("*.log")) if d.exists() else []
+    octets = sum(f.stat().st_size for f in fichiers)
+    for f in fichiers:
+        f.unlink()
+    return {"dossier": str(d), "replays_supprimes": len(fichiers), "octets_supprimes": octets}
 
 def analyser_replays_locaux(racine=None, maximum=500):
     """Especes, moves, leads, vainqueurs depuis les .log locaux deja telecharges."""

@@ -3,7 +3,7 @@
 Reunit : banque de pseudos, profil joueur, replays locaux, ladders, usage Smogon,
 analyse de paste, outils telecharges, lanceurs PsReplayDownloader / calc."""
 import json, subprocess, threading, tkinter as tk
-from tkinter import ttk, scrolledtext, filedialog
+from tkinter import ttk, scrolledtext, filedialog, messagebox
 import showdown_registry_core as core
 
 
@@ -171,6 +171,26 @@ class App(tk.Tk):
             threading.Thread(target=run, daemon=True).start()
         ttk.Button(f, text="Vérifier TOUS les pseudos → ZIP (destination au choix, sinon Téléchargements)",
                    command=verifier_tous).pack(anchor="w")
+        def purger_tous():
+            # Manual purge ONLY: very clear warning + explicit confirmation,
+            # "No" is the default. Nothing is ever deleted automatically.
+            import translations as i18n
+            lang = getattr(self, "lang", "en")
+            etat = core.etat_replays_locaux()
+            taille = f"{etat['octets'] / 1048576:.1f} MiB"
+            ok = messagebox.askyesno(
+                i18n.t("purge_all_replays_title", lang),
+                i18n.t("purge_all_replays_warning", lang).format(
+                    count=etat["replays"], size=taille, folder=etat["dossier"]),
+                icon="warning", default="no")
+            if not ok:
+                self.afficher(z, i18n.t("purge_all_replays_cancelled", lang)); return
+            res = core.purger_tous_replays()
+            self.afficher(z, i18n.t("purge_all_replays_done", lang).format(
+                count=res["replays_supprimes"],
+                size=f"{res['octets_supprimes'] / 1048576:.1f} MiB"))
+        ttk.Button(f, text="⚠ Purger TOUS les replays locaux…",
+                   command=purger_tous).pack(anchor="w", pady=(8, 0))
 
     def onglet_meta(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Ladders / Usage Smogon")

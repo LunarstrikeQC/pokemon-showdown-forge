@@ -106,13 +106,14 @@ class RateLimiter:
         if delay > 0: time.sleep(delay)
 
 def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, workers=4,
-                   rate=4.0, state_path=None, progress=None, retention_days=60):
+                   rate=4.0, state_path=None, progress=None):
     """Verifie TOUS les pseudos un par un, telecharge leurs replays PUBLICS
     (per_user=0 : tous, pages completes, plafond 500/pseudo), dedup par id,
     concurrence bornee + plafond requetes/s, arret immediat sur 403/429,
     puis emballe tout en UN zip (replays/*.log + manifest.json + index.csv).
     Les .log deja presents localement sont reutilises (pas re-telecharges)
-    et inclus dans le zip. Retention locale appliquee apres (bruts > N jours)."""
+    et inclus dans le zip. Aucune suppression automatique : les fichiers locaux
+    sont conserves jusqu'a ce que l'utilisateur les efface lui-meme."""
     progress = progress or (lambda **kw: print(json.dumps(kw, ensure_ascii=False), flush=True))
     out = pathlib.Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     zip_path = pathlib.Path(zip_path).expanduser()
@@ -192,11 +193,6 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
         z.writestr("index.csv", buf.getvalue())
     manifest["dans_zip"] = included; manifest["zip"] = str(zip_path)
     manifest["zip_octets"] = zip_path.stat().st_size
-    # Retention locale : bruts > retention_days supprimes (le zip choisi reste)
-    cutoff = time.time() - retention_days * 86400; purged = 0
-    for f in out.glob("*.log"):
-        if f.stat().st_mtime < cutoff: f.unlink(); purged += 1
-    manifest["retention_supprimes"] = purged
     if state_path:
         sp = pathlib.Path(state_path)
         state = json.loads(sp.read_text()) if sp.exists() else {"seen_ids":[],"last_checked":{},"runs":[]}
