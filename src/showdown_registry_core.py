@@ -137,9 +137,14 @@ def analyser_replays_locaux(racine=None, maximum=500):
             especes[m.group(1).strip()] += 1
         for m in re.finditer(r"\|move\|p[12][a-z]?: [^|]+\|([^|]+)\|", txt):
             moves[m.group(1).strip()] += 1
-        for m in re.finditer(r"\|switch\|p[12][a-z]?: [^|]+\|([^|,]+)", txt):
-            leads[m.group(1).strip()] += 1
-            break
+        seen_sides = set()
+        for m in re.finditer(r"\|switch\|(p[12])[a-z]?: [^|]+\|([^|,]+)", txt):
+            if m.group(1) in seen_sides:
+                continue
+            seen_sides.add(m.group(1))
+            leads[m.group(2).strip()] += 1
+            if len(seen_sides) == 2:
+                break
         w = re.search(r"\|win\|(.+)", txt)
         if w:
             vainqueurs[w.group(1).strip()] += 1
@@ -159,8 +164,10 @@ def analyser_paste(texte):
             continue
         tete = lignes[0]
         espece = tete.split("@")[0].strip()
+        # Strip a trailing gender marker, then unwrap "Nickname (Species)".
+        espece = re.sub(r"\s*\([MF]\)\s*$", "", espece)
         if "(" in espece and espece.endswith(")"):
-            espece = espece[espece.rindex("(") + 1:-1]
+            espece = espece[espece.rindex("(") + 1:-1].strip()
         item = tete.split("@", 1)[1].strip() if "@" in tete else ""
         moves = [l[2:].strip() for l in lignes if l.startswith("- ")]
         ability = next((l.split(":", 1)[1].strip() for l in lignes if l.lower().startswith("ability:")), "")
