@@ -239,9 +239,9 @@ GitHub Releases page (or build them with
 installer — `install-windows.bat`, `install-linux.sh`, or
 `install-macos.command`. It installs the app for your user only (no admin
 rights), creates a Desktop/menu launcher, and starts with an **empty**
-username list. The portable edition embeds Python (with Tkinter) and Node.js: nothing to install. Tagging a
-release (`v*`) builds and publishes the three installer ZIPs automatically
-via GitHub Actions.
+username list. The portable edition embeds Python (with Tkinter) and Node.js: nothing to install. Release
+packages are currently built locally with the scripts in `installers/`
+(a GitHub Actions release workflow is planned but not active yet).
 
 ## My dashboard (personal coach)
 
@@ -269,3 +269,18 @@ new public battles automatically. CLI:
 ## Meta / Bo3 / MultiCalc
 
 House-made reimplementations of the priority features of the main Showdown tools (no copied code; Showdex AGPL and Pikalytics proprietary are respected): **meta explorer** (usage trends, top movers, archetype pairs, leads, checks/counters), **Bo3 journal** (sets, lead pairs, winrate, notes, matchup planner), **MultiCalc** (mass damage via @smogon/calc MIT, speed benchmarks), **visual team share pages** (HTML, multi-team), **usage-weighted team generator**, **tournament team import** from public pages, and **probabilities/hax** assessment. New **Meta / Bo3 / MultiCalc** tab, 8 languages. CLI: `python3 src/showdown_registry_core.py meta 2026-11:gen9ou:2026-10`, `bo3 <username>`, `multicalc "Pikachu|Thunderbolt|Charizard,Garchomp"`, `generate 2026-11:gen9ou`, `probabilites <replay-id>`. The companion extension also enriches battle tooltips (weaknesses) with Smogon/Damage Calc links.
+
+## Development
+
+Development is occasional and feedback-driven (see `DEVELOPMENT.md` and
+`CONTRIBUTING.md`). Before any sync or release:
+
+```bash
+python3 -m unittest discover -s tests -v   # offline tests (17)
+python3 tools/privacy_audit.py             # must print CLEAN
+```
+
+The privacy audit scans for e-mail addresses, local home paths, private
+IPs, token-shaped strings, a non-empty bundled username list, and drift
+between `mobile/` and its GitHub Pages copy `docs/`. See `SECURITY.md`
+for the data-handling rules.

@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Privacy audit tool (`tools/privacy_audit.py`): scans for e-mail
+  addresses, local home paths, private IPs, token-shaped strings, a
+  non-empty bundled username list, and `mobile/` vs `docs/` drift.
+  Run it (must print `CLEAN`) before every sync/release.
+- `CONTRIBUTING.md`, `SECURITY.md`, and GitHub issue templates.
+- Offline test suite expanded to 17 tests (meta tools + privacy audit).
+- Fixed MultiCalc crash when a damage description has `%` but no
+  `(min - max%)` range; fixed generated-team paste emitting empty
+  ` @ ` / `Ability: ` lines; deduplicated the unrevealed-species pool.
 - Offline unit-test suite (`tests/test_core_offline.py`, 7 tests).
 - Fixed local replay analysis counting only one lead; both players' leads
   are now counted.

@@ -171,8 +171,11 @@ def multicalc(attaquant, move, defenseurs, gen=9):
         results.append({"defenseur": d, "range": rng, "desc": r.get("desc") if isinstance(r, dict) else None,
                         "obstacle": r.get("obstacle") if isinstance(r, dict) else None})
     ok = [r for r in results if r["range"]]
+    def _ko_probable(r):
+        m = re.search(r"\(([0-9.]+) - ([0-9.]+)%\)", r["desc"] or "")
+        return bool(m) and float(m.group(2)) >= 100
     return {"attaquant": attaquant, "move": move, "resultats": results,
-            "ko_probable": [r["defenseur"] for r in ok if r["desc"] and "%" in r["desc"] and float(re.search(r"\(([0-9.]+) - ([0-9.]+)%\)", r["desc"]).group(2)) >= 100] if ok else [],
+            "ko_probable": [r["defenseur"] for r in ok if _ko_probable(r)],
             "note": "Ranges from @smogon/calc (MIT), default sets; house-made mass wrapper."}
 
 
@@ -246,9 +249,13 @@ def generate_team_usage(mois, formatid="gen9ou", seed=None):
         moves = [m for m, _ in _top(v.get("Moves"), 4)]
         sets.append({"pokemon": n, "item": item, "ability": ability, "moves": moves,
                      "usage_pct": round(v.get("usage", 0) * 100, 2)})
-    paste = "\n\n".join(
-        f"{s['pokemon']} @ {s['item']}\nAbility: {s['ability']}\n" +
-        "\n".join(f"- {m}" for m in s["moves"]) for s in sets)
+    def _set_paste(s):
+        lines = [s["pokemon"] + (f" @ {s['item']}" if s["item"] else "")]
+        if s["ability"]:
+            lines.append(f"Ability: {s['ability']}")
+        lines += [f"- {m}" for m in s["moves"]]
+        return "\n".join(lines)
+    paste = "\n\n".join(_set_paste(s) for s in sets)
     return {"mois": mois, "format": formatid, "team": sets, "paste": paste,
             "note": "Usage-weighted from public Smogon chaos stats; house-made generator."}
 
@@ -302,7 +309,12 @@ def probabilites(texte=None, replay_id=None):
 
 def unrevealed_probabilities(revealed, format_species_pool):
     """Probability each unrevealed slot is a given species, from a pool."""
-    pool = [s for s in format_species_pool if core.to_id(s) not in {core.to_id(r) for r in revealed}]
+    seen = {core.to_id(r) for r in revealed}
+    pool = []
+    for s in format_species_pool:
+        if core.to_id(s) not in seen:
+            seen.add(core.to_id(s))
+            pool.append(s)
     n = max(1, len(pool))
     return {"revealed": list(revealed), "pool_size": len(pool),
             "probabilite_par_espece_pct": round(100 / n, 2),

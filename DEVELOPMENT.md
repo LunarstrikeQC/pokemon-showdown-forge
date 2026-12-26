@@ -22,5 +22,8 @@ bugs, pas d'une feuille de route fixe.
 - `mobile/` and `docs/` (GitHub Pages copy) must stay in sync.
 - Run the offline tests before every sync:
   `python3 -m unittest discover -s tests -v`
-- Privacy audit before every sync: no personal usernames, addresses, or
-  private lists in tracked files.
+- Privacy audit before every sync (must print `CLEAN`):
+  `python3 tools/privacy_audit.py` — no personal usernames, addresses, or
+  private lists in tracked files; also checks `mobile/` vs `docs/` drift.
+- Release packages are built locally (`installers/`); a GitHub Actions
+  release workflow is planned but not active yet.
