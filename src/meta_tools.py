@@ -581,6 +581,25 @@ def analyse_replays_locaux_profonde(dossier, user, maximum=500):
     return out
 
 
+def analyse_profonde_interface(pseudo, dossier=None, maximum=500):
+    """GUI entry point for deep replay analysis: clear errors instead of
+    exceptions, default folder = the toolkit's local replays folder."""
+    pseudo = str(pseudo or "").strip()
+    if not pseudo:
+        return {"erreur": "Entrez votre pseudo (champ Pseudo ci-dessus) "
+                          "pour l'analyse profonde."}
+    folder = Path(dossier) if dossier else core.REPLAYS_DIR
+    if not folder.exists():
+        return {"erreur": f"Dossier de replays introuvable: {folder}. "
+                          "Téléchargez des replays ou corrigez le dossier.",
+                "dossier": str(folder)}
+    result = analyse_replays_locaux_profonde(folder, pseudo, maximum)
+    if not result.get("fichiers_lus"):
+        result["note_dossier"] = ("Aucun replay (.log/.txt/.html) dans ce "
+                                  "dossier pour l'instant.")
+    return result
+
+
 # --- 6. Probabilities: unrevealed, hax, crit/miss/confusion/recovery -------
 def probabilites(texte=None, replay_id=None):
     """Hax assessment from a replay log: crits, misses, secondary effects,

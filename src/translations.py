@@ -124,6 +124,15 @@ STRINGS['wizard_skip']={'en':'Skip','fr':'Passer','es':'Omitir','de':'Übersprin
 STRINGS['wizard_finish']={'en':'Finish','fr':'Terminer','es':'Terminar','de':'Fertig','it':'Fine','pt':'Concluir','ja':'完了','zh':'完成'}
 STRINGS['wizard_open_downloads']={'en':'Open the Local replays tab','fr':'Ouvrir l’onglet Replays locaux','es':'Abrir la pestaña Repeticiones locales','de':'Tab Lokale Replays öffnen','it':'Apri la scheda Replay locali','pt':'Abrir a aba Replays locais','ja':'「ローカルリプレイ」タブを開く','zh':'打开“本地录像”标签页'}
 
+STRINGS['my_server_tab']={'en':'My temporary server','fr':'Mon serveur temporaire','es':'Mi servidor temporal','de':'Mein temporärer Server','it':'Il mio server temporaneo','pt':'Meu servidor temporário','ja':'一時サーバー','zh':'我的临时服务器'}
+STRINGS['open_my_server']={'en':'Open my server','fr':'Ouvrir mon serveur','es':'Abrir mi servidor','de':'Meinen Server öffnen','it':'Apri il mio server','pt':'Abrir meu servidor','ja':'サーバーを開く','zh':'打开我的服务器'}
+STRINGS['stop_my_server']={'en':'Stop my server','fr':'Arrêter mon serveur','es':'Detener mi servidor','de':'Meinen Server stoppen','it':'Ferma il mio server','pt':'Parar meu servidor','ja':'サーバーを停止','zh':'停止我的服务器'}
+STRINGS['deep_replay_analysis']={'en':'Deep analysis of local replays (username above)','fr':'Analyse profonde des replays locaux (pseudo ci-dessus)','es':'Análisis profundo de repeticiones locales (usuario arriba)','de':'Tiefenanalyse lokaler Replays (Name oben)','it':'Analisi profonda dei replay locali (nome sopra)','pt':'Análise profunda dos replays locais (usuário acima)','ja':'ローカルリプレイの詳細分析（上の名前）','zh':'本地录像深度分析（上方用户名）'}
+STRINGS['replay_folder_label']={'en':'Replay folder (deep analysis):','fr':'Dossier replays (analyse profonde) :','es':'Carpeta de repeticiones (análisis profundo):','de':'Replay-Ordner (Tiefenanalyse):','it':'Cartella replay (analisi profonda):','pt':'Pasta de replays (análise profunda):','ja':'リプレイフォルダ（詳細分析）：','zh':'录像文件夹（深度分析）：'}
+STRINGS['tunnel_label']={'en':'Outbound tunnel (none = this machine only):','fr':'Tunnel sortant (aucun = cette machine seulement) :','es':'Túnel saliente (ninguno = solo esta máquina):','de':'Ausgehender Tunnel (keiner = nur dieser Rechner):','it':'Tunnel in uscita (nessuno = solo questa macchina):','pt':'Túnel de saída (nenhum = só esta máquina):','ja':'アウトバウンドトンネル（なし＝このマシンのみ）：','zh':'出站隧道（无＝仅此机器）：'}
+STRINGS['duration_label']={'en':'Duration (minutes, auto-stop):','fr':'Durée (minutes, arrêt automatique) :','es':'Duración (minutos, parada automática):','de':'Dauer (Minuten, Auto-Stopp):','it':'Durata (minuti, arresto automatico):','pt':'Duração (minutos, parada automática):','ja':'時間（分、自動停止）：','zh':'时长（分钟，自动停止）：'}
+STRINGS['host_name_label']={'en':'Host name (reserved to you):','fr':'Nom de l’hôte (réservé pour vous) :','es':'Nombre del anfitrión (reservado para ti):','de':'Host-Name (für dich reserviert):','it':'Nome host (riservato a te):','pt':'Nome do anfitrião (reservado para você):','ja':'ホスト名（あなた専用）：','zh':'主持人名称（为你保留）：'}
+
 def t(key, lang='en'):
     return STRINGS.get(key, {}).get(lang) or STRINGS.get(key, {}).get('en') or key
 

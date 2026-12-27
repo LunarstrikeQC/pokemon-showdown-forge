@@ -1,6 +1,21 @@
 # Changelog
 
 ## Unreleased
+- **Temporary self-hosted server** ("Mon serveur temporaire" tab,
+  "Ouvrir mon serveur"): the MIT `smogon/pokemon-showdown` server is
+  downloaded from upstream only on first click with explicit consent
+  (never vendored, attribution kept, AGPL client never embedded —
+  guests get an original minimal connection page). Disposable
+  sandboxed runtime, locked config (no backdoor/console/REPL),
+  127.0.0.1 only, no router port/UPnP/central relay; public access
+  only via the host's own outbound tunnel (ngrok/Tailscale/custom;
+  Cloudflare Quick Tunnels test/dev only, explicit acknowledgement,
+  never default). Guests without the invite code are read-only;
+  host moderation, rate limits, auto-stop, clean stop with no orphan.
+  See `TEMP_SERVER.md` for the honest limits.
+- **Deep replay analysis is now in the GUI**: Meta tab button
+  "Analyse profonde des replays locaux" with a replay-folder field,
+  wired to `analyse_profonde_interface` over local logs.
 - Adoption: README screenshots + animated tour from the real interface
   (neutral example data, empty list); first-launch guided setup
   (language, server, first username, first download — 8 languages,

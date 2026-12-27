@@ -62,7 +62,7 @@ def appliquer_theme_showdown(root):
     # Onglets type salons Showdown
     st.configure("TNotebook", background=BG, borderwidth=0, tabmargins=(6, 6, 6, 0))
     st.configure("TNotebook.Tab", background=PANEL, foreground=MUTED,
-                 padding=(16, 8), borderwidth=1, font=("Verdana", 10, "bold"))
+                 padding=(8, 8), borderwidth=1, font=("Verdana", 10, "bold"))
     st.map("TNotebook.Tab",
            background=[("selected", ACCENT), ("active", PANEL2)],
            foreground=[("selected", "white"), ("active", TXT)],
@@ -251,7 +251,7 @@ class App(tk.Tk):
         actualiser_formats()
         nb = ttk.Notebook(self); nb.pack(fill="both", expand=True)
         self.onglet_joueurs(nb); self.onglet_tableau_bord(nb); self.onglet_tournoi(nb); self.onglet_replays(nb); self.onglet_meta(nb)
-        self.onglet_paste(nb); self.onglet_analyseur(nb); self.onglet_calc(nb); self.onglet_meta_tools(nb); self.onglet_outils(nb)
+        self.onglet_paste(nb); self.onglet_analyseur(nb); self.onglet_calc(nb); self.onglet_meta_tools(nb); self.onglet_serveur(nb); self.onglet_outils(nb)
         self.installer_selecteur_langue(nb)
         # First launch: guided setup (language, server, first username,
         # first download), shown once and skippable; saved language/server
@@ -286,7 +286,7 @@ class App(tk.Tk):
                 walk(c)
         walk(self)
         self._nb = nb
-        self._tab_keys = ["players_bank","dashboard_tab","tournament_tab","local_replays","ladders_usage","team_paste","battle_analyzer_tab","damage_speed","meta_tools_tab","tools"]
+        self._tab_keys = ["players_bank","dashboard_tab","tournament_tab","local_replays","ladders_usage","team_paste","battle_analyzer_tab","damage_speed","meta_tools_tab","my_server_tab","tools"]
         self.changer_langue("en")
     def changer_langue(self, lang):
         self.lang = lang; self._lang = lang
@@ -672,6 +672,159 @@ class App(tk.Tk):
                    command=lambda: self.lancer(z, lambda: meta_tools.probabilites(replay_id=self.mt_replay.get().strip() or None))).pack(side="left", padx=(6,0))
         ttk.Button(barre2, text="Page visuelle de partage d’équipe (HTML)",
                    command=lambda: self.lancer(z, lambda: meta_tools.team_share_html(entree.get("1.0","end")))).pack(side="left", padx=(6,0))
+        barre3 = ttk.Frame(f); barre3.pack(fill="x", before=z)
+        ttk.Label(barre3, text="Dossier replays (analyse profonde) :").pack(side="left")
+        self.mt_replay_folder = ttk.Entry(barre3, width=52)
+        self.mt_replay_folder.insert(0, str(core.REPLAYS_DIR))
+        self.mt_replay_folder.pack(side="left")
+        ttk.Button(barre3, text="Analyse profonde des replays locaux (pseudo ci-dessus)",
+                   style="Primary.TButton",
+                   command=lambda: self.lancer(z, lambda: meta_tools.analyse_profonde_interface(
+                       self.mt_pseudo.get().strip(),
+                       self.mt_replay_folder.get().strip() or None))).pack(side="left", padx=(6,0))
+        ttk.Label(f, text="Analyse profonde : tendances par format, matchups gagnants/perdants, leads, erreurs récurrentes — comptages transparents sur vos replays locaux déjà téléchargés, aucun envoi réseau.").pack(anchor="w", before=z)
+
+
+    def onglet_serveur(self, nb):
+        """Temporary self-hosted server: the MIT server is downloaded only
+        on first click with explicit consent; guests get Forge's original
+        minimal connection page through the host's own outbound tunnel."""
+        import temp_server
+        f = ttk.Frame(nb); nb.add(f, text="Mon serveur temporaire")
+        self._temp_server = None
+        z = self.zone(f)
+        ttk.Label(f, text="Hébergez un serveur temporaire depuis cette machine : aucun port ouvert sur le routeur, aucune IP maison exposée aux invités, aucun hébergement central. Sans tunnel, il n'est accessible que sur cette machine.").pack(anchor="w", before=z)
+        ligne1 = ttk.Frame(f); ligne1.pack(fill="x", before=z)
+        ttk.Label(ligne1, text="Nom de l’hôte (réservé pour vous) :").pack(side="left")
+        self.ts_host_name = ttk.Entry(ligne1, width=20)
+        self.ts_host_name.insert(0, "Hôte"); self.ts_host_name.pack(side="left")
+        ttk.Label(ligne1, text="Durée (minutes, arrêt automatique) :").pack(side="left", padx=(10, 0))
+        self.ts_duration = ttk.Entry(ligne1, width=8)
+        self.ts_duration.insert(0, "120"); self.ts_duration.pack(side="left")
+        ligne2 = ttk.Frame(f); ligne2.pack(fill="x", before=z)
+        ttk.Label(ligne2, text="Tunnel sortant (aucun = cette machine seulement) :").pack(side="left")
+        self.ts_tunnel = ttk.Combobox(ligne2, state="readonly", width=44, values=[
+            "Aucun (local seulement)",
+            "ngrok (mon compte)",
+            "Tailscale Funnel (mon compte)",
+            "Cloudflare Quick Tunnel (test/développement seulement)",
+            "Personnalisé (commande ci-dessous)"])
+        self.ts_tunnel.current(0); self.ts_tunnel.pack(side="left")
+        self.ts_ack = tk.BooleanVar(value=False)
+        ttk.Checkbutton(ligne2, text="Je confirme : Cloudflare Quick = test/dev seulement",
+                        variable=self.ts_ack).pack(side="left", padx=(8, 0))
+        ligne3 = ttk.Frame(f); ligne3.pack(fill="x", before=z)
+        ttk.Label(ligne3, text="Commande tunnel personnalisée ({port} requis) :").pack(side="left")
+        self.ts_tunnel_cmd = ttk.Entry(ligne3, width=52); self.ts_tunnel_cmd.pack(side="left")
+        ttk.Label(f, text="Invités sans code d'invitation : lecture seule. Avec le code : discussion et combats. Le code hôte est pour vous seul, ne le partagez jamais.").pack(anchor="w", before=z)
+
+        def tunnel_kind():
+            return ["none", "ngrok", "tailscale-funnel", "cloudflare-quick",
+                    "custom"][max(0, self.ts_tunnel.current())]
+
+        def ouvrir():
+            if self._temp_server is not None:
+                self.afficher(z, self._temp_server.status()); return
+            consent = False
+            if not temp_server.server_install_status()["installed"]:
+                consent = messagebox.askyesno(
+                    "Télécharger le serveur (premier clic seulement) ?",
+                    "Le serveur Pokémon Showdown (licence MIT, "
+                    "smogon/pokemon-showdown) n'est pas encore sur cette "
+                    "machine.\n\nForge va le télécharger depuis son dépôt "
+                    "GitHub officiel, installer ses dépendances sans "
+                    "scripts d'installation, puis le construire localement. "
+                    "Il n'est pas inclus dans Forge et son attribution "
+                    "(LICENSE) est conservée. Le client officiel AGPL n'est "
+                    "ni téléchargé ni inclus.\n\nContinuer ?",
+                    icon="question", default="no")
+                if not consent:
+                    self.afficher(z, "Téléchargement refusé : aucun serveur ouvert, rien téléchargé.")
+                    return
+            try:
+                minutes = max(1, min(int(self.ts_duration.get()), 1440))
+            except ValueError:
+                minutes = 120
+            server = temp_server.TemporaryServer(
+                node=core.trouver_node(),
+                host_name=self.ts_host_name.get().strip() or "Hôte",
+                duration_s=minutes * 60, tunnel_kind=tunnel_kind(),
+                tunnel_command_text=self.ts_tunnel_cmd.get().strip(),
+                acknowledge_test_dev=bool(self.ts_ack.get()))
+            self._temp_server = server
+            self.afficher(z, "Démarrage du serveur temporaire… (premier clic : téléchargement + construction, quelques minutes)")
+            def run():
+                try:
+                    status = server.start(consent_download=consent)
+                    texte = ("Serveur temporaire ouvert.\n"
+                             f"Page locale : {status['local_url']}\n"
+                             f"Lien public (tunnel) : {status['public_url'] or 'aucun — local seulement'}\n"
+                             f"Code d'invitation à partager : {status['invite_code']}\n"
+                             f"Code hôte (pour vous seul) : {status['host_code']}\n"
+                             f"Arrêt automatique : {status['expires_at']}\n\n"
+                             + json.dumps(status, ensure_ascii=False, indent=1))
+                except Exception as e:
+                    self._temp_server = None
+                    texte = _tr(self, "obstacle", error=e)
+                self.after(0, lambda: self.afficher(z, texte))
+            threading.Thread(target=run, daemon=True).start()
+
+        def arreter():
+            server, self._temp_server = self._temp_server, None
+            if server is None:
+                self.afficher(z, "Aucun serveur temporaire en cours."); return
+            def run():
+                result = server.stop()
+                self.after(0, lambda: self.afficher(
+                    z, "Serveur temporaire arrêté proprement.\n"
+                    + json.dumps(result, ensure_ascii=False, indent=1)))
+            threading.Thread(target=run, daemon=True).start()
+
+        def ouvrir_page():
+            if self._temp_server is None:
+                self.afficher(z, "Ouvrez d'abord votre serveur."); return
+            import webbrowser
+            webbrowser.open(self._temp_server.status()["local_url"])
+
+        def sessions():
+            if self._temp_server is None:
+                self.afficher(z, "Aucun serveur temporaire en cours."); return
+            self.afficher(z, self._temp_server.status())
+
+        ligne4 = ttk.Frame(f); ligne4.pack(fill="x", pady=(6, 0), before=z)
+        ttk.Button(ligne4, text="Ouvrir mon serveur", style="Battle.TButton",
+                   command=ouvrir).pack(side="left")
+        ttk.Button(ligne4, text="Arrêter mon serveur", style="Danger.TButton",
+                   command=arreter).pack(side="left", padx=(6, 0))
+        ttk.Button(ligne4, text="Ouvrir la page locale",
+                   command=ouvrir_page).pack(side="left", padx=(6, 0))
+        ttk.Button(ligne4, text="Sessions / modération",
+                   command=sessions).pack(side="left", padx=(6, 0))
+        ligne5 = ttk.Frame(f); ligne5.pack(fill="x", before=z)
+        ttk.Label(ligne5, text="ID de session à déconnecter/bannir :").pack(side="left")
+        self.ts_session_id = ttk.Entry(ligne5, width=16); self.ts_session_id.pack(side="left")
+        def moderer(ban=False):
+            if self._temp_server is None:
+                self.afficher(z, "Aucun serveur temporaire en cours."); return
+            sid = self.ts_session_id.get().strip()
+            ok = (self._temp_server.ban_session(sid) if ban
+                  else self._temp_server.disconnect_session(sid))
+            self.afficher(z, f"Session {sid} : {'bannie' if ban else 'déconnectée'}."
+                          if ok else f"Session introuvable : {sid}")
+        ttk.Button(ligne5, text="Déconnecter la session",
+                   command=lambda: moderer(False)).pack(side="left", padx=(6, 0))
+        ttk.Button(ligne5, text="Bannir la session (IP)",
+                   command=lambda: moderer(True)).pack(side="left", padx=(6, 0))
+
+        def fermer_proprement():
+            if self._temp_server is not None:
+                try:
+                    self._temp_server.stop()
+                except Exception:
+                    pass
+                self._temp_server = None
+            self.destroy()
+        self.protocol("WM_DELETE_WINDOW", fermer_proprement)
 
 
     def onglet_outils(self, nb):
