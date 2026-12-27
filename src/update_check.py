@@ -18,7 +18,7 @@ REPO = "LunarstrikeQC/showdown-registry-toolkit"
 LATEST_RELEASE_API = f"https://api.github.com/repos/{REPO}/releases/latest"
 RELEASES_PAGE = f"https://github.com/{REPO}/releases"
 # Fallback only; package.json (shipped next to src/) is the source of truth.
-_FALLBACK_VERSION = "1.0.0"
+_FALLBACK_VERSION = "1.1.0"
 UA = "PokemonShowdownForge update-check (read-only)"
 
 

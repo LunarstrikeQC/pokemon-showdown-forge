@@ -44,6 +44,28 @@ pas une promesse de dates.
       (guides pas à pas serveur temporaire, équipes, replays).
 - [ ] Accessibilité et sobriété de l'interface : rien de superflu,
       tout trouvable en quelques secondes.
+- [ ] **Connexion rapide à un serveur enregistré** (idée du
+      26 déc. 2026, pas dans la v1.1.0) : un coin discret de
+      l'interface avec nom d'utilisateur, déroulant des serveurs
+      enregistrés et bouton **Connect** qui ouvre la page du serveur
+      choisi. **Sécurité d'abord, route conforme retenue** : aucun
+      champ mot de passe maison dans Forge — un tel champ entraînerait
+      les joueurs à taper leur mot de passe Showdown dans un outil
+      tiers, exactement le réflexe que l'hameçonnage exploite, et
+      Forge ne doit jamais stocker ni faire transiter un mot de
+      passe. Le nom d'utilisateur est prérempli seulement ; le mot de
+      passe se saisit uniquement sur la page officielle du
+      serveur/client, ou via le flux d'assertion du serveur de
+      connexion Showdown. / **Quick connect to a registered server**
+      (idea from 26 Dec 2026, not in v1.1.0): a discreet corner with
+      username, a dropdown of registered servers and a **Connect**
+      button opening the chosen server's page. No home-grown password
+      field in Forge — that would train players to type their
+      Showdown password into a third-party tool, the exact reflex
+      phishing exploits; Forge never stores or relays a password.
+      Username is prefilled only; the password is entered solely on
+      the official server/client page or through Showdown's login
+      assertion flow.
 
 ## Hors périmètre / Out of scope
 

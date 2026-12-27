@@ -1,6 +1,6 @@
 {
   "name": "pokemon-showdown-forge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "MIT",
   "description": "Pokemon Showdown Forge (unofficial, not affiliated with Pokémon, Nintendo, Game Freak, Smogon or Pokémon Showdown): all-in-one Pokemon Showdown toolkit: main + registered side servers + custom servers, username collection, replay finder/scout, ladders, usage, team vault, damage calc. 8 languages, empty list included.",

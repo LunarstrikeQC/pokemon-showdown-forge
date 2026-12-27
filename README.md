@@ -146,17 +146,13 @@ username list — the toolkit ships with no usernames.
 GitHub Releases and double-click it - nothing else to download, Python,
 Tkinter and Node.js are embedded:
 
-- **Windows:** `Showdown-Toolkit-Setup.exe` (v1.0.0 asset name; renamed
-  builds will use `Pokemon-Showdown-Forge-Setup.exe` from the next
-  release) - per-user install (no admin), Desktop + Start Menu
+- **Windows:** `Pokemon-Showdown-Forge-Setup.exe` - per-user install (no admin), Desktop + Start Menu
   launchers, your username list is preserved.
 - **macOS:** `Pokemon-Showdown-Forge-macOS-arm64.zip` (Apple Silicon) or
   `-x64.zip` (Intel) - drag **Pokemon Showdown Forge.app** into Applications;
   first launch right-click > Open (unsigned build).
-- **Linux:** `showdown-toolkit_1.0.0_amd64.deb` (v1.0.0 asset name;
-  renamed builds will use `pokemon-showdown-forge_…_amd64.deb` from the
-  next release) - double-click or
-  `sudo apt install ./showdown-toolkit_1.0.0_amd64.deb`, then launch
+- **Linux:** `pokemon-showdown-forge_1.1.0_amd64.deb` - double-click or
+  `sudo apt install ./pokemon-showdown-forge_1.1.0_amd64.deb`, then launch
   **Pokemon Showdown Forge** from your menu (or `pokemon-showdown-forge`; the old `showdown-toolkit` command still works).
 - **Phone:** open the PWA link below - Android Chrome > Install app,
   iOS Safari > Share > Add to Home Screen. No store build yet.

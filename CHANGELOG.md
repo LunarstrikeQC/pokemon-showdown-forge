@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 — 2026-12-26
 - **Reference-tool plan (approved 26 Dec 2026)**: the temporary server
   is now the front door — hero section in the English and French
   READMEs, a bilingual card on the GitHub Pages/PWA page (with the

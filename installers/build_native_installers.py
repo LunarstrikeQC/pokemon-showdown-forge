@@ -31,7 +31,7 @@ CACHE = DIST / ".runtime-cache"
 sys.path.insert(0, str(ROOT / "installers"))
 import build_portable  # noqa: E402
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 ZIG_VER = "0.14.1"
 ZIG_URL = f"https://ziglang.org/download/{ZIG_VER}/zig-x86_64-linux-{ZIG_VER}.tar.xz"
 
