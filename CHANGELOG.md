@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+- **Team generator rebuilt — every main-server format, legality proven**
+  (27 Dec 2026, after a generated Gen 9 OU team was rejected by
+  Showdown: Alakazam does not exist in Gen 9, Volcarona is Uber,
+  Toxapex Scald cannot transfer). Root cause: hand-curated pool with
+  wrong format flags and no validation. Now `tools/build_format_data.mjs`
+  builds the embedded data from the official upstream server (MIT):
+  all 346 main formats, a viable-set pool (official random/factory
+  sets + curated), and a legality matrix — every set validated against
+  every format with the real upstream `TeamValidator`. 293/294
+  teambuilding formats proven by oracle-validated generated teams
+  (only [Gen 9] Inheritance excluded: the upstream validator itself
+  throws on it; reason shown in the selector), 52 random-team formats
+  labelled. Generated teams are self-checked (clauses, size, level,
+  Champions SP) before display. Coverage report:
+  `tools/format-coverage-report.md`.
+- **Replay team extraction + guided completion** (`src/replay-teams.mjs`):
+  upload a replay HTML or URL, pick p1/p2/both, known fields (proven
+  by the log) vs inferred completion per Pokémon (role/style), TXT
+  export after save-location confirmation, chat never exported.
+- **Local team base** (`src/team_base.py`, private data, never
+  published): structured storage, deduplication, pre-entry legality +
+  analyzer verdict, search/export, documented JSONL dataset export.
+  Ingestion from already-downloaded replays runs as a separate
+  low-priority bounded process (`tools/ingerer_replays_base.py`),
+  disk-only, never slowing the replay downloaders.
+
 ## 1.2.0 — 2026-12-27
 - **Audit bugs fixed** (27 Dec 2026, full audit in the project notes):
   the home-grown Showdown **password field is gone** — quick-connect now

@@ -1,0 +1,4842 @@
+[
+ {
+  "species": "Garchomp",
+  "item": "Focus Sash",
+  "ability": "Rough Skin",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Stealth Rock",
+   "Earthquake",
+   "Outrage",
+   "Rock Tomb"
+  ],
+  "roles": [
+   "hazard",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Garchomp",
+  "item": "Focus Sash",
+  "ability": "Rough Skin",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Stealth Rock",
+   "Earthquake",
+   "Outrage",
+   "Rock Tomb"
+  ],
+  "roles": [
+   "hazard",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Garchomp",
+  "item": "Rocky Helmet",
+  "ability": "Rough Skin",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Stealth Rock",
+   "Earthquake",
+   "Outrage",
+   "Rock Tomb"
+  ],
+  "roles": [
+   "hazard",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Garchomp",
+  "item": "Rocky Helmet",
+  "ability": "Rough Skin",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Stealth Rock",
+   "Earthquake",
+   "Outrage",
+   "Rock Tomb"
+  ],
+  "roles": [
+   "hazard",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Garchomp",
+  "item": "Choice Band",
+  "ability": "Rough Skin",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Earthquake",
+   "Outrage",
+   "Poison Jab",
+   "Fire Fang"
+  ],
+  "roles": [
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Garchomp",
+  "item": "Choice Band",
+  "ability": "Rough Skin",
+  "nature": "Adamant",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Earthquake",
+   "Outrage",
+   "Poison Jab",
+   "Fire Fang"
+  ],
+  "roles": [
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Garchomp",
+  "item": "Life Orb",
+  "ability": "Rough Skin",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Earthquake",
+   "Outrage",
+   "Poison Jab",
+   "Fire Fang"
+  ],
+  "roles": [
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Garchomp",
+  "item": "Life Orb",
+  "ability": "Rough Skin",
+  "nature": "Adamant",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Earthquake",
+   "Outrage",
+   "Poison Jab",
+   "Fire Fang"
+  ],
+  "roles": [
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Primarina",
+  "item": "Assault Vest",
+  "ability": "Torrent",
+  "nature": "Modest",
+  "evs": {
+   "hp": 32,
+   "def": 20,
+   "spa": 14
+  },
+  "moves": [
+   "Moonblast",
+   "Sparkling Aria",
+   "Aqua Jet",
+   "Flip Turn"
+  ],
+  "roles": [
+   "pivot",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Primarina",
+  "item": "Assault Vest",
+  "ability": "Torrent",
+  "nature": "Modest",
+  "evs": {
+   "hp": 248,
+   "spa": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Moonblast",
+   "Sparkling Aria",
+   "Aqua Jet",
+   "Flip Turn"
+  ],
+  "roles": [
+   "pivot",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Primarina",
+  "item": "Leftovers",
+  "ability": "Torrent",
+  "nature": "Modest",
+  "evs": {
+   "hp": 32,
+   "def": 20,
+   "spa": 14
+  },
+  "moves": [
+   "Moonblast",
+   "Sparkling Aria",
+   "Aqua Jet",
+   "Flip Turn"
+  ],
+  "roles": [
+   "pivot",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Primarina",
+  "item": "Leftovers",
+  "ability": "Torrent",
+  "nature": "Modest",
+  "evs": {
+   "hp": 248,
+   "spa": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Moonblast",
+   "Sparkling Aria",
+   "Aqua Jet",
+   "Flip Turn"
+  ],
+  "roles": [
+   "pivot",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Latios",
+  "item": "Choice Scarf",
+  "ability": "Levitate",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Luster Purge",
+   "Draco Meteor",
+   "Aura Sphere",
+   "Trick"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Latios",
+  "item": "Choice Scarf",
+  "ability": "Levitate",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Luster Purge",
+   "Draco Meteor",
+   "Aura Sphere",
+   "Trick"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Latios",
+  "item": "Life Orb",
+  "ability": "Levitate",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Luster Purge",
+   "Draco Meteor",
+   "Aura Sphere",
+   "Trick"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Latios",
+  "item": "Life Orb",
+  "ability": "Levitate",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Luster Purge",
+   "Draco Meteor",
+   "Aura Sphere",
+   "Trick"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Golisopod",
+  "item": "Golisopite",
+  "ability": "Emergency Exit",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 32,
+   "atk": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Swords Dance",
+   "Leech Life",
+   "Iron Head",
+   "Sucker Punch"
+  ],
+  "roles": [
+   "mega",
+   "sweeper",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Regieleki",
+  "item": "Choice Specs",
+  "ability": "Transistor",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Thunderbolt",
+   "Volt Switch",
+   "Electroweb",
+   "Rapid Spin"
+  ],
+  "roles": [
+   "speed",
+   "pivot",
+   "removal"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Regieleki",
+  "item": "Focus Sash",
+  "ability": "Transistor",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Thunderbolt",
+   "Volt Switch",
+   "Electroweb",
+   "Rapid Spin"
+  ],
+  "roles": [
+   "speed",
+   "pivot",
+   "removal"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Rotom-Heat",
+  "item": "Leftovers",
+  "ability": "Levitate",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Overheat",
+   "Volt Switch",
+   "Will-O-Wisp",
+   "Pain Split"
+  ],
+  "roles": [
+   "pivot",
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Rotom-Heat",
+  "item": "Leftovers",
+  "ability": "Levitate",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Overheat",
+   "Volt Switch",
+   "Will-O-Wisp",
+   "Pain Split"
+  ],
+  "roles": [
+   "pivot",
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Rotom-Heat",
+  "item": "Sitrus Berry",
+  "ability": "Levitate",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Overheat",
+   "Volt Switch",
+   "Will-O-Wisp",
+   "Pain Split"
+  ],
+  "roles": [
+   "pivot",
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Rotom-Heat",
+  "item": "Sitrus Berry",
+  "ability": "Levitate",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Overheat",
+   "Volt Switch",
+   "Will-O-Wisp",
+   "Pain Split"
+  ],
+  "roles": [
+   "pivot",
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Kingambit",
+  "item": "Black Glasses",
+  "ability": "Supreme Overlord",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 32,
+   "atk": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Swords Dance",
+   "Kowtow Cleave",
+   "Sucker Punch",
+   "Iron Head"
+  ],
+  "roles": [
+   "sweeper",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Kingambit",
+  "item": "Black Glasses",
+  "ability": "Supreme Overlord",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 248,
+   "atk": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Swords Dance",
+   "Kowtow Cleave",
+   "Sucker Punch",
+   "Iron Head"
+  ],
+  "roles": [
+   "sweeper",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Kingambit",
+  "item": "Leftovers",
+  "ability": "Supreme Overlord",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 32,
+   "atk": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Swords Dance",
+   "Kowtow Cleave",
+   "Sucker Punch",
+   "Iron Head"
+  ],
+  "roles": [
+   "sweeper",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Kingambit",
+  "item": "Leftovers",
+  "ability": "Supreme Overlord",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 248,
+   "atk": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Swords Dance",
+   "Kowtow Cleave",
+   "Sucker Punch",
+   "Iron Head"
+  ],
+  "roles": [
+   "sweeper",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Mimikyu",
+  "item": "Life Orb",
+  "ability": "Disguise",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Swords Dance",
+   "Play Rough",
+   "Shadow Sneak",
+   "Shadow Claw"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Mimikyu",
+  "item": "Life Orb",
+  "ability": "Disguise",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Swords Dance",
+   "Play Rough",
+   "Shadow Sneak",
+   "Shadow Claw"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Mimikyu",
+  "item": "Focus Sash",
+  "ability": "Disguise",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Swords Dance",
+   "Play Rough",
+   "Shadow Sneak",
+   "Shadow Claw"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Mimikyu",
+  "item": "Focus Sash",
+  "ability": "Disguise",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Swords Dance",
+   "Play Rough",
+   "Shadow Sneak",
+   "Shadow Claw"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Dragonite",
+  "item": "Heavy-Duty Boots",
+  "ability": "Multiscale",
+  "nature": "Adamant",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Dragon Dance",
+   "Extreme Speed",
+   "Earthquake",
+   "Roost"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Dragonite",
+  "item": "Leftovers",
+  "ability": "Multiscale",
+  "nature": "Adamant",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Dragon Dance",
+   "Extreme Speed",
+   "Earthquake",
+   "Roost"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Dragonite",
+  "item": "Lum Berry",
+  "ability": "Multiscale",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Dragon Dance",
+   "Extreme Speed",
+   "Earthquake",
+   "Fire Punch"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Dragonite",
+  "item": "Weakness Policy",
+  "ability": "Multiscale",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Dragon Dance",
+   "Extreme Speed",
+   "Earthquake",
+   "Fire Punch"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Gliscor",
+  "item": "Toxic Orb",
+  "ability": "Poison Heal",
+  "nature": "Impish",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Earthquake",
+   "Toxic",
+   "Protect",
+   "Roost"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Gliscor",
+  "item": "Toxic Orb",
+  "ability": "Poison Heal",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Earthquake",
+   "Toxic",
+   "Protect",
+   "Roost"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Gliscor",
+  "item": "Leftovers",
+  "ability": "Poison Heal",
+  "nature": "Impish",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Earthquake",
+   "Toxic",
+   "Protect",
+   "Roost"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Gliscor",
+  "item": "Leftovers",
+  "ability": "Poison Heal",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Earthquake",
+   "Toxic",
+   "Protect",
+   "Roost"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Corviknight",
+  "item": "Leftovers",
+  "ability": "Pressure",
+  "nature": "Impish",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Brave Bird",
+   "Roost",
+   "Defog",
+   "U-turn"
+  ],
+  "roles": [
+   "wall",
+   "removal",
+   "pivot"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Corviknight",
+  "item": "Leftovers",
+  "ability": "Pressure",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Brave Bird",
+   "Roost",
+   "Defog",
+   "U-turn"
+  ],
+  "roles": [
+   "wall",
+   "removal",
+   "pivot"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Corviknight",
+  "item": "Rocky Helmet",
+  "ability": "Pressure",
+  "nature": "Impish",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Brave Bird",
+   "Roost",
+   "Defog",
+   "U-turn"
+  ],
+  "roles": [
+   "wall",
+   "removal",
+   "pivot"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Corviknight",
+  "item": "Rocky Helmet",
+  "ability": "Pressure",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Brave Bird",
+   "Roost",
+   "Defog",
+   "U-turn"
+  ],
+  "roles": [
+   "wall",
+   "removal",
+   "pivot"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Incineroar",
+  "item": "Sitrus Berry",
+  "ability": "Intimidate",
+  "nature": "Careful",
+  "evs": {
+   "hp": 32,
+   "def": 20,
+   "spd": 14
+  },
+  "moves": [
+   "Flare Blitz",
+   "Knock Off",
+   "Parting Shot",
+   "Fake Out"
+  ],
+  "roles": [
+   "pivot",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Incineroar",
+  "item": "Sitrus Berry",
+  "ability": "Intimidate",
+  "nature": "Careful",
+  "evs": {
+   "hp": 248,
+   "def": 8,
+   "spd": 252
+  },
+  "moves": [
+   "Flare Blitz",
+   "Knock Off",
+   "Parting Shot",
+   "Fake Out"
+  ],
+  "roles": [
+   "pivot",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Incineroar",
+  "item": "Leftovers",
+  "ability": "Intimidate",
+  "nature": "Careful",
+  "evs": {
+   "hp": 32,
+   "def": 20,
+   "spd": 14
+  },
+  "moves": [
+   "Flare Blitz",
+   "Knock Off",
+   "Parting Shot",
+   "Fake Out"
+  ],
+  "roles": [
+   "pivot",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Incineroar",
+  "item": "Leftovers",
+  "ability": "Intimidate",
+  "nature": "Careful",
+  "evs": {
+   "hp": 248,
+   "def": 8,
+   "spd": 252
+  },
+  "moves": [
+   "Flare Blitz",
+   "Knock Off",
+   "Parting Shot",
+   "Fake Out"
+  ],
+  "roles": [
+   "pivot",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Hippowdon",
+  "item": "Leftovers",
+  "ability": "Sand Stream",
+  "nature": "Impish",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Stealth Rock",
+   "Earthquake",
+   "Slack Off",
+   "Whirlwind"
+  ],
+  "roles": [
+   "hazard",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "stall",
+   "sable"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Hippowdon",
+  "item": "Leftovers",
+  "ability": "Sand Stream",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Stealth Rock",
+   "Earthquake",
+   "Slack Off",
+   "Whirlwind"
+  ],
+  "roles": [
+   "hazard",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "stall",
+   "sable"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Hippowdon",
+  "item": "Rocky Helmet",
+  "ability": "Sand Stream",
+  "nature": "Impish",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Stealth Rock",
+   "Earthquake",
+   "Slack Off",
+   "Whirlwind"
+  ],
+  "roles": [
+   "hazard",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "stall",
+   "sable"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Hippowdon",
+  "item": "Rocky Helmet",
+  "ability": "Sand Stream",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Stealth Rock",
+   "Earthquake",
+   "Slack Off",
+   "Whirlwind"
+  ],
+  "roles": [
+   "hazard",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "stall",
+   "sable"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Heatran",
+  "item": "Leftovers",
+  "ability": "Flash Fire",
+  "nature": "Calm",
+  "evs": {
+   "hp": 32,
+   "def": 14,
+   "spd": 20
+  },
+  "moves": [
+   "Magma Storm",
+   "Earth Power",
+   "Stealth Rock",
+   "Taunt"
+  ],
+  "roles": [
+   "hazard",
+   "breaker",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Heatran",
+  "item": "Leftovers",
+  "ability": "Flash Fire",
+  "nature": "Calm",
+  "evs": {
+   "hp": 248,
+   "def": 8,
+   "spd": 252
+  },
+  "moves": [
+   "Magma Storm",
+   "Earth Power",
+   "Stealth Rock",
+   "Taunt"
+  ],
+  "roles": [
+   "hazard",
+   "breaker",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Heatran",
+  "item": "Air Balloon",
+  "ability": "Flash Fire",
+  "nature": "Calm",
+  "evs": {
+   "hp": 32,
+   "def": 14,
+   "spd": 20
+  },
+  "moves": [
+   "Magma Storm",
+   "Earth Power",
+   "Stealth Rock",
+   "Taunt"
+  ],
+  "roles": [
+   "hazard",
+   "breaker",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Heatran",
+  "item": "Air Balloon",
+  "ability": "Flash Fire",
+  "nature": "Calm",
+  "evs": {
+   "hp": 248,
+   "def": 8,
+   "spd": 252
+  },
+  "moves": [
+   "Magma Storm",
+   "Earth Power",
+   "Stealth Rock",
+   "Taunt"
+  ],
+  "roles": [
+   "hazard",
+   "breaker",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Greninja",
+  "item": "Choice Specs",
+  "ability": "Battle Bond",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Hydro Pump",
+   "Dark Pulse",
+   "Ice Beam",
+   "U-turn"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense",
+   "pluie"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Greninja",
+  "item": "Life Orb",
+  "ability": "Battle Bond",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Hydro Pump",
+   "Dark Pulse",
+   "Ice Beam",
+   "U-turn"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense",
+   "pluie"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Greninja",
+  "item": "Life Orb",
+  "ability": "Protean",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Hydro Pump",
+   "Dark Pulse",
+   "Ice Beam",
+   "U-turn"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense",
+   "pluie"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Greninja",
+  "item": "Choice Specs",
+  "ability": "Protean",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Hydro Pump",
+   "Dark Pulse",
+   "Ice Beam",
+   "U-turn"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense",
+   "pluie"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Pelipper",
+  "item": "Damp Rock",
+  "ability": "Drizzle",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Hurricane",
+   "U-turn",
+   "Roost",
+   "Weather Ball"
+  ],
+  "roles": [
+   "pluie",
+   "pivot"
+  ],
+  "arch": [
+   "pluie"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Pelipper",
+  "item": "Damp Rock",
+  "ability": "Drizzle",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Hurricane",
+   "U-turn",
+   "Roost",
+   "Weather Ball"
+  ],
+  "roles": [
+   "pluie",
+   "pivot"
+  ],
+  "arch": [
+   "pluie"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Pelipper",
+  "item": "Leftovers",
+  "ability": "Drizzle",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Hurricane",
+   "U-turn",
+   "Roost",
+   "Weather Ball"
+  ],
+  "roles": [
+   "pluie",
+   "pivot"
+  ],
+  "arch": [
+   "pluie"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Pelipper",
+  "item": "Leftovers",
+  "ability": "Drizzle",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Hurricane",
+   "U-turn",
+   "Roost",
+   "Weather Ball"
+  ],
+  "roles": [
+   "pluie",
+   "pivot"
+  ],
+  "arch": [
+   "pluie"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Basculegion",
+  "item": "Choice Band",
+  "ability": "Swift Swim",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Wave Crash",
+   "Last Respects",
+   "Aqua Jet",
+   "Flip Turn"
+  ],
+  "roles": [
+   "breaker",
+   "pluie"
+  ],
+  "arch": [
+   "pluie",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Basculegion",
+  "item": "Choice Band",
+  "ability": "Swift Swim",
+  "nature": "Adamant",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Wave Crash",
+   "Last Respects",
+   "Aqua Jet",
+   "Flip Turn"
+  ],
+  "roles": [
+   "breaker",
+   "pluie"
+  ],
+  "arch": [
+   "pluie",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Basculegion",
+  "item": "Life Orb",
+  "ability": "Swift Swim",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Wave Crash",
+   "Last Respects",
+   "Aqua Jet",
+   "Flip Turn"
+  ],
+  "roles": [
+   "breaker",
+   "pluie"
+  ],
+  "arch": [
+   "pluie",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Basculegion",
+  "item": "Life Orb",
+  "ability": "Swift Swim",
+  "nature": "Adamant",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Wave Crash",
+   "Last Respects",
+   "Aqua Jet",
+   "Flip Turn"
+  ],
+  "roles": [
+   "breaker",
+   "pluie"
+  ],
+  "arch": [
+   "pluie",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Charizard",
+  "item": "Charizardite Y",
+  "ability": "Blaze",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Fire Blast",
+   "Solar Beam",
+   "Focus Blast",
+   "Roost"
+  ],
+  "roles": [
+   "mega",
+   "breaker",
+   "soleil"
+  ],
+  "arch": [
+   "soleil",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Venusaur",
+  "item": "Venusaurite",
+  "ability": "Chlorophyll",
+  "nature": "Modest",
+  "evs": {
+   "hp": 32,
+   "spa": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Giga Drain",
+   "Sludge Bomb",
+   "Earth Power",
+   "Synthesis"
+  ],
+  "roles": [
+   "mega",
+   "wall",
+   "soleil"
+  ],
+  "arch": [
+   "soleil",
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Ninetales",
+  "item": "Heat Rock",
+  "ability": "Drought",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Fire Blast",
+   "Solar Beam",
+   "Will-O-Wisp",
+   "Encore"
+  ],
+  "roles": [
+   "soleil",
+   "support"
+  ],
+  "arch": [
+   "soleil"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Ninetales",
+  "item": "Heat Rock",
+  "ability": "Drought",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Fire Blast",
+   "Solar Beam",
+   "Will-O-Wisp",
+   "Encore"
+  ],
+  "roles": [
+   "soleil",
+   "support"
+  ],
+  "arch": [
+   "soleil"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Ninetales",
+  "item": "Focus Sash",
+  "ability": "Drought",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Fire Blast",
+   "Solar Beam",
+   "Will-O-Wisp",
+   "Encore"
+  ],
+  "roles": [
+   "soleil",
+   "support"
+  ],
+  "arch": [
+   "soleil"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Ninetales",
+  "item": "Focus Sash",
+  "ability": "Drought",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Fire Blast",
+   "Solar Beam",
+   "Will-O-Wisp",
+   "Encore"
+  ],
+  "roles": [
+   "soleil",
+   "support"
+  ],
+  "arch": [
+   "soleil"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Torkoal",
+  "item": "Heat Rock",
+  "ability": "Drought",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Stealth Rock",
+   "Rapid Spin",
+   "Lava Plume",
+   "Yawn"
+  ],
+  "roles": [
+   "soleil",
+   "hazard",
+   "removal"
+  ],
+  "arch": [
+   "soleil"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Torkoal",
+  "item": "Heat Rock",
+  "ability": "Drought",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Stealth Rock",
+   "Rapid Spin",
+   "Lava Plume",
+   "Yawn"
+  ],
+  "roles": [
+   "soleil",
+   "hazard",
+   "removal"
+  ],
+  "arch": [
+   "soleil"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Torkoal",
+  "item": "Leftovers",
+  "ability": "Drought",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Stealth Rock",
+   "Rapid Spin",
+   "Lava Plume",
+   "Yawn"
+  ],
+  "roles": [
+   "soleil",
+   "hazard",
+   "removal"
+  ],
+  "arch": [
+   "soleil"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Torkoal",
+  "item": "Leftovers",
+  "ability": "Drought",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Stealth Rock",
+   "Rapid Spin",
+   "Lava Plume",
+   "Yawn"
+  ],
+  "roles": [
+   "soleil",
+   "hazard",
+   "removal"
+  ],
+  "arch": [
+   "soleil"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Scizor",
+  "item": "Scizorite",
+  "ability": "Technician",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 32,
+   "atk": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Swords Dance",
+   "Bullet Punch",
+   "Close Combat",
+   "Roost"
+  ],
+  "roles": [
+   "mega",
+   "sweeper"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Metagross",
+  "item": "Metagrossite",
+  "ability": "Clear Body",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Iron Head",
+   "Zen Headbutt",
+   "Earthquake",
+   "Bullet Punch"
+  ],
+  "roles": [
+   "mega",
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Salamence",
+  "item": "Salamencite",
+  "ability": "Intimidate",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Dragon Dance",
+   "Double-Edge",
+   "Earthquake",
+   "Roost"
+  ],
+  "roles": [
+   "mega",
+   "sweeper"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Tyranitar",
+  "item": "Choice Band",
+  "ability": "Sand Stream",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 32,
+   "atk": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Stone Edge",
+   "Crunch",
+   "Earthquake",
+   "Ice Punch"
+  ],
+  "roles": [
+   "breaker",
+   "sable"
+  ],
+  "arch": [
+   "sable",
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Tyranitar",
+  "item": "Choice Band",
+  "ability": "Sand Stream",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 248,
+   "atk": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Stone Edge",
+   "Crunch",
+   "Earthquake",
+   "Ice Punch"
+  ],
+  "roles": [
+   "breaker",
+   "sable"
+  ],
+  "arch": [
+   "sable",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Tyranitar",
+  "item": "Leftovers",
+  "ability": "Sand Stream",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 32,
+   "atk": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Stone Edge",
+   "Crunch",
+   "Earthquake",
+   "Ice Punch"
+  ],
+  "roles": [
+   "breaker",
+   "sable"
+  ],
+  "arch": [
+   "sable",
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Tyranitar",
+  "item": "Leftovers",
+  "ability": "Sand Stream",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 248,
+   "atk": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Stone Edge",
+   "Crunch",
+   "Earthquake",
+   "Ice Punch"
+  ],
+  "roles": [
+   "breaker",
+   "sable"
+  ],
+  "arch": [
+   "sable",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Excadrill",
+  "item": "Life Orb",
+  "ability": "Sand Rush",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Earthquake",
+   "Iron Head",
+   "Rapid Spin",
+   "Rock Slide"
+  ],
+  "roles": [
+   "removal",
+   "sable",
+   "sweeper"
+  ],
+  "arch": [
+   "sable",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Excadrill",
+  "item": "Life Orb",
+  "ability": "Sand Rush",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Earthquake",
+   "Iron Head",
+   "Rapid Spin",
+   "Rock Slide"
+  ],
+  "roles": [
+   "removal",
+   "sable",
+   "sweeper"
+  ],
+  "arch": [
+   "sable",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Excadrill",
+  "item": "Focus Sash",
+  "ability": "Sand Rush",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Earthquake",
+   "Iron Head",
+   "Rapid Spin",
+   "Rock Slide"
+  ],
+  "roles": [
+   "removal",
+   "sable",
+   "sweeper"
+  ],
+  "arch": [
+   "sable",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Excadrill",
+  "item": "Focus Sash",
+  "ability": "Sand Rush",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Earthquake",
+   "Iron Head",
+   "Rapid Spin",
+   "Rock Slide"
+  ],
+  "roles": [
+   "removal",
+   "sable",
+   "sweeper"
+  ],
+  "arch": [
+   "sable",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Rotom-Wash",
+  "item": "Leftovers",
+  "ability": "Levitate",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Hydro Pump",
+   "Volt Switch",
+   "Will-O-Wisp",
+   "Pain Split"
+  ],
+  "roles": [
+   "pivot",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "pluie"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Rotom-Wash",
+  "item": "Leftovers",
+  "ability": "Levitate",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Hydro Pump",
+   "Volt Switch",
+   "Will-O-Wisp",
+   "Pain Split"
+  ],
+  "roles": [
+   "pivot",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "pluie"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Rotom-Wash",
+  "item": "Sitrus Berry",
+  "ability": "Levitate",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Hydro Pump",
+   "Volt Switch",
+   "Will-O-Wisp",
+   "Pain Split"
+  ],
+  "roles": [
+   "pivot",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "pluie"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Rotom-Wash",
+  "item": "Sitrus Berry",
+  "ability": "Levitate",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Hydro Pump",
+   "Volt Switch",
+   "Will-O-Wisp",
+   "Pain Split"
+  ],
+  "roles": [
+   "pivot",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "pluie"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Toxapex",
+  "item": "Black Sludge",
+  "ability": "Regenerator",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Scald",
+   "Recover",
+   "Haze",
+   "Toxic Spikes"
+  ],
+  "roles": [
+   "wall",
+   "hazard"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Toxapex",
+  "item": "Leftovers",
+  "ability": "Regenerator",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Scald",
+   "Recover",
+   "Haze",
+   "Toxic Spikes"
+  ],
+  "roles": [
+   "wall",
+   "hazard"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Toxapex",
+  "item": "Leftovers",
+  "ability": "Regenerator",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Scald",
+   "Recover",
+   "Haze",
+   "Toxic Spikes"
+  ],
+  "roles": [
+   "wall",
+   "hazard"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Toxapex",
+  "item": "Sitrus Berry",
+  "ability": "Regenerator",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Scald",
+   "Recover",
+   "Haze",
+   "Toxic Spikes"
+  ],
+  "roles": [
+   "wall",
+   "hazard"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Skarmory",
+  "item": "Leftovers",
+  "ability": "Sturdy",
+  "nature": "Impish",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Stealth Rock",
+   "Brave Bird",
+   "Roost",
+   "Whirlwind"
+  ],
+  "roles": [
+   "hazard",
+   "wall"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Skarmory",
+  "item": "Leftovers",
+  "ability": "Sturdy",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Stealth Rock",
+   "Brave Bird",
+   "Roost",
+   "Whirlwind"
+  ],
+  "roles": [
+   "hazard",
+   "wall"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Skarmory",
+  "item": "Rocky Helmet",
+  "ability": "Sturdy",
+  "nature": "Impish",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Stealth Rock",
+   "Brave Bird",
+   "Roost",
+   "Whirlwind"
+  ],
+  "roles": [
+   "hazard",
+   "wall"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Skarmory",
+  "item": "Rocky Helmet",
+  "ability": "Sturdy",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Stealth Rock",
+   "Brave Bird",
+   "Roost",
+   "Whirlwind"
+  ],
+  "roles": [
+   "hazard",
+   "wall"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Clefable",
+  "item": "Leftovers",
+  "ability": "Magic Guard",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Moonblast",
+   "Soft-Boiled",
+   "Calm Mind",
+   "Thunder Wave"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Clefable",
+  "item": "Leftovers",
+  "ability": "Magic Guard",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Moonblast",
+   "Soft-Boiled",
+   "Calm Mind",
+   "Thunder Wave"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Clefable",
+  "item": "Sitrus Berry",
+  "ability": "Magic Guard",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Moonblast",
+   "Soft-Boiled",
+   "Calm Mind",
+   "Thunder Wave"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Clefable",
+  "item": "Sitrus Berry",
+  "ability": "Magic Guard",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Moonblast",
+   "Soft-Boiled",
+   "Calm Mind",
+   "Thunder Wave"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Sylveon",
+  "item": "Leftovers",
+  "ability": "Pixilate",
+  "nature": "Modest",
+  "evs": {
+   "hp": 32,
+   "spa": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Hyper Voice",
+   "Wish",
+   "Protect",
+   "Mystical Fire"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Sylveon",
+  "item": "Leftovers",
+  "ability": "Pixilate",
+  "nature": "Modest",
+  "evs": {
+   "hp": 248,
+   "spa": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Hyper Voice",
+   "Wish",
+   "Protect",
+   "Mystical Fire"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Sylveon",
+  "item": "Sitrus Berry",
+  "ability": "Pixilate",
+  "nature": "Modest",
+  "evs": {
+   "hp": 32,
+   "spa": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Hyper Voice",
+   "Wish",
+   "Protect",
+   "Mystical Fire"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Sylveon",
+  "item": "Sitrus Berry",
+  "ability": "Pixilate",
+  "nature": "Modest",
+  "evs": {
+   "hp": 248,
+   "spa": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Hyper Voice",
+   "Wish",
+   "Protect",
+   "Mystical Fire"
+  ],
+  "roles": [
+   "wall",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Slowbro",
+  "item": "Leftovers",
+  "ability": "Regenerator",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Scald",
+   "Slack Off",
+   "Teleport",
+   "Ice Beam"
+  ],
+  "roles": [
+   "wall",
+   "pivot"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Slowbro",
+  "item": "Leftovers",
+  "ability": "Regenerator",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Scald",
+   "Slack Off",
+   "Teleport",
+   "Ice Beam"
+  ],
+  "roles": [
+   "wall",
+   "pivot"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Slowbro",
+  "item": "Rocky Helmet",
+  "ability": "Regenerator",
+  "nature": "Bold",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Scald",
+   "Slack Off",
+   "Teleport",
+   "Ice Beam"
+  ],
+  "roles": [
+   "wall",
+   "pivot"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Slowbro",
+  "item": "Rocky Helmet",
+  "ability": "Regenerator",
+  "nature": "Bold",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Scald",
+   "Slack Off",
+   "Teleport",
+   "Ice Beam"
+  ],
+  "roles": [
+   "wall",
+   "pivot"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Rillaboom",
+  "item": "Assault Vest",
+  "ability": "Grassy Surge",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 32,
+   "atk": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Grassy Glide",
+   "Wood Hammer",
+   "U-turn",
+   "Knock Off"
+  ],
+  "roles": [
+   "pivot",
+   "breaker"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Rillaboom",
+  "item": "Assault Vest",
+  "ability": "Grassy Surge",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 248,
+   "atk": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Grassy Glide",
+   "Wood Hammer",
+   "U-turn",
+   "Knock Off"
+  ],
+  "roles": [
+   "pivot",
+   "breaker"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Rillaboom",
+  "item": "Choice Band",
+  "ability": "Grassy Surge",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 32,
+   "atk": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Grassy Glide",
+   "Wood Hammer",
+   "U-turn",
+   "Knock Off"
+  ],
+  "roles": [
+   "pivot",
+   "breaker"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Rillaboom",
+  "item": "Choice Band",
+  "ability": "Grassy Surge",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 248,
+   "atk": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Grassy Glide",
+   "Wood Hammer",
+   "U-turn",
+   "Knock Off"
+  ],
+  "roles": [
+   "pivot",
+   "breaker"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Cinderace",
+  "item": "Heavy-Duty Boots",
+  "ability": "Libero",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Pyro Ball",
+   "U-turn",
+   "Sucker Punch",
+   "Court Change"
+  ],
+  "roles": [
+   "pivot",
+   "removal",
+   "speed"
+  ],
+  "arch": [
+   "offense",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Cinderace",
+  "item": "Choice Band",
+  "ability": "Libero",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Pyro Ball",
+   "U-turn",
+   "Sucker Punch",
+   "Court Change"
+  ],
+  "roles": [
+   "pivot",
+   "removal",
+   "speed"
+  ],
+  "arch": [
+   "offense",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Cinderace",
+  "item": "Choice Band",
+  "ability": "Libero",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Pyro Ball",
+   "U-turn",
+   "Sucker Punch",
+   "High Jump Kick"
+  ],
+  "roles": [
+   "pivot",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Cinderace",
+  "item": "Life Orb",
+  "ability": "Libero",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Pyro Ball",
+   "U-turn",
+   "Sucker Punch",
+   "High Jump Kick"
+  ],
+  "roles": [
+   "pivot",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Meowscarada",
+  "item": "Focus Sash",
+  "ability": "Protean",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Flower Trick",
+   "Knock Off",
+   "U-turn",
+   "Spikes"
+  ],
+  "roles": [
+   "hazard",
+   "pivot",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Meowscarada",
+  "item": "Focus Sash",
+  "ability": "Protean",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Flower Trick",
+   "Knock Off",
+   "U-turn",
+   "Spikes"
+  ],
+  "roles": [
+   "hazard",
+   "pivot",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Meowscarada",
+  "item": "Choice Band",
+  "ability": "Protean",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Flower Trick",
+   "Knock Off",
+   "U-turn",
+   "Spikes"
+  ],
+  "roles": [
+   "hazard",
+   "pivot",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Meowscarada",
+  "item": "Choice Band",
+  "ability": "Protean",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Flower Trick",
+   "Knock Off",
+   "U-turn",
+   "Spikes"
+  ],
+  "roles": [
+   "hazard",
+   "pivot",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Hydreigon",
+  "item": "Choice Scarf",
+  "ability": "Levitate",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Draco Meteor",
+   "Dark Pulse",
+   "Earth Power",
+   "U-turn"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Hydreigon",
+  "item": "Choice Scarf",
+  "ability": "Levitate",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Draco Meteor",
+   "Dark Pulse",
+   "Earth Power",
+   "U-turn"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Hydreigon",
+  "item": "Life Orb",
+  "ability": "Levitate",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Draco Meteor",
+   "Dark Pulse",
+   "Earth Power",
+   "U-turn"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Hydreigon",
+  "item": "Life Orb",
+  "ability": "Levitate",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Draco Meteor",
+   "Dark Pulse",
+   "Earth Power",
+   "U-turn"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Azumarill",
+  "item": "Sitrus Berry",
+  "ability": "Huge Power",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 32,
+   "atk": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Belly Drum",
+   "Aqua Jet",
+   "Play Rough",
+   "Liquidation"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "offense",
+   "pluie"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Azumarill",
+  "item": "Sitrus Berry",
+  "ability": "Huge Power",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 248,
+   "atk": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Belly Drum",
+   "Aqua Jet",
+   "Play Rough",
+   "Liquidation"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "offense",
+   "pluie"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Azumarill",
+  "item": "Leftovers",
+  "ability": "Huge Power",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 32,
+   "atk": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Belly Drum",
+   "Aqua Jet",
+   "Play Rough",
+   "Liquidation"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "offense",
+   "pluie"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Azumarill",
+  "item": "Leftovers",
+  "ability": "Huge Power",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 248,
+   "atk": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Belly Drum",
+   "Aqua Jet",
+   "Play Rough",
+   "Liquidation"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "offense",
+   "pluie"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Dondozo",
+  "item": "Leftovers",
+  "ability": "Unaware",
+  "nature": "Impish",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Wave Crash",
+   "Order Up",
+   "Rest",
+   "Sleep Talk"
+  ],
+  "roles": [
+   "wall"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Dondozo",
+  "item": "Leftovers",
+  "ability": "Unaware",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Wave Crash",
+   "Order Up",
+   "Rest",
+   "Sleep Talk"
+  ],
+  "roles": [
+   "wall"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Dondozo",
+  "item": "Rocky Helmet",
+  "ability": "Unaware",
+  "nature": "Impish",
+  "evs": {
+   "hp": 32,
+   "def": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Wave Crash",
+   "Order Up",
+   "Rest",
+   "Sleep Talk"
+  ],
+  "roles": [
+   "wall"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Dondozo",
+  "item": "Rocky Helmet",
+  "ability": "Unaware",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Wave Crash",
+   "Order Up",
+   "Rest",
+   "Sleep Talk"
+  ],
+  "roles": [
+   "wall"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Archaludon",
+  "item": "Assault Vest",
+  "ability": "Stamina",
+  "nature": "Modest",
+  "evs": {
+   "hp": 32,
+   "spa": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Electro Shot",
+   "Draco Meteor",
+   "Flash Cannon",
+   "Body Press"
+  ],
+  "roles": [
+   "breaker",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "pluie"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Archaludon",
+  "item": "Assault Vest",
+  "ability": "Stamina",
+  "nature": "Modest",
+  "evs": {
+   "hp": 248,
+   "spa": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Electro Shot",
+   "Draco Meteor",
+   "Flash Cannon",
+   "Body Press"
+  ],
+  "roles": [
+   "breaker",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "pluie"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Archaludon",
+  "item": "Leftovers",
+  "ability": "Stamina",
+  "nature": "Modest",
+  "evs": {
+   "hp": 32,
+   "spa": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Electro Shot",
+   "Draco Meteor",
+   "Flash Cannon",
+   "Body Press"
+  ],
+  "roles": [
+   "breaker",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "pluie"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Archaludon",
+  "item": "Leftovers",
+  "ability": "Stamina",
+  "nature": "Modest",
+  "evs": {
+   "hp": 248,
+   "spa": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Electro Shot",
+   "Draco Meteor",
+   "Flash Cannon",
+   "Body Press"
+  ],
+  "roles": [
+   "breaker",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "pluie"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Terrakion",
+  "item": "Choice Scarf",
+  "ability": "Justified",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Close Combat",
+   "Stone Edge",
+   "Earthquake",
+   "Stealth Rock"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Terrakion",
+  "item": "Focus Sash",
+  "ability": "Justified",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Close Combat",
+   "Stone Edge",
+   "Earthquake",
+   "Stealth Rock"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Flygon",
+  "item": "Choice Scarf",
+  "ability": "Levitate",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Earthquake",
+   "Dragon Claw",
+   "U-turn",
+   "Defog"
+  ],
+  "roles": [
+   "speed",
+   "pivot",
+   "removal"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Flygon",
+  "item": "Life Orb",
+  "ability": "Levitate",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Earthquake",
+   "Dragon Claw",
+   "U-turn",
+   "Defog"
+  ],
+  "roles": [
+   "speed",
+   "pivot",
+   "removal"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Porygon-Z",
+  "item": "Choice Specs",
+  "ability": "Adaptability",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Tri Attack",
+   "Dark Pulse",
+   "Ice Beam",
+   "Thunderbolt"
+  ],
+  "roles": [
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Porygon-Z",
+  "item": "Life Orb",
+  "ability": "Adaptability",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Tri Attack",
+   "Dark Pulse",
+   "Ice Beam",
+   "Thunderbolt"
+  ],
+  "roles": [
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Gengar",
+  "item": "Focus Sash",
+  "ability": "Cursed Body",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Shadow Ball",
+   "Sludge Bomb",
+   "Focus Blast",
+   "Destiny Bond"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Gengar",
+  "item": "Focus Sash",
+  "ability": "Cursed Body",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Shadow Ball",
+   "Sludge Bomb",
+   "Focus Blast",
+   "Destiny Bond"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Gengar",
+  "item": "Choice Specs",
+  "ability": "Cursed Body",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Shadow Ball",
+   "Sludge Bomb",
+   "Focus Blast",
+   "Destiny Bond"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Gengar",
+  "item": "Choice Specs",
+  "ability": "Cursed Body",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Shadow Ball",
+   "Sludge Bomb",
+   "Focus Blast",
+   "Destiny Bond"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Gengar",
+  "item": "Gengarite",
+  "ability": "Cursed Body",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Shadow Ball",
+   "Sludge Bomb",
+   "Focus Blast",
+   "Taunt"
+  ],
+  "roles": [
+   "mega",
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Alakazam",
+  "item": "Focus Sash",
+  "ability": "Magic Guard",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Psychic",
+   "Shadow Ball",
+   "Focus Blast",
+   "Encore"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Alakazam",
+  "item": "Focus Sash",
+  "ability": "Magic Guard",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Psychic",
+   "Shadow Ball",
+   "Focus Blast",
+   "Encore"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Alakazam",
+  "item": "Life Orb",
+  "ability": "Magic Guard",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Psychic",
+   "Shadow Ball",
+   "Focus Blast",
+   "Encore"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Alakazam",
+  "item": "Life Orb",
+  "ability": "Magic Guard",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Psychic",
+   "Shadow Ball",
+   "Focus Blast",
+   "Encore"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Gardevoir",
+  "item": "Choice Scarf",
+  "ability": "Trace",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Moonblast",
+   "Psychic",
+   "Mystical Fire",
+   "Trick"
+  ],
+  "roles": [
+   "speed",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Gardevoir",
+  "item": "Choice Scarf",
+  "ability": "Trace",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Moonblast",
+   "Psychic",
+   "Mystical Fire",
+   "Trick"
+  ],
+  "roles": [
+   "speed",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Gardevoir",
+  "item": "Choice Specs",
+  "ability": "Trace",
+  "nature": "Timid",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Moonblast",
+   "Psychic",
+   "Mystical Fire",
+   "Trick"
+  ],
+  "roles": [
+   "speed",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Gardevoir",
+  "item": "Choice Specs",
+  "ability": "Trace",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Moonblast",
+   "Psychic",
+   "Mystical Fire",
+   "Trick"
+  ],
+  "roles": [
+   "speed",
+   "support"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Mawile",
+  "item": "Mawilite",
+  "ability": "Intimidate",
+  "nature": "Adamant",
+  "evs": {
+   "hp": 32,
+   "atk": 32,
+   "spd": 2
+  },
+  "moves": [
+   "Play Rough",
+   "Iron Head",
+   "Sucker Punch",
+   "Swords Dance"
+  ],
+  "roles": [
+   "mega",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Kangaskhan",
+  "item": "Kangaskhanite",
+  "ability": "Scrappy",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 2,
+   "atk": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Fake Out",
+   "Double-Edge",
+   "Earthquake",
+   "Sucker Punch"
+  ],
+  "roles": [
+   "mega",
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Blastoise",
+  "item": "Blastoisinite",
+  "ability": "Torrent",
+  "nature": "Modest",
+  "evs": {
+   "hp": 2,
+   "spa": 32,
+   "spe": 32
+  },
+  "moves": [
+   "Water Pulse",
+   "Dark Pulse",
+   "Aura Sphere",
+   "Rapid Spin"
+  ],
+  "roles": [
+   "mega",
+   "removal",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "pluie"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Latias",
+  "item": "Leftovers",
+  "ability": "Levitate",
+  "nature": "Timid",
+  "evs": {
+   "hp": 32,
+   "def": 10,
+   "spe": 24
+  },
+  "moves": [
+   "Calm Mind",
+   "Stored Power",
+   "Recover",
+   "Aura Sphere"
+  ],
+  "roles": [
+   "sweeper",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Latias",
+  "item": "Sitrus Berry",
+  "ability": "Levitate",
+  "nature": "Timid",
+  "evs": {
+   "hp": 32,
+   "def": 10,
+   "spe": 24
+  },
+  "moves": [
+   "Calm Mind",
+   "Stored Power",
+   "Recover",
+   "Aura Sphere"
+  ],
+  "roles": [
+   "sweeper",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": true
+ },
+ {
+  "species": "Great Tusk",
+  "item": "Heavy-Duty Boots",
+  "ability": "Protosynthesis",
+  "nature": "Impish",
+  "evs": {
+   "hp": 252,
+   "def": 252,
+   "spd": 4
+  },
+  "moves": [
+   "Stealth Rock",
+   "Rapid Spin",
+   "Earthquake",
+   "Knock Off"
+  ],
+  "roles": [
+   "hazard",
+   "removal",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Great Tusk",
+  "item": "Leftovers",
+  "ability": "Protosynthesis",
+  "nature": "Impish",
+  "evs": {
+   "hp": 252,
+   "def": 252,
+   "spd": 4
+  },
+  "moves": [
+   "Stealth Rock",
+   "Rapid Spin",
+   "Earthquake",
+   "Knock Off"
+  ],
+  "roles": [
+   "hazard",
+   "removal",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Gholdengo",
+  "item": "Choice Scarf",
+  "ability": "Good as Gold",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Make It Rain",
+   "Shadow Ball",
+   "Focus Blast",
+   "Trick"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Gholdengo",
+  "item": "Air Balloon",
+  "ability": "Good as Gold",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Make It Rain",
+   "Shadow Ball",
+   "Focus Blast",
+   "Trick"
+  ],
+  "roles": [
+   "speed",
+   "breaker"
+  ],
+  "arch": [
+   "balance",
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Dragapult",
+  "item": "Choice Band",
+  "ability": "Infiltrator",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Dragon Darts",
+   "Phantom Force",
+   "U-turn",
+   "Sucker Punch"
+  ],
+  "roles": [
+   "speed",
+   "pivot"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Dragapult",
+  "item": "Choice Specs",
+  "ability": "Infiltrator",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Dragon Darts",
+   "Phantom Force",
+   "U-turn",
+   "Sucker Punch"
+  ],
+  "roles": [
+   "speed",
+   "pivot"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Iron Valiant",
+  "item": "Choice Specs",
+  "ability": "Quark Drive",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Moonblast",
+   "Aura Sphere",
+   "Shadow Ball",
+   "Trick"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Iron Valiant",
+  "item": "Choice Scarf",
+  "ability": "Quark Drive",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Moonblast",
+   "Aura Sphere",
+   "Shadow Ball",
+   "Trick"
+  ],
+  "roles": [
+   "breaker",
+   "speed"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Zamazenta",
+  "item": "Leftovers",
+  "ability": "Dauntless Shield",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 252,
+   "def": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Iron Defense",
+   "Body Press",
+   "Crunch",
+   "Rest"
+  ],
+  "roles": [
+   "wall",
+   "sweeper"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Zamazenta",
+  "item": "Rocky Helmet",
+  "ability": "Dauntless Shield",
+  "nature": "Jolly",
+  "evs": {
+   "hp": 252,
+   "def": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Iron Defense",
+   "Body Press",
+   "Crunch",
+   "Rest"
+  ],
+  "roles": [
+   "wall",
+   "sweeper"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Volcarona",
+  "item": "Heavy-Duty Boots",
+  "ability": "Flame Body",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Quiver Dance",
+   "Fiery Dance",
+   "Bug Buzz",
+   "Giga Drain"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "offense",
+   "soleil"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Volcarona",
+  "item": "Leftovers",
+  "ability": "Flame Body",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Quiver Dance",
+   "Fiery Dance",
+   "Bug Buzz",
+   "Giga Drain"
+  ],
+  "roles": [
+   "sweeper"
+  ],
+  "arch": [
+   "offense",
+   "soleil"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Serperior",
+  "item": "Leftovers",
+  "ability": "Contrary",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Leaf Storm",
+   "Glare",
+   "Substitute",
+   "Leech Seed"
+  ],
+  "roles": [
+   "support",
+   "sweeper"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Serperior",
+  "item": "Heavy-Duty Boots",
+  "ability": "Contrary",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Leaf Storm",
+   "Glare",
+   "Substitute",
+   "Leech Seed"
+  ],
+  "roles": [
+   "support",
+   "sweeper"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Landorus-Therian",
+  "item": "Rocky Helmet",
+  "ability": "Intimidate",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Earthquake",
+   "Stealth Rock",
+   "U-turn",
+   "Knock Off"
+  ],
+  "roles": [
+   "hazard",
+   "pivot",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Landorus-Therian",
+  "item": "Leftovers",
+  "ability": "Intimidate",
+  "nature": "Impish",
+  "evs": {
+   "hp": 248,
+   "def": 252,
+   "spd": 8
+  },
+  "moves": [
+   "Earthquake",
+   "Stealth Rock",
+   "U-turn",
+   "Knock Off"
+  ],
+  "roles": [
+   "hazard",
+   "pivot",
+   "wall"
+  ],
+  "arch": [
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Garganacl",
+  "item": "Leftovers",
+  "ability": "Purifying Salt",
+  "nature": "Careful",
+  "evs": {
+   "hp": 248,
+   "def": 8,
+   "spd": 252
+  },
+  "moves": [
+   "Salt Cure",
+   "Recover",
+   "Stealth Rock",
+   "Protect"
+  ],
+  "roles": [
+   "wall",
+   "hazard"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Garganacl",
+  "item": "Heavy-Duty Boots",
+  "ability": "Purifying Salt",
+  "nature": "Careful",
+  "evs": {
+   "hp": 248,
+   "def": 8,
+   "spd": 252
+  },
+  "moves": [
+   "Salt Cure",
+   "Recover",
+   "Stealth Rock",
+   "Protect"
+  ],
+  "roles": [
+   "wall",
+   "hazard"
+  ],
+  "arch": [
+   "stall",
+   "balance"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Ting-Lu",
+  "item": "Leftovers",
+  "ability": "Vessel of Ruin",
+  "nature": "Careful",
+  "evs": {
+   "hp": 248,
+   "def": 8,
+   "spd": 252
+  },
+  "moves": [
+   "Spikes",
+   "Earthquake",
+   "Ruination",
+   "Whirlwind"
+  ],
+  "roles": [
+   "hazard",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Ting-Lu",
+  "item": "Heavy-Duty Boots",
+  "ability": "Vessel of Ruin",
+  "nature": "Careful",
+  "evs": {
+   "hp": 248,
+   "def": 8,
+   "spd": 252
+  },
+  "moves": [
+   "Spikes",
+   "Earthquake",
+   "Ruination",
+   "Whirlwind"
+  ],
+  "roles": [
+   "hazard",
+   "wall"
+  ],
+  "arch": [
+   "balance",
+   "stall"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Ogerpon-Wellspring",
+  "item": "Wellspring Mask",
+  "ability": "Water Absorb",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Ivy Cudgel",
+   "Power Whip",
+   "U-turn",
+   "Swords Dance"
+  ],
+  "roles": [
+   "breaker",
+   "pivot"
+  ],
+  "arch": [
+   "balance",
+   "pluie"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Samurott-Hisui",
+  "item": "Focus Sash",
+  "ability": "Sharpness",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Ceaseless Edge",
+   "Razor Shell",
+   "Aqua Jet",
+   "Knock Off"
+  ],
+  "roles": [
+   "hazard",
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Samurott-Hisui",
+  "item": "Choice Band",
+  "ability": "Sharpness",
+  "nature": "Jolly",
+  "evs": {
+   "atk": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Ceaseless Edge",
+   "Razor Shell",
+   "Aqua Jet",
+   "Knock Off"
+  ],
+  "roles": [
+   "hazard",
+   "breaker"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Enamorus",
+  "item": "Choice Scarf",
+  "ability": "Contrary",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Moonblast",
+   "Earth Power",
+   "Mystical Fire",
+   "Healing Wish"
+  ],
+  "roles": [
+   "speed",
+   "support"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ },
+ {
+  "species": "Enamorus",
+  "item": "Choice Specs",
+  "ability": "Contrary",
+  "nature": "Timid",
+  "evs": {
+   "spa": 252,
+   "spd": 4,
+   "spe": 252
+  },
+  "moves": [
+   "Moonblast",
+   "Earth Power",
+   "Mystical Fire",
+   "Healing Wish"
+  ],
+  "roles": [
+   "speed",
+   "support"
+  ],
+  "arch": [
+   "offense"
+  ],
+  "champions": false
+ }
+]

@@ -216,8 +216,10 @@ class SurfacesTest(unittest.TestCase):
             self.assertIn('id="teamFormat"', html)
             self.assertTrue((ROOT / dossier / "team-forge.js").exists())
             js = (ROOT / dossier / "app.js").read_text("utf-8")
-            self.assertIn("TeamForge.genererTeam", js)
-            self.assertIn("TeamForge.analyserEquipe", js)
+            self.assertIn("genererTeam", js)
+            self.assertIn("FORMATS_GENERATEUR", js)
+            self.assertIn("analyserReplay", js)
+            self.assertIn("analyserEquipe", js)
 
     def test_app_bouton_generateur_et_selecteur(self):
         app = (ROOT / "src" / "showdown_registry_app.py").read_text("utf-8")

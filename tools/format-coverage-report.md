@@ -1,0 +1,431 @@
+# Couverture du générateur de teams — 2026-12-27
+
+Preuve : pour chaque format « couvert », une team générée par le même algorithme que le runtime a été acceptée par le vrai validateur d'équipe du serveur amont officiel (smogon/pokemon-showdown), seeds 42/7/1234.
+
+
+## Featured Tiers
+
+- [Gen 9] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 9] OU — couvert, légal prouvé (pool 1466 sets)
+- [Gen 9 Champions] OU — couvert, légal prouvé (pool 729 sets)
+- [Gen 9 Champions] National Dex — couvert, légal prouvé (pool 2499 sets)
+- [Gen 9] Doubles OU — couvert, légal prouvé (pool 1556 sets)
+- [Gen 9 Champions] Doubles OU — couvert, légal prouvé (pool 787 sets)
+- [Gen 9 Champions] VGC 2026 Reg M-D — couvert, légal prouvé (pool 794 sets)
+- [Gen 9 Champions] VGC 2026 Reg M-D (Bo3) — couvert, légal prouvé (pool 794 sets)
+- [Gen 9 Champions] BSS Reg M-D — couvert, légal prouvé (pool 794 sets)
+
+## S/V Singles
+
+- [Gen 9] Unrated Random Battle — aléatoire (pas de teambuilding)
+- [Gen 9] Free-For-All Random Battle — aléatoire (pas de teambuilding)
+- [Gen 9] Random Battle (Blitz) — aléatoire (pas de teambuilding)
+- [Gen 9] Multi Random Battle — aléatoire (pas de teambuilding)
+- [Gen 9] Ubers — couvert, légal prouvé (pool 1628 sets)
+- [Gen 9] UU — couvert, légal prouvé (pool 1363 sets)
+- [Gen 9] RU — couvert, légal prouvé (pool 1256 sets)
+- [Gen 9] NU — couvert, légal prouvé (pool 1124 sets)
+- [Gen 9] PU — couvert, légal prouvé (pool 1036 sets)
+- [Gen 9] LC — couvert, légal prouvé (pool 404 sets)
+- [Gen 9] Monotype — couvert, légal prouvé (pool 1522 sets)
+- [Gen 9] CAP — couvert, légal prouvé (pool 1541 sets)
+- [Gen 9] BSS Reg I — couvert, légal prouvé (pool 1615 sets)
+- [Gen 9] Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## S/V Doubles
+
+- [Gen 9] Random Doubles Battle — aléatoire (pas de teambuilding)
+- [Gen 9] Doubles Ubers — couvert, légal prouvé (pool 1643 sets)
+- [Gen 9] Doubles UU — couvert, légal prouvé (pool 1480 sets)
+- [Gen 9] Doubles LC — couvert, légal prouvé (pool 437 sets)
+- [Gen 9] Doubles Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## Champions
+
+- [Gen 9 Champions] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 9 Champions] UU — couvert, légal prouvé (pool 568 sets)
+- [Gen 9 Champions] Random Doubles Battle — aléatoire (pas de teambuilding)
+- [Gen 9 Champions] Roster Ranch Rumble — aléatoire (pas de teambuilding)
+- [Gen 9 Champions] Custom Game — couvert, légal prouvé (pool 3340 sets)
+- [Gen 9 Champions] Doubles Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## Draft
+
+- [Gen 9] Draft — couvert, légal prouvé (pool 1708 sets)
+- [Gen 9] 6v6 Doubles Draft — couvert, légal prouvé (pool 1720 sets)
+- [Gen 9] 4v4 Doubles Draft — couvert, légal prouvé (pool 1724 sets)
+- [Gen 9] NatDex Draft — couvert, légal prouvé (pool 2971 sets)
+- [Gen 9] NatDex 6v6 Doubles Draft — couvert, légal prouvé (pool 2984 sets)
+- [Gen 9] NatDex LC Draft — couvert, légal prouvé (pool 758 sets)
+- [Gen 9 Champions] Draft — couvert, légal prouvé (pool 792 sets)
+- [Gen 9 Champions] 4v4 Doubles Draft — couvert, légal prouvé (pool 794 sets)
+- [Gen 9 Champions] NatDex Draft — couvert, légal prouvé (pool 3010 sets)
+- [Gen 8] Draft — couvert, légal prouvé (pool 1481 sets)
+- [Gen 8] NatDex Draft — couvert, légal prouvé (pool 2334 sets)
+- [Gen 8] NatDex 4v4 Doubles Draft — couvert, légal prouvé (pool 2339 sets)
+- [Gen 7] Draft — couvert, légal prouvé (pool 1800 sets)
+- [Gen 6] Draft — couvert, légal prouvé (pool 1534 sets)
+- [Gen 5] Draft — couvert, légal prouvé (pool 1130 sets)
+- [Gen 4] Draft — couvert, légal prouvé (pool 503 sets)
+- [Gen 3] Draft — couvert, légal prouvé (pool 174 sets)
+
+## Ladder Spotlight
+
+- [Gen 9] 9 for 9 Random Battle — aléatoire (pas de teambuilding)
+- [Gen 9] Typemons — couvert, légal prouvé (pool 1683 sets)
+- [Gen 9] Camomons — couvert, légal prouvé (pool 1502 sets)
+- [Gen 9] National Dex Pokebilities AAA — couvert, légal prouvé (pool 2312 sets)
+- [Gen 9] NFE — couvert, légal prouvé (pool 516 sets)
+- [Gen 9] National Dex Ubers UU — couvert, légal prouvé (pool 2781 sets)
+- [Gen 9] Touhoumons Random Battle — aléatoire (pas de teambuilding)
+- [Gen 5] UU — couvert, légal prouvé (pool 991 sets)
+- [Gen 1] SU — couvert, légal prouvé (pool 34 sets)
+- [Gen 6] VGC 2016 — couvert, légal prouvé (pool 1301 sets)
+
+## Other Metagames
+
+- [Gen 9 Champions] Almost Any Ability — couvert, légal prouvé (pool 703 sets)
+- [Gen 9 Champions] Balanced Hackmons — couvert, légal prouvé (pool 788 sets)
+- [Gen 9 Champions] Godly Gift — couvert, légal prouvé (pool 758 sets)
+- [Gen 9 Champions] Mix and Mega — couvert, légal prouvé (pool 738 sets)
+- [Gen 9 Champions] STABmons — couvert, légal prouvé (pool 773 sets)
+- [Gen 9] Almost Any Ability — couvert, légal prouvé (pool 1398 sets)
+- [Gen 9] Balanced Hackmons — couvert, légal prouvé (pool 2253 sets)
+- [Gen 9] Godly Gift — couvert, légal prouvé (pool 1540 sets)
+- [Gen 9] Mix and Mega — couvert, légal prouvé (pool 1732 sets)
+- [Gen 9] Pokebilities AAA — couvert, légal prouvé (pool 1318 sets)
+- [Gen 9] Shared Power — couvert, légal prouvé (pool 1449 sets)
+- [Gen 9] STABmons — couvert, légal prouvé (pool 1581 sets)
+- [Gen 6] Pure Hackmons — couvert, légal prouvé (pool 1767 sets)
+
+## National Dex
+
+- [Gen 9] National Dex — couvert, légal prouvé (pool 2655 sets)
+- [Gen 9] National Dex Ubers — couvert, légal prouvé (pool 2875 sets)
+- [Gen 9] National Dex UU — couvert, légal prouvé (pool 2453 sets)
+- [Gen 9] National Dex RU — couvert, légal prouvé (pool 2296 sets)
+- [Gen 9] National Dex LC — couvert, légal prouvé (pool 649 sets)
+- [Gen 9] National Dex Doubles Ubers — couvert, légal prouvé (pool 2903 sets)
+- [Gen 9] National Dex Monotype — couvert, légal prouvé (pool 2641 sets)
+- [Gen 9] National Dex Doubles — couvert, légal prouvé (pool 2747 sets)
+- [Gen 9] National Dex 1v1 — couvert, légal prouvé (pool 2531 sets)
+- [Gen 9] National Dex 35 Pokes — couvert, légal prouvé (pool 85 sets)
+- [Gen 9] National Dex AG — couvert, légal prouvé (pool 2913 sets)
+- [Gen 9] National Dex AAA — couvert, légal prouvé (pool 2383 sets)
+- [Gen 9] National Dex BH — couvert, légal prouvé (pool 217 sets)
+- [Gen 9] National Dex Godly Gift — couvert, légal prouvé (pool 2718 sets)
+- [Gen 9] National Dex Monoletter — couvert, légal prouvé (pool 2657 sets)
+- [Gen 9] National Dex STABmons — couvert, légal prouvé (pool 2589 sets)
+- [Gen 8] National Dex — couvert, légal prouvé (pool 2095 sets)
+- [Gen 8] National Dex Ubers — couvert, légal prouvé (pool 2252 sets)
+- [Gen 8] National Dex UU — couvert, légal prouvé (pool 1905 sets)
+- [Gen 8] National Dex RU — couvert, légal prouvé (pool 1760 sets)
+- [Gen 8] National Dex Doubles — couvert, légal prouvé (pool 2177 sets)
+- [Gen 8] National Dex Monotype — couvert, légal prouvé (pool 2112 sets)
+- [Gen 8 DLC 1] National Dex AG — couvert, légal prouvé (pool 2152 sets)
+
+## Pet Mods
+
+- [Gen 9] Mix and Mega: Limited Supply Random Battle — aléatoire (pas de teambuilding)
+- [Gen 9] ChatBats — aléatoire (pas de teambuilding)
+- [Gen 9] Pet Mods's Halloween! — couvert, légal prouvé (pool 18 sets)
+- [Gen 9] Pet Mods's Halloween! Random Battle — aléatoire (pas de teambuilding)
+- [Gen 9] Touhoumons — couvert, légal prouvé (pool 187 sets)
+- [Gen 9] Touhoumons Doubles — couvert, légal prouvé (pool 187 sets)
+
+## Unofficial Metagames
+
+- [Gen 9] 1v1 — couvert, légal prouvé (pool 1416 sets)
+- [Gen 9] 2v2 Doubles — couvert, légal prouvé (pool 1473 sets)
+- [Gen 9 Champions] 4v4 Doubles UU — couvert, légal prouvé (pool 482 sets)
+- [Gen 9] Anything Goes — couvert, légal prouvé (pool 1649 sets)
+- [Gen 9] ZU — couvert, légal prouvé (pool 919 sets)
+- [Gen 9] Free-For-All — couvert, légal prouvé (pool 1475 sets)
+- [Gen 9] LC UU — couvert, légal prouvé (pool 373 sets)
+- [Gen 9] Monocolor — couvert, légal prouvé (pool 1499 sets)
+- [Gen 9] Statmons — couvert, légal prouvé (pool 1469 sets)
+- [Gen 9] Ubers UU — couvert, légal prouvé (pool 1581 sets)
+
+## Randomized Metas
+
+- [Gen 9] Random Roulette — aléatoire (pas de teambuilding)
+- [Gen 9] Super Staff Bros Ultimate — aléatoire (pas de teambuilding)
+- [Gen 9] Monotype Random Battle — aléatoire (pas de teambuilding)
+- [Gen 9] Random Battle (Shared Power, B12P6) — aléatoire (pas de teambuilding)
+- [Gen 9] Random Battle Mayhem — aléatoire (pas de teambuilding)
+- [Gen 9] Battle Factory — aléatoire (pas de teambuilding)
+- [Gen 9] 1v1 Factory — aléatoire (pas de teambuilding)
+- [Gen 9] BSS Factory — aléatoire (pas de teambuilding)
+- [Gen 9] Draft Factory — aléatoire (pas de teambuilding)
+- [Gen 9] Baby Random Battle — aléatoire (pas de teambuilding)
+- [Gen 9] Hackmons Cup — aléatoire (pas de teambuilding)
+- [Gen 9] Doubles Hackmons Cup — aléatoire (pas de teambuilding)
+- [Gen 9] Broken Cup — aléatoire (pas de teambuilding)
+- [Gen 9] Challenge Cup 1v1 — aléatoire (pas de teambuilding)
+- [Gen 9] Challenge Cup 2v2 — aléatoire (pas de teambuilding)
+- [Gen 9] Challenge Cup 6v6 — aléatoire (pas de teambuilding)
+- [Gen 9] Metronome Battle — couvert, légal prouvé (pool 15 sets)
+- [Gen 8] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 8] Free-For-All Random Battle — aléatoire (pas de teambuilding)
+- [Gen 8] Multi Random Battle — aléatoire (pas de teambuilding)
+- [Gen 8] Battle Factory — aléatoire (pas de teambuilding)
+- [Gen 8] BSS Factory — aléatoire (pas de teambuilding)
+- [Gen 8] Hackmons Cup — aléatoire (pas de teambuilding)
+- [Gen 8] CAP 1v1 — aléatoire (pas de teambuilding)
+- [Gen 8 BDSP] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 7] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 7] Battle Factory — aléatoire (pas de teambuilding)
+- [Gen 7] BSS Factory — aléatoire (pas de teambuilding)
+- [Gen 7] Hackmons Cup — aléatoire (pas de teambuilding)
+- [Gen 7 Let's Go] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 6] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 6] Battle Factory — aléatoire (pas de teambuilding)
+- [Gen 5] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 4] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 3] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 2] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 1] Random Battle — aléatoire (pas de teambuilding)
+- [Gen 1] Challenge Cup — aléatoire (pas de teambuilding)
+- [Gen 1] Hackmons Cup — aléatoire (pas de teambuilding)
+
+## Challengeable OMs
+
+- [Gen 9] 1-2 Switch — couvert, légal prouvé (pool 1570 sets)
+- [Gen 9] 350 Cup — couvert, légal prouvé (pool 1255 sets)
+- [Gen 9] Alphabet Cup — couvert, légal prouvé (pool 1509 sets)
+- [Gen 9] Bad 'n Boosted — couvert, légal prouvé (pool 1248 sets)
+- [Gen 9] Battlefields — couvert, légal prouvé (pool 1463 sets)
+- [Gen 9] Bio Mech Mons — couvert, légal prouvé (pool 1416 sets)
+- [Gen 9] Category Swap — couvert, légal prouvé (pool 1462 sets)
+- [Gen 9] Convergence — couvert, légal prouvé (pool 1425 sets)
+- [Gen 9] Cross Evolution — couvert, légal prouvé (pool 1578 sets)
+- [Gen 9] Fervent Impersonation — couvert, légal prouvé (pool 1437 sets)
+- [Gen 9] Flipped — couvert, légal prouvé (pool 1502 sets)
+- [Gen 9] Force of the Fallen — couvert, légal prouvé (pool 1454 sets)
+- [Gen 9] Foresighters — couvert, légal prouvé (pool 1445 sets)
+- [Gen 9] Formemons — couvert, légal prouvé (pool 1598 sets)
+- [Gen 9] Fortemons — couvert, légal prouvé (pool 1453 sets)
+- [Gen 9] Frantic Fusions — couvert, légal prouvé (pool 1387 sets)
+- [Gen 9] Full Potential — couvert, légal prouvé (pool 1312 sets)
+- [Gen 9] Inheritance — EXCLU : règles spéciales non modélisées par le générateur (validateur officiel : Dex is not defined)
+- [Gen 9] Inverse — couvert, légal prouvé (pool 1517 sets)
+- [Gen 9] Linked — couvert, légal prouvé (pool 1116 sets)
+- [Gen 9] Nature Swap — couvert, légal prouvé (pool 1498 sets)
+- [Gen 9] No Holds Barred! — couvert, légal prouvé (pool 1511 sets)
+- [Gen 9] Partners in Crime — couvert, légal prouvé (pool 1511 sets)
+- [Gen 9] Passive Aggressive — couvert, légal prouvé (pool 1505 sets)
+- [Gen 9] Pokebilities — couvert, légal prouvé (pool 1472 sets)
+- [Gen 9] Pokemoves — couvert, légal prouvé (pool 1503 sets)
+- [Gen 9] Pure Hackmons — couvert, légal prouvé (pool 2607 sets)
+- [Gen 9] Relay Race — couvert, légal prouvé (pool 1440 sets)
+- [Gen 9] Revelationmons — couvert, légal prouvé (pool 1475 sets)
+- [Gen 9] Sharing is Caring — couvert, légal prouvé (pool 1317 sets)
+- [Gen 9] Sketchmons — couvert, légal prouvé (pool 1643 sets)
+- [Gen 9] Tera Donation — couvert, légal prouvé (pool 1493 sets)
+- [Gen 9] Tera Override — couvert, légal prouvé (pool 1499 sets)
+- [Gen 9] The Card Game — couvert, légal prouvé (pool 1476 sets)
+- [Gen 9] The Loser's Game — couvert, légal prouvé (pool 1575 sets)
+- [Gen 9] Tier Shift — couvert, légal prouvé (pool 1568 sets)
+- [Gen 9] Trademarked — couvert, légal prouvé (pool 1510 sets)
+- [Gen 9] Triples — couvert, légal prouvé (pool 1563 sets)
+- [Gen 9] Type Split — couvert, légal prouvé (pool 1509 sets)
+- [Gen 9] VoltTurn Mayhem — couvert, légal prouvé (pool 1525 sets)
+- [Gen 7] Pure Hackmons — couvert, légal prouvé (pool 209 sets)
+
+## Temporary Tour Metas
+
+- [Gen 9] National Dex Mix and Mega — couvert, légal prouvé (pool 2853 sets)
+
+## Past Gens OU
+
+- [Gen 8] OU — couvert, légal prouvé (pool 1341 sets)
+- [Gen 7] OU — couvert, légal prouvé (pool 1660 sets)
+- [Gen 6] OU — couvert, légal prouvé (pool 1404 sets)
+- [Gen 5] OU — couvert, légal prouvé (pool 1051 sets)
+- [Gen 4] OU — couvert, légal prouvé (pool 466 sets)
+- [Gen 3] OU — couvert, légal prouvé (pool 172 sets)
+- [Gen 2] OU — couvert, légal prouvé (pool 78 sets)
+- [Gen 1] OU — couvert, légal prouvé (pool 50 sets)
+
+## Past Gens Doubles OU
+
+- [Gen 8] Doubles OU — couvert, légal prouvé (pool 1373 sets)
+- [Gen 7] Doubles OU — couvert, légal prouvé (pool 1705 sets)
+- [Gen 6] Doubles OU — couvert, légal prouvé (pool 1465 sets)
+- [Gen 5] Doubles OU — couvert, légal prouvé (pool 1098 sets)
+- [Gen 4] Doubles OU — couvert, légal prouvé (pool 471 sets)
+- [Gen 3] Doubles OU — couvert, légal prouvé (pool 180 sets)
+
+## Past VGC Regulations
+
+- [Gen 9 Champions] VGC 2026 Reg M-B — couvert, légal prouvé (pool 548 sets)
+- [Gen 9 Champions] VGC 2026 Reg M-B (Bo3) — couvert, légal prouvé (pool 548 sets)
+- [Gen 9] VGC 2025 Reg I — couvert, légal prouvé (pool 1615 sets)
+- [Gen 9] VGC 2024 Reg G — couvert, légal prouvé (pool 1615 sets)
+- [Gen 9] VGC 2023 Reg D — couvert, légal prouvé (pool 835 sets)
+- [Gen 9] VGC 2023 Reg C — couvert, légal prouvé (pool 680 sets)
+- [Gen 8] VGC 2022 — couvert, légal prouvé (pool 1102 sets)
+- [Gen 8] VGC 2021 — couvert, légal prouvé (pool 1066 sets)
+- [Gen 8] VGC 2020 — couvert, légal prouvé (pool 860 sets)
+- [Gen 7] VGC 2019 — couvert, légal prouvé (pool 1555 sets)
+- [Gen 7] VGC 2018 — couvert, légal prouvé (pool 1548 sets)
+- [Gen 7] VGC 2017 — couvert, légal prouvé (pool 325 sets)
+- [Gen 6] VGC 2015 — couvert, légal prouvé (pool 1299 sets)
+- [Gen 6] VGC 2014 — couvert, légal prouvé (pool 599 sets)
+- [Gen 5] VGC 2013 — couvert, légal prouvé (pool 1082 sets)
+- [Gen 5] VGC 2012 — couvert, légal prouvé (pool 875 sets)
+- [Gen 5] VGC 2011 — couvert, légal prouvé (pool 104 sets)
+- [Gen 4] VGC 2010 — couvert, légal prouvé (pool 486 sets)
+- [Gen 4] VGC 2009 — couvert, légal prouvé (pool 440 sets)
+
+## Sw/Sh Singles
+
+- [Gen 8] Ubers — couvert, légal prouvé (pool 1423 sets)
+- [Gen 8] UU — couvert, légal prouvé (pool 1239 sets)
+- [Gen 8] RU — couvert, légal prouvé (pool 1142 sets)
+- [Gen 8] NU — couvert, légal prouvé (pool 1011 sets)
+- [Gen 8] PU — couvert, légal prouvé (pool 903 sets)
+- [Gen 8] LC — couvert, légal prouvé (pool 386 sets)
+- [Gen 8] Monotype — couvert, légal prouvé (pool 1350 sets)
+- [Gen 8] 1v1 — couvert, légal prouvé (pool 1269 sets)
+- [Gen 8] Anything Goes — couvert, légal prouvé (pool 1444 sets)
+- [Gen 8] ZU — couvert, légal prouvé (pool 790 sets)
+- [Gen 8] CAP — couvert, légal prouvé (pool 1389 sets)
+- [Gen 8] Battle Stadium Singles — couvert, légal prouvé (pool 1102 sets)
+- [Gen 8 BDSP] OU — couvert, légal prouvé (pool 500 sets)
+- [Gen 8 BDSP] Ubers — couvert, légal prouvé (pool 554 sets)
+- [Gen 8] Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## Sw/Sh Doubles
+
+- [Gen 8] Doubles Ubers — couvert, légal prouvé (pool 1441 sets)
+- [Gen 8] Doubles UU — couvert, légal prouvé (pool 1301 sets)
+- [Gen 8 BDSP] Doubles OU — couvert, légal prouvé (pool 519 sets)
+- [Gen 8 BDSP] Battle Festival Doubles — couvert, légal prouvé (pool 515 sets)
+- [Gen 8] Doubles Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## US/UM Singles
+
+- [Gen 7] Ubers — couvert, légal prouvé (pool 1765 sets)
+- [Gen 7] UU — couvert, légal prouvé (pool 1533 sets)
+- [Gen 7] RU — couvert, légal prouvé (pool 1397 sets)
+- [Gen 7] NU — couvert, légal prouvé (pool 1278 sets)
+- [Gen 7] PU — couvert, légal prouvé (pool 1144 sets)
+- [Gen 7] LC — couvert, légal prouvé (pool 541 sets)
+- [Gen 7] Monotype — couvert, légal prouvé (pool 1657 sets)
+- [Gen 7] 1v1 — couvert, légal prouvé (pool 1578 sets)
+- [Gen 7] Anything Goes — couvert, légal prouvé (pool 1784 sets)
+- [Gen 7] ZU — couvert, légal prouvé (pool 1014 sets)
+- [Gen 7] CAP — couvert, légal prouvé (pool 1686 sets)
+- [Gen 7] Battle Spot Singles — couvert, légal prouvé (pool 1569 sets)
+- [Gen 7 Let's Go] OU — couvert, légal prouvé (pool 79 sets)
+- [Gen 7] Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## US/UM Doubles
+
+- [Gen 7] Doubles UU — couvert, légal prouvé (pool 1631 sets)
+- [Gen 7] Battle Spot Doubles — couvert, légal prouvé (pool 1569 sets)
+- [Gen 7 Let's Go] Doubles OU — couvert, légal prouvé (pool 80 sets)
+- [Gen 7] Doubles Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## OR/AS Singles
+
+- [Gen 6] Ubers — couvert, légal prouvé (pool 1514 sets)
+- [Gen 6] UU — couvert, légal prouvé (pool 1281 sets)
+- [Gen 6] RU — couvert, légal prouvé (pool 1143 sets)
+- [Gen 6] NU — couvert, légal prouvé (pool 1051 sets)
+- [Gen 6] PU — couvert, légal prouvé (pool 918 sets)
+- [Gen 6] LC — couvert, légal prouvé (pool 497 sets)
+- [Gen 6] Monotype — couvert, légal prouvé (pool 1401 sets)
+- [Gen 6] 1v1 — couvert, légal prouvé (pool 1353 sets)
+- [Gen 6] Anything Goes — couvert, légal prouvé (pool 1529 sets)
+- [Gen 6] ZU — couvert, légal prouvé (pool 775 sets)
+- [Gen 6] CAP — couvert, légal prouvé (pool 1418 sets)
+- [Gen 6] Battle Spot Singles — couvert, légal prouvé (pool 1299 sets)
+- [Gen 6] Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## OR/AS Doubles/Triples
+
+- [Gen 6] Battle Spot Doubles — couvert, légal prouvé (pool 1299 sets)
+- [Gen 6] Doubles Custom Game — couvert, légal prouvé (pool 3340 sets)
+- [Gen 6] Battle Spot Triples — couvert, légal prouvé (pool 1299 sets)
+- [Gen 6] Triples Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## B2/W2 Singles
+
+- [Gen 5] Ubers — couvert, légal prouvé (pool 1155 sets)
+- [Gen 5] RU — couvert, légal prouvé (pool 902 sets)
+- [Gen 5] NU — couvert, légal prouvé (pool 846 sets)
+- [Gen 5] PU — couvert, légal prouvé (pool 729 sets)
+- [Gen 5] Monotype — couvert, légal prouvé (pool 1053 sets)
+- [Gen 5] LC — couvert, légal prouvé (pool 421 sets)
+- [Gen 5] 1v1 — couvert, légal prouvé (pool 1015 sets)
+- [Gen 5] CAP — couvert, légal prouvé (pool 1058 sets)
+- [Gen 5] ZU — couvert, légal prouvé (pool 629 sets)
+- [Gen 5] GBU Singles — couvert, légal prouvé (pool 1082 sets)
+- [Gen 5] BW1 OU — couvert, légal prouvé (pool 885 sets)
+- [Gen 5] Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## B2/W2 Doubles
+
+- [Gen 5] Doubles Custom Game — couvert, légal prouvé (pool 3340 sets)
+- [Gen 5] Triples Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## DPP Singles
+
+- [Gen 4] Ubers — couvert, légal prouvé (pool 507 sets)
+- [Gen 4] UU — couvert, légal prouvé (pool 426 sets)
+- [Gen 4] NU — couvert, légal prouvé (pool 408 sets)
+- [Gen 4] LC — couvert, légal prouvé (pool 228 sets)
+- [Gen 4] Anything Goes — couvert, légal prouvé (pool 507 sets)
+- [Gen 4] 1v1 — couvert, légal prouvé (pool 445 sets)
+- [Gen 4] CAP — couvert, légal prouvé (pool 470 sets)
+- [Gen 4] PU — couvert, légal prouvé (pool 382 sets)
+- [Gen 4] ZU — couvert, légal prouvé (pool 358 sets)
+- [Gen 4] Platinum OU — couvert, légal prouvé (pool 454 sets)
+- [Gen 4] Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## DPP Doubles
+
+- [Gen 4] Doubles Custom Game — couvert, légal prouvé (pool 3340 sets)
+
+## Past Generations
+
+- [Gen 3] Ubers — couvert, légal prouvé (pool 175 sets)
+- [Gen 3] RU — couvert, légal prouvé (pool 166 sets)
+- [Gen 3] UU — couvert, légal prouvé (pool 168 sets)
+- [Gen 3] NU — couvert, légal prouvé (pool 169 sets)
+- [Gen 3] PU — couvert, légal prouvé (pool 163 sets)
+- [Gen 3] 1v1 — couvert, légal prouvé (pool 175 sets)
+- [Gen 3] UUBL — couvert, légal prouvé (pool 174 sets)
+- [Gen 3] ZU — couvert, légal prouvé (pool 141 sets)
+- [Gen 3] LC — couvert, légal prouvé (pool 109 sets)
+- [Gen 3] FRLG OU — couvert, légal prouvé (pool 81 sets)
+- [Gen 3] ADV 200 — couvert, légal prouvé (pool 66 sets)
+- [Gen 3] ADV 200 Doubles — couvert, légal prouvé (pool 66 sets)
+- [Gen 3] Orre Colosseum — couvert, légal prouvé (pool 181 sets)
+- [Gen 3] Hoenn Stadium — couvert, légal prouvé (pool 179 sets)
+- [Gen 3] Custom Game — couvert, légal prouvé (pool 3340 sets)
+- [Gen 3] Doubles Custom Game — couvert, légal prouvé (pool 3340 sets)
+- [Gen 2] Ubers — couvert, légal prouvé (pool 78 sets)
+- [Gen 2] UU — couvert, légal prouvé (pool 75 sets)
+- [Gen 2] NU — couvert, légal prouvé (pool 73 sets)
+- [Gen 2] PU — couvert, légal prouvé (pool 61 sets)
+- [Gen 2] 1v1 — couvert, légal prouvé (pool 72 sets)
+- [Gen 2] ZU — couvert, légal prouvé (pool 50 sets)
+- [Gen 2] NC 2000 — couvert, légal prouvé (pool 75 sets)
+- [Gen 2] Stadium OU — couvert, légal prouvé (pool 78 sets)
+- [Gen 2] Custom Game — couvert, légal prouvé (pool 3340 sets)
+- [Gen 1] Ubers — couvert, légal prouvé (pool 50 sets)
+- [Gen 1] UU — couvert, légal prouvé (pool 48 sets)
+- [Gen 1] NU — couvert, légal prouvé (pool 46 sets)
+- [Gen 1] PU — couvert, légal prouvé (pool 41 sets)
+- [Gen 1] ZU — couvert, légal prouvé (pool 35 sets)
+- [Gen 1] LC — couvert, légal prouvé (pool 26 sets)
+- [Gen 1] 1v1 — couvert, légal prouvé (pool 46 sets)
+- [Gen 1] NC 1997 — couvert, légal prouvé (pool 49 sets)
+- [Gen 1] Japanese OU — couvert, légal prouvé (pool 50 sets)
+- [Gen 1] Stadium OU — couvert, légal prouvé (pool 51 sets)
+- [Gen 1] Stadium Rentals — couvert, légal prouvé (pool 429 sets)
+- [Gen 1] Tradebacks OU — couvert, légal prouvé (pool 53 sets)
+- [Gen 1] Custom Game — couvert, légal prouvé (pool 3340 sets)

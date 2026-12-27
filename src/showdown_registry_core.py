@@ -251,13 +251,27 @@ def analyser_paste(texte, gen=9, format="auto"):
 
 
 
+def lister_formats_generateur():
+    """Liste complète des formats du serveur principal pour le
+    générateur (id, nom, section, type team/random/exclu + raison),
+    depuis les données embarquées validées par le validateur amont.
+    Hors-ligne, aucun réseau."""
+    resultat, obstacle = _pont_node("team-generator.mjs",
+                                    {"listeFormats": True})
+    if obstacle:
+        return {"formats": [], "obstacle": obstacle}
+    return resultat
+
+
 def generer_team(format="champions", archetype="aleatoire", inclure=None,
                  exclure_especes=None, exclure_types=None, mega="auto",
                  seed=None):
-    """Générateur de teams : aléatoire ou critères imposés (format
-    Champions BSS Reg M-D ou Gen 9 OU, archétype, Pokémon imposés/exclus,
-    types exclus, Méga requise/interdite/imposée). Team légale dans le
-    format, notée par l'analyseur d'équipe. Moteur : team-generator.mjs."""
+    """Générateur de teams : aléatoire ou critères imposés, dans
+    n'importe quel format teambuilding du serveur principal (id
+    Showdown, ex. gen9ou, gen9uu, gen9championsvgc2026regmd ; alias
+    champions/gen9ou conservés). Sets validés un par un contre le
+    format par le validateur officiel amont, team auto-validée et
+    notée par l'analyseur. Moteur : team-generator.mjs."""
     criteres = {"format": format, "archetype": archetype,
                 "inclure": inclure or [],
                 "exclureEspeces": exclure_especes or [],
@@ -266,16 +280,49 @@ def generer_team(format="champions", archetype="aleatoire", inclure=None,
         criteres["seed"] = seed
     resultat, obstacle = _pont_node("team-generator.mjs", criteres)
     if obstacle:
-        return {"resume": "Générateur indisponible : " + str(obstacle),
-                "paste": "", "controles": []}
-    lignes = ["Team générée — " + resultat.get("format", "") + " / " +
-              resultat.get("archetype", ""), "",
+        # Refus métier (format aléatoire/exclu, critère impossible) :
+        # message clair, pas une panne déguisée.
+        return {"resume": "Génération impossible : " + str(obstacle),
+                "paste": "", "controles": [], "erreur": str(obstacle)}
+    lignes = ["Team générée — " +
+              (resultat.get("formatNom") or resultat.get("format", "")) +
+              " / " + resultat.get("archetype", ""), "",
               resultat.get("paste", ""), "",
               "Contrôles de légalité : " +
               " ; ".join(resultat.get("controles", [])), "",
               resultat.get("resume_analyse", "")]
     resultat["resume"] = "\n".join(lignes)
     return resultat
+
+
+def analyser_replay_teams(contenu):
+    """Extrait les deux teams d'un replay (HTML ou log brut) avec,
+    par champ, connu (prouvé par le log) vs inconnu. Un replay ne
+    contient pas les sets complets, sauf team sheet ouverte.
+    Moteur : replay-teams.mjs, 100 % local."""
+    resultat, obstacle = _pont_node("replay-teams.mjs",
+                                    {"contenu": contenu or "",
+                                     "analyser": 1})
+    if obstacle:
+        return {"erreur": str(obstacle),
+                "resume": "Extraction impossible : " + str(obstacle)}
+    return resultat
+
+
+def extraire_team_replay(contenu, camp="p1", choix_par_mon=None):
+    """Team extraite + complétion guidée (rôle/style par Pokémon,
+    champs complétés marqués inférés) -> paste + TXT annoté.
+    N'écrit rien sur le disque : l'appelant confirme l'emplacement
+    avant toute écriture."""
+    resultat, obstacle = _pont_node(
+        "replay-teams.mjs",
+        {"contenu": contenu or "", "camp": camp,
+         "choixParMon": choix_par_mon or {}})
+    if obstacle:
+        return {"erreur": str(obstacle),
+                "resume": "Extraction impossible : " + str(obstacle)}
+    return resultat
+
 
 def analyser_saisie_pseudos(texte):
     """Parse usernames entered one by one, comma-separated, or one per line.

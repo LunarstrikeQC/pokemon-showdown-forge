@@ -263,38 +263,434 @@ if(shareBtn)shareBtn.addEventListener('click',async()=>{
   }catch(e){if(e.name==='AbortError')finishExport(false);}
 });
 
-// --- Équipe : analyseur (détection Champions/classique + forçage) et
-// générateur de teams, même moteur que l'application bureau
-// (team-forge.js, généré depuis src/team-analysis.mjs + team-generator.mjs).
+// --- Équipe : analyseur (détection Champions/classique + forçage),
+// générateur de teams tous formats du serveur principal et extraction
+// de team depuis un replay, même moteur que l'application bureau
+// (team-forge.js, généré depuis src/team-analysis.mjs,
+// src/format-data.mjs, src/team-generator.mjs et src/replay-teams.mjs).
 (function(){
   const out=$('teamResult'); if(!out) return;
+  const TF=window.TeamForge||null;
   const liste=id=>$(id).value.split(',').map(x=>x.trim()).filter(Boolean);
+  const messageMoteur='Moteur d\'équipe indisponible (team-forge.js non chargé) : recharge la page. / Team engine unavailable (team-forge.js not loaded): reload the page.';
   function analyser(){
     const txt=$('teamPaste').value.trim();
     if(!txt){out.textContent='Colle une équipe d\'abord, ou génère-en une. / Paste a team first, or generate one.';return;}
+    if(!TF){out.textContent=messageMoteur;return;}
     try{
-      const sets=window.TeamForge.parsePaste(txt);
+      const sets=TF.parsePaste(txt);
       if(!sets.length){out.textContent='Aucun Pokémon reconnu : un bloc par Pokémon, séparés par une ligne vide. / No Pokémon recognized.';return;}
-      out.textContent=window.TeamForge.analyserEquipe(sets,9,{format:$('teamFormat').value}).resume;
-    }catch(e){out.textContent='Analyse impossible / Analysis failed : '+String(e.message||e).split('\n')[0];}
+      out.textContent=TF.analyserEquipe(sets,9,{format:$('teamFormat').value}).resume;
+    }catch(e){out.textContent='Analyse impossible / Analysis failed : '+String(e.message||e);}
   }
   $('analyzeTeam').addEventListener('click',analyser);
-  $('generateTeam').addEventListener('click',()=>{
-    try{
-      const r=window.TeamForge.genererTeam({
-        format:$('genFormat').value, archetype:$('genArch').value,
-        mega:$('genMega').value, inclure:liste('genInclude'),
-        exclureEspeces:liste('genExclude'), exclureTypes:liste('genTypes')});
-      $('teamPaste').value=r.paste;
-      $('teamFormat').value=r.format==='champions'?'champions':'classique';
-      out.textContent='Team générée — '+r.format+' / '+r.archetype+'\n\n'+r.paste+
-        '\n\nContrôles de légalité : '+r.controles.join(' ; ')+'\n\n'+r.analyse.resume;
-    }catch(e){out.textContent='Génération impossible / Generation failed : '+String(e.message||e).split('\n')[0];}
-  });
   $('analyzeGenerated').addEventListener('click',analyser);
   $('copyTeam').addEventListener('click',async()=>{
     const txt=$('teamPaste').value.trim(); if(!txt)return;
     try{await navigator.clipboard.writeText(txt);out.textContent='Paste copié. / Paste copied.\n\n'+txt;}
     catch{$('teamPaste').select();document.execCommand('copy');}
+  });
+
+  // --- Générateur : sélecteur de format rempli depuis le catalogue
+  // embarqué (tous les formats du serveur principal), groupé par
+  // section ; formats aléatoires / non couverts grisés avec la raison.
+  const formatsGen=(TF&&TF.FORMATS_GENERATEUR)||[];
+  const formatParId=new Map(formatsGen.map(f=>[f.id,f]));
+  const selFormat=$('genFormat'),rechercheFormat=$('genFormatSearch'),
+    infoFormat=$('genFormatInfo');
+  const FORMAT_DEFAUT='gen9championsbssregmd';
+  let derniersComptes=null;
+  const normaliser=s=>String(s||'').toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'');
+  const libelleFormat=f=>f.nom+' ('+f.id+')'+
+    (f.type!=='team'&&f.raison?' — '+f.raison:'');
+  function majInfoFormat(){
+    if(!infoFormat)return;
+    if(!formatsGen.length){infoFormat.textContent=messageMoteur;return;}
+    const f=formatParId.get(selFormat?selFormat.value:'');
+    let txt=f?f.nom+' ('+f.id+') · '+f.section+' · '+(f.gameType||'')+
+      ' · team de / team of '+f.taille+
+      (f.niveau?' · niveau / level '+f.niveau:'')+
+      ' · pool : '+f.pool+' sets légaux / legal sets':'';
+    if(derniersComptes&&rechercheFormat&&rechercheFormat.value.trim())
+      txt+=(txt?' — ':'')+derniersComptes.affiches+
+        ' format(s) affiché(s) / shown, '+derniersComptes.generables+
+        ' générable(s) / generatable';
+    infoFormat.textContent=txt;
+  }
+  function remplirFormats(){
+    if(!selFormat||!formatsGen.length){majInfoFormat();return;}
+    let selection=selFormat.value;
+    if(!formatParId.has(selection)||
+        formatParId.get(selection).type!=='team')
+      selection=formatParId.has(FORMAT_DEFAUT)?FORMAT_DEFAUT:
+        ((formatsGen.find(f=>f.type==='team')||{}).id||selection);
+    const termes=normaliser(rechercheFormat?rechercheFormat.value:'')
+      .trim().split(/\s+/).filter(Boolean);
+    const correspond=f=>{
+      const cible=normaliser(f.nom+' '+f.id);
+      return termes.every(t=>cible.includes(t));
+    };
+    // La sélection courante reste toujours dans la liste, même si la
+    // recherche l'exclut : filtrer ne change jamais le format choisi.
+    const visibles=formatsGen.filter(f=>
+      correspond(f)||f.id===selection);
+    let html='',sectionCourante=null,generables=0;
+    for(const f of visibles){
+      if(f.section!==sectionCourante){
+        if(sectionCourante!==null)html+='</optgroup>';
+        sectionCourante=f.section;
+        html+='<optgroup label="'+esc(sectionCourante||'Formats')+'">';
+      }
+      const desactive=f.type!=='team';
+      if(!desactive)generables++;
+      html+='<option value="'+esc(f.id)+'"'+(desactive?' disabled':'')+
+        (f.id===selection?' selected':'')+' title="'+
+        esc(libelleFormat(f))+'">'+esc(libelleFormat(f))+'</option>';
+    }
+    if(sectionCourante!==null)html+='</optgroup>';
+    if(!visibles.length)
+      html='<option value="" disabled>Aucun format / No format matches</option>';
+    selFormat.innerHTML=html;
+    selFormat.value=selection;
+    derniersComptes={affiches:visibles.length,generables};
+    majInfoFormat();
+  }
+  if(selFormat){
+    remplirFormats();
+    selFormat.addEventListener('change',majInfoFormat);
+  }
+  if(rechercheFormat)
+    rechercheFormat.addEventListener('input',remplirFormats);
+  $('generateTeam').addEventListener('click',()=>{
+    if(!TF){out.textContent=messageMoteur;return;}
+    const formatId=selFormat?selFormat.value:'';
+    if(!formatId){
+      out.textContent='Choisis un format générable d\'abord. / Pick a generatable format first.';
+      return;
+    }
+    try{
+      const r=TF.genererTeam({
+        format:formatId, archetype:$('genArch').value,
+        mega:$('genMega').value, inclure:liste('genInclude'),
+        exclureEspeces:liste('genExclude'), exclureTypes:liste('genTypes')});
+      $('teamPaste').value=r.paste;
+      if(r.formatAnalyse==='champions'||r.formatAnalyse==='classique')
+        $('teamFormat').value=r.formatAnalyse;
+      out.textContent='Team générée / Generated team — '+r.formatNom+
+        ' ('+r.format+') / '+r.archetype+'\n\n'+r.paste+
+        '\n\nContrôles de légalité / Legality checks :\n- '+
+        r.controles.join('\n- ')+
+        '\n\nVerdict : '+(r.analyse.verdict||'')+
+        '\n\n'+r.analyse.resume;
+    }catch(e){
+      out.textContent='Génération impossible / Generation failed : '+
+        String(e.message||e);
+    }
+  });
+
+  // --- Extraction de team depuis un replay : fichier HTML/log
+  // téléversé ou URL publique lue directement (son .log, jamais de
+  // relais tiers ni de cache), complétion guidée rôle/style par
+  // Pokémon, export TXT annoté connu vs inféré.
+  const statutReplay=$('replayExtractStatus'),zoneReplay=$('replayTeams'),
+    resultatReplay=$('replayResult');
+  const ROLES=(TF&&TF.ROLES_COMPLETION)||
+    ['auto','sweeper','wall','support','pivot','breaker','speed'];
+  const STYLES=(TF&&TF.STYLES_COMPLETION)||
+    ['auto','offensif','defensif','vitesse'];
+  const LIBELLES={auto:'Auto',sweeper:'Sweeper',wall:'Mur / Wall',
+    support:'Support',pivot:'Pivot',breaker:'Breaker',
+    speed:'Vitesse / Speed',offensif:'Offensif / Offensive',
+    defensif:'Défensif / Defensive',vitesse:'Vitesse / Speed'};
+  let replayCourant=null; // {analyse, choix:{p1:[{role,style}],p2:[...]}}
+  const campsChoisis=()=>{
+    const v=$('replayCamp')?$('replayCamp').value:'both';
+    return v==='p1'||v==='p2'?[v]:['p1','p2'];
+  };
+  const optionsChoix=(valeurs,actuel)=>valeurs.map(v=>
+    '<option value="'+esc(v)+'"'+(v===actuel?' selected':'')+'>'+
+    esc(LIBELLES[v]||v)+'</option>').join('');
+  function connusMon(mon){
+    const c=[];
+    if(mon.complet)
+      c.push('set complet (team sheet ouverte) / full set (open team sheet)');
+    if(mon.movesConnus&&mon.movesConnus.length)
+      c.push('capacités utilisées / moves used : '+mon.movesConnus.join(', '));
+    if(mon.itemConnu)
+      c.push('objet révélé / item revealed : '+mon.itemConnu);
+    if(mon.abilityConnu)
+      c.push('talent révélé / ability revealed : '+mon.abilityConnu);
+    if(mon.teraConnu)
+      c.push('Tera utilisé / Tera used : '+mon.teraConnu);
+    if(mon.megaForme)
+      c.push('Méga-forme / Mega form : '+mon.megaForme);
+    if(mon.niveau)c.push('niveau / level : '+mon.niveau);
+    return c;
+  }
+  function rendreReplay(){
+    if(!zoneReplay)return;
+    if(!replayCourant){zoneReplay.innerHTML='';return;}
+    const a=replayCourant.analyse;
+    let html='';
+    for(const camp of campsChoisis()){
+      const joueur=a.joueurs[camp];
+      html+='<div class="replayCamp"><h4>'+camp.toUpperCase()+' — '+
+        esc(joueur.nom||camp)+(joueur.gagne?' 🏆':'')+'</h4>';
+      if(!joueur.team.length)
+        html+='<p class="help">Aucun Pokémon révélé pour ce joueur dans le log. / No Pokémon revealed for this player in the log.</p>';
+      joueur.team.forEach((mon,i)=>{
+        const choix=replayCourant.choix[camp][i]||{role:'auto',style:'auto'};
+        const connus=connusMon(mon);
+        html+='<div class="replayMon"><strong>'+esc(mon.espece)+'</strong>'+
+          (mon.surnom&&mon.surnom!==mon.espece?
+            ' <span class="help">« '+esc(mon.surnom)+' »</span>':'')+
+          (mon.genre?' <span class="help">('+esc(mon.genre)+')</span>':'')+
+          '<p class="help">Connu / Known : '+
+          (connus.length?esc(connus.join(' · ')):
+            'espèce seulement / species only')+
+          (mon.complet?'':'<br>Inconnu / Unknown : EVs, nature, capacités jamais utilisées, objet/talent jamais révélés — complétés ci-dessous et marqués inférés. / EVs, nature, never-used moves, never-revealed item/ability — completed below and marked inferred.')+
+          '</p><div class="row"><label>Rôle / Role'+
+          '<select data-replay-choix="role" data-camp="'+camp+
+          '" data-index="'+i+'">'+optionsChoix(ROLES,choix.role)+
+          '</select></label><label>Style'+
+          '<select data-replay-choix="style" data-camp="'+camp+
+          '" data-index="'+i+'">'+optionsChoix(STYLES,choix.style)+
+          '</select></label></div></div>';
+      });
+      if(joueur.team.length)
+        html+='<div class="row"><button data-replay-action="export" data-camp="'+camp+'">Exporter TXT '+camp+' / Export TXT '+camp+'</button>'+
+          '<button data-replay-action="send" data-camp="'+camp+'">Envoyer le paste '+camp+' vers l\'analyse / Send '+camp+' paste to analyzer</button></div>';
+      html+='</div>';
+    }
+    zoneReplay.innerHTML=html;
+  }
+  function completer(camp){
+    const choixParMon={};
+    replayCourant.choix[camp].forEach((c,i)=>{choixParMon[i]=c;});
+    return TF.completerTeam(replayCourant.analyse.joueurs[camp].team,
+      replayCourant.analyse.formatId,choixParMon);
+  }
+  function previsualiser(){
+    if(!replayCourant||!resultatReplay)return;
+    try{
+      const a=replayCourant.analyse;
+      const blocs=campsChoisis()
+        .filter(c=>a.joueurs[c].team.length)
+        .map(camp=>{
+          const completion=completer(camp);
+          let txt=TF.exporterTxt(a,camp,completion);
+          if(!completion.poolValide)
+            txt+='\n⚠ Format non reconnu ou pool non validé pour ce format : complétion indicative, à vérifier avant de jouer. / Unrecognized format or unvalidated pool for this format: indicative completion, check before playing.\n';
+          return txt;
+        });
+      resultatReplay.textContent=blocs.length?
+        blocs.join('\n'+'='.repeat(60)+'\n\n'):
+        'Aucune team à compléter. / No team to complete.';
+    }catch(e){
+      resultatReplay.textContent='Complétion impossible / Completion failed : '+
+        String(e.message||e);
+    }
+  }
+  function chargerReplay(contenu,source){
+    if(!TF||!TF.analyserReplay){
+      if(statutReplay)statutReplay.textContent=messageMoteur;
+      return;
+    }
+    try{
+      const a=TF.analyserReplay(contenu);
+      replayCourant={analyse:a,choix:{
+        p1:a.joueurs.p1.team.map(()=>({role:'auto',style:'auto'})),
+        p2:a.joueurs.p2.team.map(()=>({role:'auto',style:'auto'}))}};
+      const avertissement=a.openTeamSheet?
+        'Team sheet ouverte : sets complets prouvés par le log. / Open team sheet: full sets proven by the log.':
+        '⚠ Un replay ne contient pas les sets complets : connu = prouvé par le log, le reste sera inféré/choisi et étiqueté comme tel. / A replay does not contain the full sets: known = proven by the log, the rest will be inferred/chosen and labelled as such.';
+      if(statutReplay)statutReplay.textContent=
+        'Replay chargé / Replay loaded ('+source+') : '+
+        (a.formatNom||'format inconnu / unknown format')+
+        (a.formatId?' ('+a.formatId+')':'')+
+        (a.formatConnu?'':' — format non reconnu dans le catalogue / format not in the catalog')+
+        ' · '+(a.joueurs.p1.nom||'p1')+' vs '+(a.joueurs.p2.nom||'p2')+
+        (a.vainqueur?' · vainqueur / winner : '+a.vainqueur:'')+
+        (a.tours?' · '+a.tours+' tours / turns':'')+
+        '\n'+avertissement;
+      rendreReplay();
+      previsualiser();
+    }catch(e){
+      replayCourant=null;
+      rendreReplay();
+      if(resultatReplay)resultatReplay.textContent='';
+      if(statutReplay)statutReplay.textContent=
+        'Extraction impossible / Extraction failed : '+
+        String(e.message||e);
+    }
+  }
+  const inputFichier=$('replayFile');
+  if(inputFichier)inputFichier.addEventListener('change',async()=>{
+    const fichier=inputFichier.files&&inputFichier.files[0];
+    if(!fichier)return;
+    if(fichier.size>25*1024*1024){
+      if(statutReplay)statutReplay.textContent=
+        'Fichier trop gros (25 Mo max) : un replay HTML fait normalement quelques centaines de Ko. / File too large (25 MB max): a replay HTML is normally a few hundred KB.';
+      return;
+    }
+    if(statutReplay)
+      statutReplay.textContent='Lecture du fichier… / Reading file…';
+    try{
+      const texte=fichier.text?await fichier.text():
+        await new Promise((resolve,reject)=>{
+          const lecteur=new FileReader();
+          lecteur.onload=()=>resolve(String(lecteur.result||''));
+          lecteur.onerror=()=>reject(lecteur.error||
+            new Error('lecture impossible / read failed'));
+          lecteur.readAsText(fichier);
+        });
+      chargerReplay(texte,'fichier / file '+fichier.name);
+    }catch(e){
+      if(statutReplay)statutReplay.textContent=
+        'Lecture du fichier impossible / Could not read the file : '+
+        String(e.message||e);
+    }
+  });
+  // URL de replay Showdown -> son .log public, lu directement.
+  function urlLogReplay(brut){
+    const texte=String(brut||'').trim();
+    if(!texte)return '';
+    if(/^[a-z0-9]+-[a-z0-9-]+$/i.test(texte))
+      return 'https://replay.pokemonshowdown.com/'+
+        texte.toLowerCase()+'.log';
+    let u;
+    try{u=new URL(texte);}catch{return '';}
+    if(u.protocol!=='https:'&&u.protocol!=='http:')return '';
+    const hote=u.hostname.toLowerCase();
+    if(hote!=='replay.pokemonshowdown.com'&&
+        !hote.endsWith('.pokemonshowdown.com'))return '';
+    const id=(u.pathname.split('/').filter(Boolean).pop()||'')
+      .replace(/\.(log|html?)$/i,'');
+    if(!/^[a-z0-9-]+$/i.test(id))return '';
+    return 'https://replay.pokemonshowdown.com/'+id+'.log';
+  }
+  const boutonUrl=$('loadReplayUrl');
+  if(boutonUrl)boutonUrl.addEventListener('click',async()=>{
+    const brut=$('replayUrl').value;
+    const url=urlLogReplay(brut);
+    if(!url){
+      if(statutReplay)statutReplay.textContent=
+        'URL de replay Showdown non reconnue : colle une URL https://replay.pokemonshowdown.com/… ou téléverse le fichier HTML du replay. / Unrecognized Showdown replay URL: paste an https://replay.pokemonshowdown.com/… URL or upload the replay HTML file.';
+      return;
+    }
+    if(statutReplay)statutReplay.textContent=
+      'Chargement du .log public… / Loading the public .log…';
+    try{
+      const texte=await fetchText(url,15000);
+      chargerReplay(texte,'URL');
+    }catch(e){
+      if(statutReplay)statutReplay.textContent=
+        'Lecture directe impossible (CORS/réseau : '+String(e.message||e)+') : téléverse le fichier HTML du replay à la place (champ fichier ci-dessus). / Direct read failed (CORS/network: '+String(e.message||e)+'): upload the replay HTML file instead (file field above).';
+    }finally{
+      // Un id de replay privé porte son jeton d'accès : ne pas le
+      // laisser traîner dans le champ.
+      if(looksPrivateReplayUrl(brut))$('replayUrl').value='';
+    }
+  });
+  const selCamp=$('replayCamp');
+  if(selCamp)selCamp.addEventListener('change',()=>{
+    rendreReplay();
+    previsualiser();
+  });
+  function telecharger(nom,texte){
+    const blob=new Blob([texte],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const lien=document.createElement('a');
+    lien.href=url;
+    lien.download=nom;
+    document.body.appendChild(lien);
+    lien.click();
+    lien.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }
+  function exporterCamps(camps){
+    if(!replayCourant){
+      if(statutReplay)statutReplay.textContent=
+        'Charge d\'abord un replay (fichier ou URL). / Load a replay first (file or URL).';
+      return;
+    }
+    const a=replayCourant.analyse;
+    const retenus=camps.filter(c=>a.joueurs[c].team.length);
+    if(!retenus.length){
+      if(statutReplay)statutReplay.textContent=
+        'Aucune team révélée à exporter pour ce choix. / No revealed team to export for this choice.';
+      return;
+    }
+    try{
+      const texte=retenus
+        .map(c=>TF.exporterTxt(a,c,completer(c)))
+        .join('\n'+'='.repeat(60)+'\n\n');
+      const fmt=(a.formatId||'replay')
+        .replace(/[^a-z0-9-]/gi,'').toLowerCase()||'replay';
+      const nom='team-'+fmt+'-'+retenus.join('-')+'.txt';
+      telecharger(nom,texte);
+      if(statutReplay)statutReplay.textContent=
+        'TXT exporté / TXT exported : '+nom+
+        ' (connu vs inféré annotés, chat jamais inclus / known vs inferred annotated, chat never included).';
+    }catch(e){
+      if(statutReplay)statutReplay.textContent=
+        'Export impossible / Export failed : '+String(e.message||e);
+    }
+  }
+  function envoyerVersAnalyse(camp){
+    if(!replayCourant)return;
+    try{
+      const completion=completer(camp);
+      if(!completion.paste.trim()){
+        if(statutReplay)statutReplay.textContent=
+          'Aucun paste à envoyer pour '+camp+'. / No paste to send for '+camp+'.';
+        return;
+      }
+      $('teamPaste').value=completion.paste;
+      const meta=formatParId.get(replayCourant.analyse.formatId);
+      $('teamFormat').value=meta?
+        (meta.champions?'champions':'classique'):'auto';
+      if(statutReplay)statutReplay.textContent=
+        'Paste '+camp+' envoyé vers la zone d\'analyse ci-dessus (format analyseur : '+$('teamFormat').value+'). / '+camp+' paste sent to the analyzer box above.';
+      if($('teamPaste').scrollIntoView)
+        $('teamPaste').scrollIntoView({behavior:'smooth',block:'center'});
+      if($('teamPaste').focus)$('teamPaste').focus();
+    }catch(e){
+      if(statutReplay)statutReplay.textContent=
+        'Envoi impossible / Send failed : '+String(e.message||e);
+    }
+  }
+  if(zoneReplay){
+    zoneReplay.addEventListener('change',e=>{
+      const el=e.target;
+      if(!el.dataset||!el.dataset.replayChoix||!replayCourant)return;
+      const camp=el.dataset.camp,index=+el.dataset.index;
+      if(replayCourant.choix[camp]&&replayCourant.choix[camp][index]){
+        replayCourant.choix[camp][index][el.dataset.replayChoix]=el.value;
+        previsualiser();
+      }
+    });
+    zoneReplay.addEventListener('click',e=>{
+      const el=e.target;
+      if(!el.dataset||!el.dataset.replayAction)return;
+      if(el.dataset.replayAction==='export')
+        exporterCamps([el.dataset.camp]);
+      else if(el.dataset.replayAction==='send')
+        envoyerVersAnalyse(el.dataset.camp);
+    });
+  }
+  const boutonExport=$('exportReplayTxt');
+  if(boutonExport)boutonExport.addEventListener('click',()=>
+    exporterCamps(campsChoisis()));
+  const boutonCompleter=$('completeReplay');
+  if(boutonCompleter)boutonCompleter.addEventListener('click',()=>{
+    if(!replayCourant){
+      if(statutReplay)statutReplay.textContent=
+        'Charge d\'abord un replay (fichier ou URL). / Load a replay first (file or URL).';
+      return;
+    }
+    rendreReplay();
+    previsualiser();
   });
 })();

@@ -673,14 +673,52 @@ class App(tk.Tk):
         ttk.Button(f, text="Analyser l'équipe (forces, failles, suggestions)", style="Primary.TButton",
                    command=lambda: self.lancer(z, lambda: core.analyser_paste(entree.get("1.0", "end"), format=_format_choisi()).get("resume", ""))).pack(anchor="w")
         # Générateur de teams : aléatoire en un clic, ou critères imposés.
-        gen = ttk.LabelFrame(f, text="Générer une team (légale dans le format, notée par l'analyseur)")
+        gen = ttk.LabelFrame(f, text="Générer une team (tous les formats du main, légale et notée par l'analyseur)")
         gen.pack(fill="x", pady=(6, 0))
         ligne1 = ttk.Frame(gen); ligne1.pack(fill="x")
         ttk.Label(ligne1, text="Format :").pack(side="left")
-        self.gen_format = ttk.Combobox(
-            ligne1, state="readonly", width=30,
-            values=["Pokémon Champions BSS Reg M-D", "Gen 9 OU (classique)"])
-        self.gen_format.current(0); self.gen_format.pack(side="left", padx=(4, 8))
+        self.gen_recherche = ttk.Entry(ligne1, width=16)
+        self.gen_recherche.pack(side="left", padx=(4, 4))
+        self.gen_format = ttk.Combobox(ligne1, state="readonly", width=44,
+                                       values=["Pokémon Champions BSS Reg M-D"])
+        self.gen_format.current(0); self.gen_format.pack(side="left", padx=(0, 8))
+        self._gen_formats = {}  # libellé -> id
+        self._gen_formats_liste = []
+        def _remplir_formats(filtre=""):
+            filtre = filtre.strip().lower()
+            valeurs = []
+            self._gen_formats = {}
+            for fmt in self._gen_formats_liste:
+                libelle = "[%s] %s" % (fmt.get("section", ""), fmt["nom"])
+                if fmt.get("type") == "random":
+                    libelle += " (aléatoire — pas de team à générer)"
+                elif fmt.get("type") == "exclu":
+                    libelle += " (non couvert : " + fmt.get("raison", "") + ")"
+                if filtre and filtre not in libelle.lower() and \
+                        filtre not in fmt["id"]:
+                    continue
+                valeurs.append(libelle)
+                self._gen_formats[libelle] = fmt["id"]
+            if valeurs:
+                actuel = self.gen_format.get()
+                self.gen_format["values"] = valeurs
+                if actuel in valeurs:
+                    self.gen_format.set(actuel)
+                else:
+                    defaut = next((v for v in valeurs
+                                   if self._gen_formats[v] ==
+                                   "gen9championsbssregmd"), valeurs[0])
+                    self.gen_format.set(defaut)
+        self._remplir_formats_gen = _remplir_formats
+        self.gen_recherche.bind(
+            "<KeyRelease>",
+            lambda e: _remplir_formats(self.gen_recherche.get()))
+        def _charger_formats():
+            res = core.lister_formats_generateur()
+            self._gen_formats_liste = res.get("formats", [])
+            self.after(0, lambda: _remplir_formats(
+                self.gen_recherche.get()))
+        threading.Thread(target=_charger_formats, daemon=True).start()
         ttk.Label(ligne1, text="Archétype :").pack(side="left")
         self.gen_arch = ttk.Combobox(
             ligne1, state="readonly", width=14,
@@ -701,8 +739,8 @@ class App(tk.Tk):
         self.gen_types = ttk.Entry(ligne2, width=18); self.gen_types.pack(side="left", padx=(4, 0))
         def _generer():
             def travail():
-                fmt = ("champions" if self.gen_format.get().startswith("Pokémon")
-                       else "gen9ou")
+                fmt = self._gen_formats.get(self.gen_format.get(),
+                                            "champions")
                 liste = lambda champ: [x.strip() for x in
                                        champ.get().split(",") if x.strip()]
                 res = core.generer_team(
@@ -719,6 +757,153 @@ class App(tk.Tk):
             self.lancer(z, travail)
         ttk.Button(gen, text="🎲 Générer une team", style="Primary.TButton",
                    command=_generer).pack(anchor="w", pady=(4, 2))
+        # Extraction des teams depuis un replay (HTML téléversé ou URL).
+        # Un replay ne contient pas les sets complets (sauf team sheet
+        # ouverte) : connu vs inféré est affiché, jamais mélangé.
+        ext = ttk.LabelFrame(
+            f, text="Extraire les teams d'un replay (connu vs inféré, complétion guidée)")
+        ext.pack(fill="x", pady=(6, 0))
+        ligne_ext = ttk.Frame(ext); ligne_ext.pack(fill="x")
+        self.ext_contenu = [""]
+        self.ext_analyse = [None]
+        def _charger_replay():
+            chemin = filedialog.askopenfilename(
+                title="Replay HTML Showdown",
+                filetypes=[("Replay HTML", "*.html *.htm"),
+                           ("Log brut", "*.log *.txt"), ("Tous", "*.*")])
+            if not chemin:
+                return
+            def travail():
+                with open(chemin, encoding="utf-8", errors="replace") as fh:
+                    self.ext_contenu[0] = fh.read()
+                res = core.analyser_replay_teams(self.ext_contenu[0])
+                self.ext_analyse[0] = res
+                return _resume_extraction(res)
+            self.lancer(z, travail)
+        def _resume_extraction(res):
+            if res.get("erreur"):
+                return res.get("resume", res["erreur"])
+            lignes = ["Replay : " + (res.get("formatNom") or "format ?") +
+                      " — " + str(res.get("tours", 0)) + " tours" +
+                      (" — team sheet ouverte (sets complets)"
+                       if res.get("openTeamSheet") else
+                       " — pas de team sheet : sets partiels seulement")]
+            for camp in ("p1", "p2"):
+                j = res["joueurs"][camp]
+                lignes.append(camp + " " + (j.get("nom") or "") +
+                              (" (vainqueur)" if j.get("gagne") else "") +
+                              " : " + ", ".join(
+                                  m["espece"] for m in j["team"]))
+            lignes.append("Choisis la team, le rôle/style de complétion "
+                          "par Pokémon ci-dessous, puis exporte en TXT "
+                          "(emplacement confirmé avant écriture).")
+            self.after(0, _construire_choix_roles)
+            return "\n".join(lignes)
+        ttk.Button(ligne_ext, text="Téléverser un replay HTML…",
+                   command=_charger_replay).pack(side="left")
+        ttk.Label(ligne_ext, text="ou URL :").pack(side="left", padx=(8, 2))
+        self.ext_url = ttk.Entry(ligne_ext, width=34)
+        self.ext_url.pack(side="left")
+        def _charger_url():
+            url = self.ext_url.get().strip()
+            if not url:
+                return
+            def travail():
+                import urllib.request
+                log_url = url.split("?")[0].rstrip("/")
+                if not log_url.endswith(".log"):
+                    log_url += ".log"
+                with urllib.request.urlopen(log_url, timeout=20) as rep:
+                    self.ext_contenu[0] = rep.read().decode(
+                        "utf-8", "replace")
+                res = core.analyser_replay_teams(self.ext_contenu[0])
+                self.ext_analyse[0] = res
+                return _resume_extraction(res)
+            self.lancer(z, travail)
+        ttk.Button(ligne_ext, text="Charger l'URL",
+                   command=_charger_url).pack(side="left", padx=(4, 0))
+        ligne_camp = ttk.Frame(ext); ligne_camp.pack(fill="x", pady=(4, 0))
+        ttk.Label(ligne_camp, text="Team :").pack(side="left")
+        self.ext_camp = ttk.Combobox(
+            ligne_camp, state="readonly", width=18,
+            values=["p1", "p2", "les deux"])
+        self.ext_camp.current(0); self.ext_camp.pack(side="left", padx=(4, 8))
+        self.ext_roles_frame = ttk.Frame(ext)
+        self.ext_roles_frame.pack(fill="x", pady=(4, 0))
+        self.ext_choix = []
+        def _construire_choix_roles():
+            for enfant in self.ext_roles_frame.winfo_children():
+                enfant.destroy()
+            self.ext_choix = []
+            res = self.ext_analyse[0]
+            if not res or res.get("erreur"):
+                return
+            camp = "p2" if self.ext_camp.get() == "p2" else "p1"
+            for i, mon in enumerate(res["joueurs"][camp]["team"]):
+                ligne = ttk.Frame(self.ext_roles_frame)
+                ligne.pack(fill="x")
+                ttk.Label(ligne, text=mon["espece"], width=22).pack(
+                    side="left")
+                role = ttk.Combobox(
+                    ligne, state="readonly", width=12,
+                    values=["auto", "sweeper", "wall", "support",
+                            "pivot", "breaker", "speed"])
+                role.current(0); role.pack(side="left", padx=(2, 4))
+                style = ttk.Combobox(
+                    ligne, state="readonly", width=12,
+                    values=["auto", "offensif", "defensif", "vitesse"])
+                style.current(0); style.pack(side="left")
+                self.ext_choix.append((role, style))
+        self.ext_camp.bind("<<ComboboxSelected>>",
+                           lambda e: _construire_choix_roles())
+        def _extraire(exporter):
+            if not self.ext_contenu[0]:
+                self.afficher(z, "Charge d'abord un replay HTML ou une URL.")
+                return
+            camp = {"p1": "p1", "p2": "p2"}.get(self.ext_camp.get(), "both")
+            choix = {str(i): {"role": r.get(), "style": st.get()}
+                     for i, (r, st) in enumerate(self.ext_choix)}
+            def travail():
+                res = core.extraire_team_replay(self.ext_contenu[0], camp,
+                                                choix)
+                if res.get("erreur"):
+                    return res.get("resume", res["erreur"])
+                equipes = res.get("equipes", {})
+                if exporter:
+                    def _ecrire():
+                        for c, eq in equipes.items():
+                            nom = "team-%s-%s.txt" % (
+                                res["analyse"].get("formatId") or "replay", c)
+                            chemin = filedialog.asksaveasfilename(
+                                title="Enregistrer la team " + c + " (TXT)",
+                                initialfile=nom,
+                                filetypes=[("Texte", "*.txt")])
+                            if not chemin:
+                                self.afficher(
+                                    z, "Export annulé : rien n'a été écrit.")
+                                return
+                            with open(chemin, "w", encoding="utf-8") as fh:
+                                fh.write(eq["txt"])
+                        self.afficher(
+                            z, "Team(s) exportée(s) en TXT à "
+                               "l'emplacement confirmé.")
+                    self.after(0, _ecrire)
+                    return "Extraction faite : confirme l'emplacement " \
+                           "d'enregistrement."
+                premier = next(iter(equipes.values()), {})
+                if premier.get("paste"):
+                    self.after(0, lambda: (
+                        entree.delete("1.0", "end"),
+                        entree.insert("1.0", premier["paste"])))
+                return premier.get("txt", "")
+            self.lancer(z, travail)
+        ligne_btn = ttk.Frame(ext); ligne_btn.pack(fill="x", pady=(4, 2))
+        ttk.Button(ligne_btn, text="Compléter et afficher",
+                   command=lambda: _extraire(False)).pack(side="left")
+        ttk.Button(ligne_btn, text="Exporter en TXT…",
+                   style="Primary.TButton",
+                   command=lambda: _extraire(True)).pack(
+                       side="left", padx=(6, 0))
         vault = ttk.Frame(f); vault.pack(fill="x")
         ttk.Label(vault, text="Coffre d’équipes (sauvegarde locale) :").pack(side="left")
         self.vault_name = ttk.Entry(vault, width=24); self.vault_name.pack(side="left")

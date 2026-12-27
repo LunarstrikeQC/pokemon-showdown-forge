@@ -8,3 +8,11 @@ nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:re
 @media(min-width:700px){main{padding:22px}.tab{padding:22px}}
 
 .serverCard{background:#121e33ee;border:1px solid #35557f;border-radius:14px;padding:16px;box-shadow:0 8px 24px #0008;margin-bottom:14px}.serverCard a{color:#8fc2ff}
+
+/* Générateur tous formats + extraction replay (onglet Équipe) */
+.status{white-space:pre-line}
+.replayCamp{background:#1a2b47;border:1px solid #35557f;border-left:4px solid #d8a928;border-radius:10px;padding:12px;margin:12px 0}
+.replayCamp h4{margin:0 0 8px;color:#ffd75e;overflow-wrap:anywhere}
+.replayMon{background:#101c30;border:1px solid #35557f;border-radius:8px;padding:10px;margin:8px 0}
+.replayMon p{margin:6px 0}
+input[type=file]{padding:10px}

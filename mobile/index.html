@@ -71,8 +71,8 @@
 
 
 <section id="tab-team" class="tab">
-  <h2>Équipe / Team — analyseur + générateur</h2>
-  <p class="help">FR — Colle une équipe : le format est détecté automatiquement (Pokémon Champions BSS Reg M-D : SP, niveau 50, formes Méga, objets du format, pick-3 — ou classique Gen 9 : EV), ou force-le avec le sélecteur. Le format retenu est affiché en tête du résultat. Ou génère une team légale au hasard ou selon tes critères, notée par le même analyseur. Tout reste sur ton téléphone.<br>EN — Paste a team: the format is auto-detected (Pokémon Champions BSS Reg M-D or classic Gen 9), or force it below. Or generate a legal team at random or by your criteria, scored by the same analyzer. Everything stays on your phone.</p>
+  <h2>Équipe / Team — analyseur + générateur tous formats + extraction replay</h2>
+  <p class="help">FR — Colle une équipe : le format est détecté automatiquement (Pokémon Champions : SP, niveau 50, formes Méga — ou classique : EV), ou force-le avec le sélecteur. Ou génère une team légale dans <strong>n'importe quel format à équipe du serveur principal</strong> (cherche-le ci-dessous ; les formats aléatoires et non couverts sont affichés grisés, avec la raison), au hasard ou selon tes critères, notée par le même analyseur. Ou extrais la team d'un replay (plus bas). Tout reste sur ton téléphone.<br>EN — Paste a team: the format is auto-detected (Pokémon Champions or classic), or force it below. Or generate a legal team for <strong>any team format on the main server</strong> (search below; random and uncovered formats are shown disabled, with the reason), at random or by your criteria, scored by the same analyzer. Or extract a team from a replay (below). Everything stays on your phone.</p>
   <label>Format de l'équipe / Team format
     <select id="teamFormat">
       <option value="auto">Auto (détection / auto-detect)</option>
@@ -82,14 +82,17 @@
   </label>
   <textarea id="teamPaste" rows="9" placeholder="Golisopod @ Golisopite&#10;Ability: Emergency Exit&#10;Level: 50&#10;EVs: 32 HP / 32 Atk / 2 SpD&#10;Adamant Nature&#10;- Swords Dance&#10;- Leech Life&#10;- Iron Head&#10;- Sucker Punch"></textarea>
   <button id="analyzeTeam" class="primary">Analyser l'équipe / Analyze team</button>
-  <h3>🎲 Générer une team / Generate a team</h3>
+  <h3>🎲 Générer une team — tous formats / Generate a team — all formats</h3>
+  <label>Rechercher un format / Search a format (nom ou id / name or id, ex. gen9uu, VGC, monotype)
+    <input id="genFormatSearch" type="search" autocomplete="off" placeholder="gen9ou, champions, doubles…">
+  </label>
+  <label>Format
+    <select id="genFormat">
+      <option value="gen9championsbssregmd" selected>[Gen 9 Champions] BSS Reg M-D</option>
+    </select>
+  </label>
+  <p id="genFormatInfo" class="help" role="status"></p>
   <div class="row">
-    <label>Format
-      <select id="genFormat">
-        <option value="champions">Pokémon Champions BSS Reg M-D</option>
-        <option value="gen9ou">Gen 9 OU (classique)</option>
-      </select>
-    </label>
     <label>Archétype / Archetype
       <select id="genArch">
         <option value="aleatoire">Aléatoire / Random</option>
@@ -128,6 +131,31 @@
     <button id="analyzeGenerated">Analyser la team générée / Analyze generated</button>
   </div>
   <pre id="teamResult" class="result"></pre>
+
+  <h3>📼 Extraire une team d'un replay / Extract a team from a replay</h3>
+  <p class="help">FR — Téléverse le fichier HTML d'un replay Showdown (ou son log brut), ou colle son URL publique : les espèces et tout ce que le combat a révélé sont extraits, puis chaque Pokémon est complété depuis un set légal du format du replay, guidé par le rôle/style que tu choisis. <strong>Avertissement honnête : un replay ne contient pas les sets complets</strong> (pas d'EVs/nature, capacités jamais utilisées et objet jamais révélé inconnus) — seuls les champs marqués « connu » sont prouvés par le log, le reste est inféré/choisi et étiqueté comme tel. Exception : team sheet ouverte (VGC), sets complets prouvés. Le chat du replay n'est jamais inclus dans l'export.<br>EN — Upload a Showdown replay HTML file (or its raw log), or paste its public URL: the species and everything the battle revealed are extracted, then each Pokémon is completed from a legal set of the replay's format, guided by the role/style you pick. <strong>Honest warning: a replay does not contain the full sets</strong> (no EVs/nature, never-used moves and never-revealed item unknown) — only fields marked “known” are proven by the log, the rest is inferred/chosen and labelled as such. Exception: open team sheet (VGC), full sets proven. Replay chat is never included in the export.</p>
+  <label>Fichier replay HTML ou log / Replay HTML or log file
+    <input id="replayFile" type="file" accept=".html,.htm,.log,.txt,text/html,text/plain">
+  </label>
+  <label>…ou URL de replay public / …or public replay URL
+    <input id="replayUrl" type="url" autocomplete="off" placeholder="https://replay.pokemonshowdown.com/gen9ou-…">
+  </label>
+  <button id="loadReplayUrl">Charger depuis l'URL / Load from URL</button>
+  <p class="help">FR — L'URL est lue directement (son .log public), jamais via un relais tiers ni mise en cache ; si le navigateur bloque la lecture (CORS/réseau), téléverse le fichier HTML à la place. EN — The URL is read directly (its public .log), never through a third-party relay or cache; if the browser blocks the read (CORS/network), upload the HTML file instead.</p>
+  <label>Team à extraire / Team to extract
+    <select id="replayCamp">
+      <option value="both" selected>Les deux / Both (p1 + p2)</option>
+      <option value="p1">Joueur 1 / Player 1 (p1)</option>
+      <option value="p2">Joueur 2 / Player 2 (p2)</option>
+    </select>
+  </label>
+  <p id="replayExtractStatus" class="status" role="status"></p>
+  <div id="replayTeams"></div>
+  <div class="row">
+    <button id="exportReplayTxt" class="green">Exporter TXT / Export TXT</button>
+    <button id="completeReplay">Compléter / prévisualiser — Complete / preview</button>
+  </div>
+  <pre id="replayResult" class="result"></pre>
 </section>
 
 <section id="tab-dashboard" class="tab">

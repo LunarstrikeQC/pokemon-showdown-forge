@@ -100,12 +100,23 @@ username list — the toolkit ships with no usernames.
   Mega formes, format-legal items, pick-3) or classic Gen 9 (EVs) — and
   can be forced with a clear Champions / non-Champions selector; the
   format used is shown at the top of the result.
-- **Team generator** — one click for a random legal team, or impose
-  criteria: format (Champions BSS Reg M-D or Gen 9 OU), archetype
-  (balance, offense, stall, rain, sun, sand), Pokémon to include or
-  exclude, excluded types, Mega required/forbidden. Coherent curated
-  sets with covered roles, scored by the same analyzer, copyable paste.
-  Same button in the desktop app and the PWA (Équipe/Team tab).
+- **Team generator** — one click for a random legal team in **any
+  teambuilding format of the main server** (searchable selector grouped
+  by section; random-team formats are labelled as such), or impose
+  criteria: archetype (balance, offense, stall, rain, sun, sand),
+  Pokémon to include or exclude, excluded types, Mega
+  required/forbidden. Every set in the pool was validated against
+  every format with the official upstream team validator, and each
+  generated team is self-checked before display — no more illegal
+  teams (the Gen 9 OU Alakazam/Volcarona/Scald bug is covered by
+  tests). Scored by the same analyzer, copyable paste. Same button in
+  the desktop app and the PWA (Équipe/Team tab).
+- **Replay team extraction** — upload a replay HTML (or paste a replay
+  URL), pick p1/p2/both, complete the unknown fields Pokémon by
+  Pokémon (role/style guided, every completed field marked
+  *inferred* vs *known from the log* — a replay does not contain full
+  sets, except open team sheets), export as TXT after confirming the
+  save location.
 - **Damage calculator** — complete, powered by the official
   `@smogon/calc` engine (npm dependency, not vendored here): abilities
   on both sides (**Guts included**), items, natures, levels, status,

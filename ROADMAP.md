@@ -29,7 +29,7 @@ pas une promesse de dates.
 - [x] Analyseur d'équipe Pokémon Champions BSS Reg M-D (SP, formes
       Méga, objets du format, pick-3) avec détection automatique du
       format et sélecteur manuel Champions / non-Champions.
-- [x] Générateur de teams (aléatoire ou critères : format, archétype,
+- [x] Générateur de teams tous formats du main (293/294 prouvés par le validateur officiel, extraction replay + complétion guidée, base d'équipes locale) (aléatoire ou critères : format, archétype,
       inclusions/exclusions, Méga) dans l'application et la PWA,
       team légale notée par l'analyseur, paste copiable.
 - [x] Compatibilité : export/pokepaste, équipes packed, sauvegarde

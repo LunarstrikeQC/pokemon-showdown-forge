@@ -1,92 +1,93 @@
-// Pokemon Showdown Forge — générateur de teams (aléatoire + critères).
-// Sets curés à la main (cohérents, rôles identifiés), assemblage guidé par
-// rôles + couverture, notation par l'analyseur d'équipe maison. Légal dans
-// le format choisi : Champions BSS Reg M-D (SP 66/32, niveau 50, Item
-// Clause, 1 Méga) ou Gen 9 OU classique (EV 252, niveau 100).
+// Pokemon Showdown Forge — générateur de teams (aléatoire + critères),
+// tous les formats du serveur principal.
+//
+// Légalité par construction : les sets du pool (src/format-data.mjs,
+// généré par tools/build_format_data.mjs) ont été validés un par un
+// contre CHAQUE format avec le vrai validateur d'équipe du serveur
+// amont officiel (smogon/pokemon-showdown, MIT). Le générateur ne
+// pioche que dans les sets légaux du format choisi, applique les
+// clauses d'équipe du format (espèces, objets, monotype, taille,
+// niveau, SP Champions…) et auto-valide la team avant de l'afficher :
+// une team illégale n'est jamais présentée comme prête.
 // Aucun réseau, aucune donnée personnelle. Embarquable tel quel dans la
-// Forge intégrée (import remplacé) : garder le code sans syntaxe Node,
-// sauf le bloc CLI en bas.
-import {analyserEquipe, parsePaste, toID, CHAMPIONS_ITEMS,
-  estMegaPierre} from './team-analysis.mjs';
-
-// [espèce, objet, talent, nature, SP, EV, attaques, rôles, archétypes,
-//  formats ('C' Champions, 'O' Gen 9 OU), objets de rechange]
-const P = [
-['Garchomp','Focus Sash','Rough Skin','Jolly','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Stealth Rock','Earthquake','Outrage','Rock Tomb'],['hazard','breaker'],['balance','offense'],'CO',['Rocky Helmet','Choice Scarf']],
-['Garchomp','Choice Band','Rough Skin','Adamant','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Earthquake','Outrage','Poison Jab','Fire Fang'],['breaker'],['offense'],'CO',['Life Orb']],
-['Primarina','Assault Vest','Torrent','Modest','32 HP / 20 Def / 14 SpA','248 HP / 252 SpA / 8 SpD',['Moonblast','Sparkling Aria','Aqua Jet','Flip Turn'],['pivot','wall'],['balance'],'CO',['Leftovers','Choice Specs']],
-['Latios','Choice Scarf','Levitate','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Luster Purge','Draco Meteor','Aura Sphere','Trick'],['speed','breaker'],['balance','offense'],'CO',['Life Orb','Choice Specs']],
-['Golisopod','Golisopite','Emergency Exit','Adamant','32 HP / 32 Atk / 2 SpD','248 HP / 252 Atk / 8 SpD',['Swords Dance','Leech Life','Iron Head','Sucker Punch'],['mega','sweeper','wall'],['balance','offense'],'C',[]],
-['Regieleki','Choice Specs','Transistor','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Thunderbolt','Volt Switch','Electroweb','Rapid Spin'],['speed','pivot','removal'],['offense'],'C',['Focus Sash']],
-['Rotom-Heat','Leftovers','Levitate','Bold','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Overheat','Volt Switch','Will-O-Wisp','Pain Split'],['pivot','wall','support'],['balance'],'CO',['Sitrus Berry','Rocky Helmet']],
-['Kingambit','Black Glasses','Supreme Overlord','Adamant','32 HP / 32 Atk / 2 SpD','248 HP / 252 Atk / 8 SpD',['Swords Dance','Kowtow Cleave','Sucker Punch','Iron Head'],['sweeper','breaker'],['balance','offense'],'CO',['Leftovers','Lum Berry']],
-['Mimikyu','Life Orb','Disguise','Jolly','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Swords Dance','Play Rough','Shadow Sneak','Shadow Claw'],['sweeper'],['offense'],'CO',['Focus Sash','Red Card']],
-['Dragonite','Heavy-Duty Boots','Multiscale','Adamant','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Dragon Dance','Extreme Speed','Earthquake','Roost'],['sweeper'],['balance','offense'],'O',['Leftovers']],
-['Dragonite','Lum Berry','Multiscale','Adamant','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Dragon Dance','Extreme Speed','Earthquake','Fire Punch'],['sweeper'],['balance','offense'],'C',['Weakness Policy']],
-['Gliscor','Toxic Orb','Poison Heal','Impish','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Earthquake','Toxic','Protect','Roost'],['wall','support'],['balance','stall'],'CO',['Leftovers']],
-['Corviknight','Leftovers','Pressure','Impish','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Brave Bird','Roost','Defog','U-turn'],['wall','removal','pivot'],['balance','stall'],'CO',['Rocky Helmet','Sitrus Berry']],
-['Incineroar','Sitrus Berry','Intimidate','Careful','32 HP / 20 Def / 14 SpD','248 HP / 8 Def / 252 SpD',['Flare Blitz','Knock Off','Parting Shot','Fake Out'],['pivot','support'],['balance'],'CO',['Leftovers','Safety Goggles']],
-['Hippowdon','Leftovers','Sand Stream','Impish','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Stealth Rock','Earthquake','Slack Off','Whirlwind'],['hazard','wall'],['balance','stall','sable'],'CO',['Rocky Helmet','Smooth Rock']],
-['Heatran','Leftovers','Flash Fire','Calm','32 HP / 14 Def / 20 SpD','248 HP / 8 Def / 252 SpD',['Magma Storm','Earth Power','Stealth Rock','Taunt'],['hazard','breaker','wall'],['balance'],'CO',['Air Balloon','Choice Scarf']],
-['Greninja','Choice Specs','Battle Bond','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Hydro Pump','Dark Pulse','Ice Beam','U-turn'],['breaker','speed'],['offense','pluie'],'C',['Life Orb','Focus Sash']],
-['Greninja','Life Orb','Protean','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Hydro Pump','Dark Pulse','Ice Beam','U-turn'],['breaker','speed'],['offense','pluie'],'O',['Choice Specs']],
-['Pelipper','Damp Rock','Drizzle','Bold','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Hurricane','U-turn','Roost','Weather Ball'],['pluie','pivot'],['pluie'],'CO',['Leftovers','Focus Sash']],
-['Basculegion','Choice Band','Swift Swim','Adamant','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Wave Crash','Last Respects','Aqua Jet','Flip Turn'],['breaker','pluie'],['pluie','offense'],'CO',['Life Orb','Choice Scarf']],
-['Charizard','Charizardite Y','Blaze','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Fire Blast','Solar Beam','Focus Blast','Roost'],['mega','breaker','soleil'],['soleil','offense'],'C',[]],
-['Venusaur','Venusaurite','Chlorophyll','Modest','32 HP / 32 SpA / 2 SpD','248 HP / 252 SpA / 8 SpD',['Giga Drain','Sludge Bomb','Earth Power','Synthesis'],['mega','wall','soleil'],['soleil','balance'],'C',[]],
-['Ninetales','Heat Rock','Drought','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Fire Blast','Solar Beam','Will-O-Wisp','Encore'],['soleil','support'],['soleil'],'CO',['Focus Sash','Leftovers']],
-['Torkoal','Heat Rock','Drought','Bold','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Stealth Rock','Rapid Spin','Lava Plume','Yawn'],['soleil','hazard','removal'],['soleil'],'CO',['Leftovers']],
-['Scizor','Scizorite','Technician','Adamant','32 HP / 32 Atk / 2 SpD','248 HP / 252 Atk / 8 SpD',['Swords Dance','Bullet Punch','Close Combat','Roost'],['mega','sweeper'],['balance','offense'],'C',[]],
-['Metagross','Metagrossite','Clear Body','Jolly','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Iron Head','Zen Headbutt','Earthquake','Bullet Punch'],['mega','breaker'],['offense'],'C',[]],
-['Salamence','Salamencite','Intimidate','Jolly','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Dragon Dance','Double-Edge','Earthquake','Roost'],['mega','sweeper'],['offense'],'C',[]],
-['Tyranitar','Choice Band','Sand Stream','Adamant','32 HP / 32 Atk / 2 SpD','248 HP / 252 Atk / 8 SpD',['Stone Edge','Crunch','Earthquake','Ice Punch'],['breaker','sable'],['sable','balance'],'CO',['Leftovers','Assault Vest']],
-['Excadrill','Life Orb','Sand Rush','Jolly','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Earthquake','Iron Head','Rapid Spin','Rock Slide'],['removal','sable','sweeper'],['sable','offense'],'CO',['Focus Sash','Choice Band']],
-['Rotom-Wash','Leftovers','Levitate','Bold','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Hydro Pump','Volt Switch','Will-O-Wisp','Pain Split'],['pivot','wall'],['balance','pluie'],'CO',['Sitrus Berry','Rocky Helmet']],
-['Toxapex','Black Sludge','Regenerator','Bold','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Scald','Recover','Haze','Toxic Spikes'],['wall','hazard'],['stall','balance'],'O',['Leftovers']],
-['Toxapex','Leftovers','Regenerator','Bold','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Scald','Recover','Haze','Toxic Spikes'],['wall','hazard'],['stall','balance'],'C',['Sitrus Berry','Rocky Helmet']],
-['Skarmory','Leftovers','Sturdy','Impish','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Stealth Rock','Brave Bird','Roost','Whirlwind'],['hazard','wall'],['stall','balance'],'CO',['Rocky Helmet']],
-['Clefable','Leftovers','Magic Guard','Bold','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Moonblast','Soft-Boiled','Calm Mind','Thunder Wave'],['wall','support'],['balance','stall'],'CO',['Sitrus Berry']],
-['Sylveon','Leftovers','Pixilate','Modest','32 HP / 32 SpA / 2 SpD','248 HP / 252 SpA / 8 SpD',['Hyper Voice','Wish','Protect','Mystical Fire'],['wall','support'],['balance'],'CO',['Sitrus Berry','Choice Specs']],
-['Slowbro','Leftovers','Regenerator','Bold','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Scald','Slack Off','Teleport','Ice Beam'],['wall','pivot'],['balance','stall'],'CO',['Rocky Helmet']],
-['Rillaboom','Assault Vest','Grassy Surge','Adamant','32 HP / 32 Atk / 2 SpD','248 HP / 252 Atk / 8 SpD',['Grassy Glide','Wood Hammer','U-turn','Knock Off'],['pivot','breaker'],['balance'],'CO',['Choice Band','Leftovers']],
-['Cinderace','Heavy-Duty Boots','Libero','Jolly','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Pyro Ball','U-turn','Sucker Punch','Court Change'],['pivot','removal','speed'],['offense','balance'],'O',['Choice Band']],
-['Cinderace','Choice Band','Libero','Jolly','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Pyro Ball','U-turn','Sucker Punch','High Jump Kick'],['pivot','speed'],['offense'],'C',['Life Orb','Focus Sash']],
-['Meowscarada','Focus Sash','Protean','Jolly','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Flower Trick','Knock Off','U-turn','Spikes'],['hazard','pivot','speed'],['offense'],'CO',['Choice Band','Life Orb']],
-['Hydreigon','Choice Scarf','Levitate','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Draco Meteor','Dark Pulse','Earth Power','U-turn'],['speed','breaker'],['balance','offense'],'CO',['Life Orb','Choice Specs']],
-['Azumarill','Sitrus Berry','Huge Power','Adamant','32 HP / 32 Atk / 2 SpD','248 HP / 252 Atk / 8 SpD',['Belly Drum','Aqua Jet','Play Rough','Liquidation'],['sweeper'],['offense','pluie'],'CO',['Leftovers','Choice Band']],
-['Dondozo','Leftovers','Unaware','Impish','32 HP / 32 Def / 2 SpD','248 HP / 252 Def / 8 SpD',['Wave Crash','Order Up','Rest','Sleep Talk'],['wall'],['stall','balance'],'CO',['Rocky Helmet']],
-['Archaludon','Assault Vest','Stamina','Modest','32 HP / 32 SpA / 2 SpD','248 HP / 252 SpA / 8 SpD',['Electro Shot','Draco Meteor','Flash Cannon','Body Press'],['breaker','wall'],['balance','pluie'],'CO',['Leftovers','Choice Specs']],
-['Terrakion','Choice Scarf','Justified','Jolly','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Close Combat','Stone Edge','Earthquake','Stealth Rock'],['speed','breaker'],['offense'],'C',['Focus Sash','Choice Band']],
-['Flygon','Choice Scarf','Levitate','Jolly','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Earthquake','Dragon Claw','U-turn','Defog'],['speed','pivot','removal'],['balance'],'C',['Life Orb','Choice Band']],
-['Porygon-Z','Choice Specs','Adaptability','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Tri Attack','Dark Pulse','Ice Beam','Thunderbolt'],['breaker'],['offense'],'C',['Life Orb','Choice Scarf']],
-['Gengar','Focus Sash','Cursed Body','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Shadow Ball','Sludge Bomb','Focus Blast','Destiny Bond'],['breaker','speed'],['offense'],'CO',['Choice Specs','Life Orb']],
-['Gengar','Gengarite','Cursed Body','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Shadow Ball','Sludge Bomb','Focus Blast','Taunt'],['mega','breaker'],['offense'],'C',[]],
-['Alakazam','Focus Sash','Magic Guard','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Psychic','Shadow Ball','Focus Blast','Encore'],['breaker','speed'],['offense'],'CO',['Life Orb']],
-['Gardevoir','Choice Scarf','Trace','Timid','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Moonblast','Psychic','Mystical Fire','Trick'],['speed','support'],['balance'],'CO',['Choice Specs','Leftovers']],
-['Mawile','Mawilite','Intimidate','Adamant','32 HP / 32 Atk / 2 SpD','248 HP / 252 Atk / 8 SpD',['Play Rough','Iron Head','Sucker Punch','Swords Dance'],['mega','breaker'],['balance','offense'],'C',[]],
-['Kangaskhan','Kangaskhanite','Scrappy','Jolly','2 HP / 32 Atk / 32 Spe','252 Atk / 4 SpD / 252 Spe',['Fake Out','Double-Edge','Earthquake','Sucker Punch'],['mega','breaker'],['offense'],'C',[]],
-['Blastoise','Blastoisinite','Torrent','Modest','2 HP / 32 SpA / 32 Spe','252 SpA / 4 SpD / 252 Spe',['Water Pulse','Dark Pulse','Aura Sphere','Rapid Spin'],['mega','removal','breaker'],['balance','pluie'],'C',[]],
-['Latias','Leftovers','Levitate','Timid','32 HP / 10 Def / 24 Spe','248 HP / 8 Def / 252 Spe',['Calm Mind','Stored Power','Recover','Aura Sphere'],['sweeper','wall'],['balance'],'C',['Sitrus Berry']],
-['Great Tusk','Heavy-Duty Boots','Protosynthesis','Impish','252 HP / 252 Def / 4 SpD','252 HP / 252 Def / 4 SpD',['Stealth Rock','Rapid Spin','Earthquake','Knock Off'],['hazard','removal','wall'],['balance'],'O',['Leftovers']],
-['Gholdengo','Choice Scarf','Good as Gold','Timid','252 SpA / 4 SpD / 252 Spe','252 SpA / 4 SpD / 252 Spe',['Make It Rain','Shadow Ball','Focus Blast','Trick'],['speed','breaker'],['balance','offense'],'O',['Air Balloon','Choice Specs']],
-['Dragapult','Choice Band','Infiltrator','Jolly','252 Atk / 4 SpD / 252 Spe','252 Atk / 4 SpD / 252 Spe',['Dragon Darts','Phantom Force','U-turn','Sucker Punch'],['speed','pivot'],['offense'],'O',['Choice Specs','Leftovers']],
-['Iron Valiant','Choice Specs','Quark Drive','Timid','252 SpA / 4 SpD / 252 Spe','252 SpA / 4 SpD / 252 Spe',['Moonblast','Aura Sphere','Shadow Ball','Trick'],['breaker','speed'],['offense'],'O',['Choice Scarf','Booster Energy']],
-['Zamazenta','Leftovers','Dauntless Shield','Jolly','252 HP / 4 Def / 252 Spe','252 HP / 4 Def / 252 Spe',['Iron Defense','Body Press','Crunch','Rest'],['wall','sweeper'],['balance'],'O',['Rocky Helmet']],
-['Volcarona','Heavy-Duty Boots','Flame Body','Timid','252 SpA / 4 SpD / 252 Spe','252 SpA / 4 SpD / 252 Spe',['Quiver Dance','Fiery Dance','Bug Buzz','Giga Drain'],['sweeper'],['offense','soleil'],'O',['Leftovers']],
-['Serperior','Leftovers','Contrary','Timid','252 SpA / 4 SpD / 252 Spe','252 SpA / 4 SpD / 252 Spe',['Leaf Storm','Glare','Substitute','Leech Seed'],['support','sweeper'],['balance'],'O',['Heavy-Duty Boots']],
-['Landorus-Therian','Rocky Helmet','Intimidate','Impish','248 HP / 252 Def / 8 SpD','248 HP / 252 Def / 8 SpD',['Earthquake','Stealth Rock','U-turn','Knock Off'],['hazard','pivot','wall'],['balance'],'O',['Leftovers']],
-['Garganacl','Leftovers','Purifying Salt','Careful','248 HP / 8 Def / 252 SpD','248 HP / 8 Def / 252 SpD',['Salt Cure','Recover','Stealth Rock','Protect'],['wall','hazard'],['stall','balance'],'O',['Heavy-Duty Boots']],
-['Ting-Lu','Leftovers','Vessel of Ruin','Careful','248 HP / 8 Def / 252 SpD','248 HP / 8 Def / 252 SpD',['Spikes','Earthquake','Ruination','Whirlwind'],['hazard','wall'],['balance','stall'],'O',['Heavy-Duty Boots']],
-['Ogerpon-Wellspring','Wellspring Mask','Water Absorb','Jolly','252 Atk / 4 SpD / 252 Spe','252 Atk / 4 SpD / 252 Spe',['Ivy Cudgel','Power Whip','U-turn','Swords Dance'],['breaker','pivot'],['balance','pluie'],'O',[]],
-['Samurott-Hisui','Focus Sash','Sharpness','Jolly','252 Atk / 4 SpD / 252 Spe','252 Atk / 4 SpD / 252 Spe',['Ceaseless Edge','Razor Shell','Aqua Jet','Knock Off'],['hazard','breaker'],['offense'],'O',['Choice Band']],
-['Enamorus','Choice Scarf','Contrary','Timid','252 SpA / 4 SpD / 252 Spe','252 SpA / 4 SpD / 252 Spe',['Moonblast','Earth Power','Mystical Fire','Healing Wish'],['speed','support'],['offense'],'O',['Choice Specs']],
-];
+// Forge intégrée / PWA (imports remplacés) : garder le code sans
+// syntaxe Node, sauf le bloc CLI en bas.
+import {analyserEquipe, toID, estMegaPierre, eff, TYPES18}
+  from './team-analysis.mjs';
+import {FORMAT_DATA} from './format-data.mjs';
 
 export const ARCHETYPES = ['aleatoire', 'balance', 'offense', 'stall',
   'pluie', 'soleil', 'sable'];
-export const FORMATS_GENERATEUR = [
-  {id: 'champions', libelle: 'Pokémon Champions BSS Reg M-D'},
-  {id: 'gen9ou', libelle: 'Gen 9 OU (classique)'}];
+
+// Décodage des données embarquées (tableaux compacts -> objets).
+const ROLES_REF = ['hazard', 'removal', 'pivot', 'breaker', 'wall',
+  'support', 'sweeper', 'speed', 'mega'];
+const ARCH_REF = ['balance', 'offense', 'stall', 'pluie', 'soleil',
+  'sable', 'neige'];
+const TYPES_REF = [...TYPES18, 'Stellar'];
+const demasquer = (masque, ref) =>
+  ref.filter((_, i) => masque & (1 << i));
+const SETS = FORMAT_DATA.sets.map(s => ({
+  espece: s[0], item: s[1], ability: s[2], nature: s[3],
+  evs: {hp: s[4][0], atk: s[4][1], def: s[4][2], spa: s[4][3],
+    spd: s[4][4], spe: s[4][5]},
+  moves: s[5], teraType: s[6], types: demasquer(s[7], TYPES_REF),
+  roles: demasquer(s[8], ROLES_REF), arch: demasquer(s[9], ARCH_REF),
+  color: s[10], baseSpecies: s[11], bst: s[12],
+  stats: {hp: s[13][0], atk: s[13][1], def: s[13][2], spa: s[13][3],
+    spd: s[13][4], spe: s[13][5]},
+}));
+const FORMATS = FORMAT_DATA.formats.map(f => ({
+  id: f[0], nom: f[1], section: f[2], type: f[3], raison: f[4],
+  gameType: f[5], taille: f[6], niveau: f[7], champions: !!f[8],
+  gen: f[9], evMode: f[10], itemMode: f[11], abilityMode: f[12],
+  natureMode: f[13], speciesClause: !!f[14], itemClause: !!f[15],
+  sameType: !!f[16], sameColor: !!f[17], abilityClause: !!f[18],
+  teraBanned: !!f[19], picked: f[20], sameStat: !!f[21],
+  batonPassClause: !!f[22], itemAlternates: f[23] || [],
+}));
+const PAR_ID = new Map(FORMATS.map(f => [f.id, f]));
+
+function decoderIndices(chaine) {
+  if (!chaine) return [];
+  const out = [];
+  let courant = 0;
+  for (const part of chaine.split(',')) {
+    courant += parseInt(part, 36);
+    out.push(courant);
+  }
+  return out;
+}
+const LEGAUX = new Map(Object.entries(FORMAT_DATA.legal)
+  .map(([id, chaine]) => [id, decoderIndices(chaine)]));
+
+export const FORMATS_GENERATEUR = FORMATS.map(f => ({
+  id: f.id, nom: f.nom, section: f.section, type: f.type,
+  raison: f.raison, gameType: f.gameType, taille: f.taille,
+  niveau: f.niveau, champions: f.champions, gen: f.gen,
+  pool: (LEGAUX.get(f.id) || []).length,
+}));
+export const FORMAT_DATA_DATE = FORMAT_DATA.date;
+
+// Accès au pool validé pour l'extraction/complétion depuis un replay.
+export function metaFormat(id) {
+  return PAR_ID.get(ALIAS[toID(id)] || toID(id)) || null;
+}
+export function setsLegaux(formatId) {
+  const meta = metaFormat(formatId);
+  if (!meta) return [];
+  return (LEGAUX.get(meta.id) || []).map(idx => SETS[idx]);
+}
+export function tousLesSets() { return SETS; }
+export function rendreSetPourFormat(set, meta, itemOverride) {
+  return rendreSet(set, meta, itemOverride);
+}
+
+const ALIAS = {
+  champions: 'gen9championsbssregmd',
+  gen9ou: 'gen9ou',
+  ou: 'gen9ou',
+};
 
 function rngSeed(seed) {
   let a = (Number(seed) || Math.floor(Math.random() * 2 ** 31)) >>> 0;
@@ -98,37 +99,143 @@ function rngSeed(seed) {
   };
 }
 
-function entreeVersSet(e, format, itemOverride) {
-  const [espece, item, ability, nature, sp, ev, moves] = e;
-  const champions = format === 'champions';
-  return {espece, item: itemOverride || item, ability, nature,
-    level: champions ? 50 : 100,
-    evs: Object.fromEntries((champions ? sp : ev).split('/').map(part => {
-      const m = part.trim().match(/(\d+)\s+(\w+)/);
-      return [m[2].toLowerCase(), +m[1]];
-    })),
-    moves: [...moves], tera: '', ivs: {}, surnom: '', gender: ''};
+function evsPour(set, meta) {
+  if (meta.evMode === 'none') return {};
+  if (meta.evMode === 'max')
+    return {hp: 252, atk: 252, def: 252, spa: 252, spd: 252, spe: 252};
+  if (meta.evMode === 'sp') {
+    const valeurs = Object.values(set.evs);
+    const total = valeurs.reduce((a, b) => a + b, 0);
+    if (total <= 66 && Math.max(...valeurs) <= 32) return {...set.evs};
+    const conv = v => v >= 200 ? 32 : v >= 100 ? 20 : v >= 50 ? 12 :
+      v > 0 ? 2 : 0;
+    const sp = {};
+    for (const [k, v] of Object.entries(set.evs)) if (v) sp[k] = conv(v);
+    let tot = Object.values(sp).reduce((a, b) => a + b, 0);
+    for (const k of Object.keys(sp).sort((a, b) => sp[a] - sp[b])) {
+      while (tot > 66 && sp[k] > 0) { sp[k]--; tot--; }
+    }
+    return sp;
+  }
+  return {...set.evs};
 }
 
-export function setVersPaste(s, format) {
+// Set au format attendu par l'analyseur + rendu paste.
+function rendreSet(set, meta, itemOverride) {
+  return {
+    espece: estMegaPierre(set.item) ? set.baseSpecies : set.espece,
+    item: meta.itemMode === 'none' ? '' :
+      (itemOverride !== undefined ? itemOverride : set.item),
+    ability: meta.abilityMode === 'none' ? '' : set.ability,
+    nature: meta.natureMode === 'none' ? 'Serious' : set.nature,
+    level: meta.niveau || 100,
+    evs: evsPour(set, meta),
+    moves: [...set.moves],
+    tera: meta.teraBanned ? '' : (set.teraType || ''),
+    ivs: {}, surnom: '', gender: '',
+    types: set.types, roles: set.roles, arch: set.arch,
+    baseSpecies: set.baseSpecies, color: set.color, bst: set.bst,
+  };
+}
+
+export function setVersPaste(s, meta) {
   const noms = {hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD',
     spe: 'Spe'};
-  const evs = Object.entries(s.evs)
+  const lignes = [s.espece + (s.item ? ' @ ' + s.item : '')];
+  if (s.ability) lignes.push('Ability: ' + s.ability);
+  if (meta.niveau) lignes.push('Level: ' + meta.niveau);
+  if (s.tera) lignes.push('Tera Type: ' + s.tera);
+  const evs = Object.entries(s.evs).filter(([, v]) => v > 0)
     .map(([k, v]) => v + ' ' + noms[k]).join(' / ');
-  return [s.espece + (s.item ? ' @ ' + s.item : ''),
-    'Ability: ' + s.ability,
-    ...(format === 'champions' ? ['Level: 50'] : []),
-    'EVs: ' + evs,
-    s.nature + ' Nature',
-    ...s.moves.map(m => '- ' + m)].join('\n');
+  if (evs) lignes.push('EVs: ' + evs);
+  if (meta.natureMode !== 'none' && s.nature)
+    lignes.push(s.nature + ' Nature');
+  for (const m of s.moves) lignes.push('- ' + m);
+  return lignes.join('\n');
 }
 
+// Auto-validation interne : clauses d'équipe du format + appartenance
+// de chaque set à la matrice de légalité validée par l'oracle amont.
+function validerInterne(sets, meta, indices) {
+  const problemes = [];
+  const legaux = new Set(LEGAUX.get(meta.id) || []);
+  indices.forEach((idx, i) => {
+    if (!legaux.has(idx))
+      problemes.push(sets[i].espece + ' : set non validé pour ce format');
+  });
+  if (sets.length !== meta.taille)
+    problemes.push('Taille d\'équipe ' + sets.length + ' ≠ ' + meta.taille);
+  if (meta.speciesClause) {
+    const bases = sets.map(s => toID(s.baseSpecies));
+    if (new Set(bases).size !== bases.length)
+      problemes.push('Species Clause violée');
+  }
+  if (meta.itemClause) {
+    const items = sets.map(s => toID(s.item)).filter(Boolean);
+    if (new Set(items).size !== items.length)
+      problemes.push('Item Clause violée');
+  }
+  if (meta.abilityClause) {
+    const abs = sets.map(s => toID(s.ability)).filter(Boolean);
+    if (new Set(abs).size !== abs.length)
+      problemes.push('Ability Clause violée');
+  }
+  if (meta.sameType) {
+    const commun = TYPES18.filter(t =>
+      sets.every(s => s.types.includes(t)));
+    if (!commun.length) problemes.push('Same Type Clause violée');
+  }
+  if (meta.sameColor) {
+    const couleurs = new Set(sets.map(s => s.color));
+    if (couleurs.size !== 1) problemes.push('Same Color Clause violée');
+  }
+  if (meta.id.includes('monoletter')) {
+    const lettres = new Set(sets.map(s => s.espece.charAt(0)));
+    if (lettres.size !== 1) problemes.push('Monoletter violé');
+  }
+  return problemes;
+}
+
+const SETUP_MOVES = ['swordsdance', 'dragondance', 'quiverdance',
+  'calmmind', 'nastyplot', 'bulkup', 'shellsmash', 'shiftgear',
+  'tailglow', 'victorydance', 'filletaway', 'clangoroussoul',
+  'geomancy', 'bellydrum', 'curse', 'coil', 'irondefense',
+  'acidarmor', 'cosmicpower', 'stockpile', 'growth', 'workup',
+  'honeclaws', 'poweruppunch', 'fellstinger', 'trailblaze',
+  'flamecharge', 'aquastep', 'agility', 'rockpolish', 'autotomize',
+  'minimize', 'doubleteam', 'acupressure', 'substitute', 'ingrain',
+  'aquaring', 'leechseed', 'meanlook', 'block', 'spiderweb',
+  'fairylock', 'anchorshot', 'spiritshackle', 'thousandwaves',
+  'silverwind', 'ominouswind', 'ancientpower', 'chargebeam',
+  'meteorbeam', 'scaleshot', 'steelroller', 'clangingscales',
+  'partingshot', 'flipturn', 'uturn', 'voltswitch', 'teleport',
+  'chillyreception', 'shedtail', 'wish', 'healingwish', 'lunardance'];
+const ROLES_VOULUS = {
+  balance: ['hazard', 'removal', 'pivot', 'breaker', 'wall', 'speed'],
+  offense: ['hazard', 'breaker', 'sweeper', 'speed', 'pivot', 'breaker'],
+  stall: ['hazard', 'wall', 'wall', 'removal', 'support', 'wall'],
+  pluie: ['pluie', 'breaker', 'pivot', 'hazard', 'speed', 'wall'],
+  soleil: ['soleil', 'breaker', 'hazard', 'pivot', 'speed', 'wall'],
+  sable: ['sable', 'hazard', 'wall', 'breaker', 'removal', 'speed'],
+};
+
 // Génère une team légale et raisonnablement solide selon les critères.
-// criteres: {format, archetype, inclure:[espèces], exclureEspeces:[],
-// exclureTypes:[], mega:'auto'|'requise'|'interdite'|nomEspèce, seed}
+// criteres: {format (id Showdown ou alias champions/gen9ou), archetype,
+// inclure:[espèces], exclureEspeces:[], exclureTypes:[],
+// mega:'auto'|'requise'|'interdite'|nomEspèce, seed}
 export function genererTeam(criteres = {}) {
-  const format = criteres.format === 'gen9ou' ? 'gen9ou' : 'champions';
-  const champions = format === 'champions';
+  const demande = criteres.format || 'champions';
+  const id = ALIAS[toID(demande)] || toID(demande);
+  const meta = PAR_ID.get(id);
+  if (!meta) throw new Error('Format inconnu : ' + demande +
+    ' (utiliser un id de format du serveur principal, ex. gen9ou, ' +
+    'gen9uu, gen9championsvgc2026regmd)');
+  if (meta.type === 'random') throw new Error(meta.nom +
+    ' : format à équipes aléatoires, il n\'y a pas de team à ' +
+    'construire ni à coller.');
+  if (meta.type === 'exclu') throw new Error(meta.nom +
+    ' : génération non couverte — ' + meta.raison);
+
   const rand = rngSeed(criteres.seed);
   const archetype = ARCHETYPES.includes(criteres.archetype) &&
     criteres.archetype !== 'aleatoire' ? criteres.archetype :
@@ -138,156 +245,245 @@ export function genererTeam(criteres = {}) {
   const exclTypes = new Set((criteres.exclureTypes || []).map(
     t => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()));
   const megaCrit = criteres.mega || 'auto';
+  const doubles = meta.gameType !== 'singles';
 
-  let pool = P.filter(e => e[9].includes(champions ? 'C' : 'O') &&
-    !exclEspeces.has(toID(e[0])));
-  // Types exclus : vérifiés via l'analyseur sur un set unique (types réels,
-  // forme Méga comprise).
-  if (exclTypes.size) {
-    pool = pool.filter(e => {
-      const r = analyserEquipe([entreeVersSet(e, format)], 9,
-        {format: champions ? 'champions' : 'classique'});
-      const types = r.sets[0] ? r.sets[0].types : [];
-      return !types.some(t => exclTypes.has(t));
-    });
+  let pool = (LEGAUX.get(meta.id) || []).filter(idx => {
+    const s = SETS[idx];
+    if (exclEspeces.has(toID(s.espece)) ||
+        exclEspeces.has(toID(s.baseSpecies))) return false;
+    if (s.types.some(t => exclTypes.has(t))) return false;
+    if (megaCrit === 'interdite' && estMegaPierre(s.item)) return false;
+    if (meta.batonPassClause && s.moves.map(toID).includes('batonpass') &&
+        s.moves.map(toID).some(m => SETUP_MOVES.includes(m)))
+      return false;
+    return true;
+  });
+  if (!pool.length) throw new Error(
+    'Aucun set légal ne survit à ces critères dans ' + meta.nom + '.');
+
+  // Contraintes d'équipe homogène : on choisit le type/couleur/lettre
+  // qui laisse le plus gros pool (sauf espèces imposées, voir plus bas).
+  const imposesNoms = criteres.inclure || [];
+  function restreindre(cle, valeurImposee) {
+    const compte = new Map();
+    for (const idx of pool) {
+      for (const v of cle(SETS[idx]))
+        compte.set(v, (compte.get(v) || 0) + 1);
+    }
+    let choix = valeurImposee;
+    if (!choix) {
+      choix = [...compte.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    }
+    pool = pool.filter(idx => cle(SETS[idx]).includes(choix));
+    return choix;
   }
-  if (megaCrit === 'interdite' || !champions)
-    pool = pool.filter(e => !estMegaPierre(e[1]));
+  let typeCommun = '', couleurCommune = '', lettreCommune = '';
+  const imposeSet = nom => pool.filter(idx =>
+    toID(SETS[idx].espece) === toID(nom) ||
+    toID(SETS[idx].baseSpecies) === toID(nom));
+  if (meta.sameType) {
+    const typesImposes = imposesNoms.flatMap(nom =>
+      imposeSet(nom).flatMap(idx => SETS[idx].types));
+    typeCommun = restreindre(s => s.types,
+      typesImposes.length ? typesImposes[0] : '');
+  }
+  if (meta.sameColor) {
+    const couleurs = imposesNoms.flatMap(nom =>
+      imposeSet(nom).map(idx => SETS[idx].color));
+    couleurCommune = restreindre(s => [s.color],
+      couleurs.length ? couleurs[0] : '');
+  }
+  if (meta.id.includes('monoletter')) {
+    lettreCommune = restreindre(s => [s.espece.charAt(0)],
+      imposesNoms.length ? imposesNoms[0].charAt(0).toUpperCase() : '');
+  }
 
-  const parEspece = new Map();
-  for (const e of pool) {
-    if (!parEspece.has(toID(e[0]))) parEspece.set(toID(e[0]), []);
-    parEspece.get(toID(e[0])).push(e);
+  let statCommune = '';
+  if (meta.sameStat) {
+    const stats = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+    const compte = stats.map(st => [st, pool.filter(idx =>
+      SETS[idx].stats[st] > 100).length]);
+    statCommune = compte.sort((a, b) => b[1] - a[1])[0][0];
+    pool = pool.filter(idx => SETS[idx].stats[statCommune] > 100);
   }
   const imposes = [];
-  for (const nom of criteres.inclure || []) {
-    const options = parEspece.get(toID(nom));
-    if (!options) throw new Error('Pokémon imposé introuvable dans le ' +
-      'pool du format (ou exclu) : ' + nom);
+  for (const nom of imposesNoms) {
+    const options = imposeSet(nom);
+    if (!options.length) throw new Error('Pokémon imposé illégal ou ' +
+      'introuvable dans ' + meta.nom + ' : ' + nom +
+      ' (espèce absente du format, bannie, ou exclue par les critères)');
     imposes.push(options[Math.floor(rand() * options.length)]);
   }
   if (megaCrit && !['auto', 'requise', 'interdite'].includes(megaCrit)) {
-    const options = (parEspece.get(toID(megaCrit)) || [])
-      .filter(e => estMegaPierre(e[1]));
-    if (!options.length) throw new Error('Méga imposée introuvable : ' +
-      megaCrit);
-    if (!imposes.some(e => toID(e[0]) === toID(megaCrit)))
+    const options = pool.filter(idx =>
+      toID(SETS[idx].baseSpecies) === toID(megaCrit) &&
+      estMegaPierre(SETS[idx].item));
+    if (!options.length) throw new Error('Méga imposée illégale ou ' +
+      'introuvable dans ' + meta.nom + ' : ' + megaCrit);
+    if (!imposes.some(idx =>
+        toID(SETS[idx].baseSpecies) === toID(megaCrit)))
       imposes.push(options[0]);
   }
-  if (imposes.length > 6) throw new Error('Plus de 6 Pokémon imposés.');
+  if (imposes.length > meta.taille) throw new Error(
+    'Plus de Pokémon imposés (' + imposes.length + ') que de places (' +
+    meta.taille + ') dans ' + meta.nom + '.');
+  if (megaCrit === 'requise' &&
+      !pool.some(idx => estMegaPierre(SETS[idx].item)))
+    throw new Error('Méga requise mais aucune Méga-pierre légale dans ' +
+      meta.nom + '.');
 
-  const rolesVoulus = {
-    balance: ['hazard', 'removal', 'pivot', 'breaker', 'wall', 'speed'],
-    offense: ['hazard', 'breaker', 'sweeper', 'speed', 'pivot', 'breaker'],
-    stall: ['hazard', 'wall', 'wall', 'removal', 'support', 'wall'],
-    pluie: ['pluie', 'pluie', 'breaker', 'pivot', 'hazard', 'speed'],
-    soleil: ['soleil', 'soleil', 'breaker', 'hazard', 'pivot', 'speed'],
-    sable: ['sable', 'sable', 'hazard', 'wall', 'breaker', 'removal'],
-  }[archetype];
+  const rolesVoulus = ROLES_VOULUS[archetype].slice(0, meta.taille);
+  function compatible(idx, team) {
+    const s = SETS[idx];
+    if (meta.speciesClause && team.some(t =>
+        toID(SETS[t].baseSpecies) === toID(s.baseSpecies))) return false;
+    if (!meta.speciesClause && team.some(t =>
+        toID(SETS[t].espece) === toID(s.espece))) return false;
+    if (meta.abilityClause && s.ability && team.some(t =>
+        toID(SETS[t].ability) === toID(s.ability))) return false;
+    if (estMegaPierre(s.item) && team.some(t =>
+        estMegaPierre(SETS[t].item))) return false;
+    return true;
+  }
 
   function assembler() {
     const team = [...imposes];
-    const especes = new Set(team.map(e => toID(e[0])));
     const melange = [...pool].sort(() => rand() - 0.5);
     for (const role of rolesVoulus) {
-      if (team.length >= 6) break;
-      if (team.some(e => e[7].includes(role)) && role !== 'wall' &&
-          role !== 'pluie' && role !== 'soleil' && role !== 'sable' &&
-          role !== 'breaker') continue;
-      const candidat = melange.find(e => !especes.has(toID(e[0])) &&
-        e[7].includes(role) &&
-        (e[8].includes(archetype) || rand() < 0.35));
-      if (candidat) { team.push(candidat); especes.add(toID(candidat[0])); }
+      if (team.length >= meta.taille) break;
+      if (team.some(idx => SETS[idx].roles.includes(role) ||
+          SETS[idx].arch.includes(role)) &&
+          !['wall', 'breaker'].includes(role)) continue;
+      const candidat = melange.find(idx => compatible(idx, team) &&
+        (SETS[idx].roles.includes(role) ||
+         SETS[idx].arch.includes(role)) &&
+        (SETS[idx].arch.includes(archetype) || rand() < 0.4));
+      if (candidat !== undefined) team.push(candidat);
     }
-    for (const e of melange) {
-      if (team.length >= 6) break;
-      if (!especes.has(toID(e[0])) &&
-          (e[8].includes(archetype) || rand() < 0.3)) {
-        team.push(e); especes.add(toID(e[0]));
-      }
+    for (const idx of melange) {
+      if (team.length >= meta.taille) break;
+      if (compatible(idx, team) &&
+          (SETS[idx].arch.includes(archetype) || rand() < 0.3))
+        team.push(idx);
     }
-    for (const e of melange) {
-      if (team.length >= 6) break;
-      if (!especes.has(toID(e[0]))) { team.push(e); especes.add(toID(e[0])); }
+    for (const idx of melange) {
+      if (team.length >= meta.taille) break;
+      if (compatible(idx, team)) team.push(idx);
     }
-    return team.slice(0, 6);
+    return team.slice(0, meta.taille);
   }
 
-  function legaliser(team) {
-    // Une seule Méga-pierre ; Item Clause (Champions) / objets uniques
-    // aussi en OU pour éviter les doublons absurdes.
-    let megaVue = false;
-    const itemsVus = new Set();
-    const rechanges = champions
-      ? ['Leftovers', 'Sitrus Berry', 'Life Orb', 'Choice Band',
-         'Choice Specs', 'Choice Scarf', 'Assault Vest', 'Focus Sash',
-         'Rocky Helmet', 'Lum Berry']
-      : ['Leftovers', 'Heavy-Duty Boots', 'Life Orb', 'Choice Band',
-         'Choice Specs', 'Choice Scarf', 'Assault Vest', 'Focus Sash',
-         'Rocky Helmet', 'Lum Berry'];
-    return team.map(e => {
-      let item = e[1];
-      if (estMegaPierre(item)) {
-        if (megaVue) item = (e[10] || [])[0] || 'Leftovers';
-        else megaVue = true;
+  function legaliserObjets(team, meta) {
+    const vus = new Set();
+    return team.map(idx => {
+      const set = SETS[idx];
+      let item = set.item;
+      if (meta.itemClause && item && vus.has(toID(item)) &&
+          !estMegaPierre(item)) {
+        const alt = meta.itemAlternates.find(a =>
+          !vus.has(toID(a)) && toID(a) !== toID(item));
+        if (alt) item = alt;
       }
-      if (itemsVus.has(toID(item))) {
-        item = (e[10] || []).find(i => !itemsVus.has(toID(i)) &&
-          !estMegaPierre(i)) ||
-          rechanges.find(i => !itemsVus.has(toID(i)));
-      }
-      itemsVus.add(toID(item));
-      return entreeVersSet(e, format, item);
+      if (item) vus.add(toID(item));
+      return rendreSet(set, meta, item);
     });
+  }
+
+  function noter(team) {
+    const sets = team.map(idx => SETS[idx]);
+    let score = 0;
+    const roles = new Set(sets.flatMap(s => s.roles));
+    score += roles.size * 4;
+    score += sets.filter(s => s.arch.includes(archetype)).length * 3;
+    if (archetype === 'pluie' || archetype === 'soleil' ||
+        archetype === 'sable') {
+      score += sets.filter(s => s.arch.includes(archetype)).length * 4;
+    }
+    const types = new Set(sets.flatMap(s => s.types));
+    score += types.size * 2;
+    // Faiblesses partagées : pénalité si 3+ membres faibles au même type.
+    for (const t of TYPES18) {
+      const faibles = sets.filter(s => eff(t, s.types) > 1).length;
+      if (faibles >= 3) score -= (faibles - 2) * 5;
+      const immunises = sets.filter(s => eff(t, s.types) === 0).length;
+      if (immunises) score += 2;
+    }
+    score += sets.reduce((a, s) => a + s.bst, 0) / sets.length / 25;
+    if (doubles) {
+      const moves = sets.flatMap(s => s.moves.map(toID));
+      score += moves.filter(m => ['protect', 'fakeout', 'tailwind',
+        'followme', 'ragepowder', 'helpinghand', 'wideguard',
+        'trickroom', 'icywind', 'electroweb'].includes(m)).length * 3;
+      score -= moves.filter(m => ['stealthrock', 'spikes',
+        'toxicspikes'].includes(m)).length * 4;
+    }
+    if (!doubles && meta.gen >= 4) {
+      const moves = sets.flatMap(s => s.moves.map(toID));
+      if (moves.some(m => ['stealthrock', 'spikes', 'toxicspikes',
+          'stickyweb'].includes(m))) score += 6;
+      if (moves.some(m => ['rapidspin', 'defog', 'mortalspin',
+          'tidyup', 'courtchange'].includes(m))) score += 5;
+    }
+    return score;
   }
 
   let meilleur = null;
   for (let essai = 0; essai < 250; essai++) {
     const team = assembler();
-    if (team.length < 6) continue;
+    if (team.length < meta.taille) continue;
     if (megaCrit === 'requise' &&
-        !team.some(e => estMegaPierre(e[1]))) continue;
-    const sets = legaliser(team);
-    const analyse = analyserEquipe(sets, 9,
-      {format: champions ? 'champions' : 'classique'});
-    const score = analyse.forces.length * 3 -
-      analyse.failles.filter(f => !f.startsWith('Aucune faille')).length * 4 -
-      analyse.faiblesses.length +
-      analyse.couverture_super_efficace.length +
-      team.filter(e => e[8].includes(archetype)).length * 2;
+        !team.some(idx => estMegaPierre(SETS[idx].item))) continue;
+    const sets = legaliserObjets(team, meta);
+    if (validerInterne(sets, meta, team).length) continue;
+    const score = noter(team);
     if (!meilleur || score > meilleur.score)
-      meilleur = {sets, analyse, score, team};
+      meilleur = {team, sets, score};
   }
-  if (!meilleur) throw new Error(
-    'Impossible de générer une team avec ces critères (pool trop réduit ?).');
+  if (!meilleur) throw new Error('Impossible d\'assembler une team ' +
+    'légale de ' + meta.taille + ' dans ' + meta.nom +
+    ' avec ces critères (pool trop réduit ?).');
 
-  const paste = meilleur.sets.map(s => setVersPaste(s, format)).join('\n\n');
-  // Contrôles de légalité explicites, affichés à l'utilisateur.
-  const controles = [];
-  const especes = meilleur.sets.map(s => toID(s.espece));
-  controles.push('Espèces uniques : ' +
-    (new Set(especes).size === especes.length ? 'oui' : 'NON'));
-  const items = meilleur.sets.map(s => toID(s.item));
-  controles.push('Objets uniques (Item Clause) : ' +
-    (new Set(items).size === items.length ? 'oui' : 'NON'));
-  const megas = meilleur.sets.filter(s => estMegaPierre(s.item));
-  controles.push('Méga-pierres : ' + megas.length +
-    (champions ? ' (1 Méga par combat)' : ''));
-  if (champions) {
-    controles.push('Objets du pool Champions : ' +
-      (meilleur.sets.every(s => CHAMPIONS_ITEMS.has(toID(s.item)) ||
-        estMegaPierre(s.item)) ? 'oui' : 'NON'));
+  const sets = meilleur.sets;
+  const problemes = validerInterne(sets, meta, meilleur.team);
+  if (problemes.length) throw new Error('Team générée rejetée par ' +
+    'l\'auto-validation : ' + problemes.join(' ; '));
+
+  const paste = sets.map(s => setVersPaste(s, meta)).join('\n\n');
+  const analyse = analyserEquipe(sets, 9,
+    {format: meta.champions ? 'champions' : 'classique'});
+  const controles = [
+    'Format : ' + meta.nom + ' (' + meta.id + ')',
+    'Sets validés un par un contre ce format (validateur officiel ' +
+      'amont, données du ' + FORMAT_DATA.date + ') : oui',
+    'Taille : ' + sets.length + '/' + meta.taille +
+      (meta.picked ? ' (pick-' + meta.picked + ' en combat)' : ''),
+  ];
+  if (meta.speciesClause) controles.push('Species Clause : oui');
+  if (meta.itemClause) controles.push('Item Clause : oui');
+  if (meta.abilityClause) controles.push('Ability Clause : oui');
+  if (typeCommun) controles.push('Type commun : ' + typeCommun);
+  if (couleurCommune) controles.push('Couleur commune : ' + couleurCommune);
+  if (lettreCommune) controles.push('Lettre commune : ' + lettreCommune);
+  if (statCommune) controles.push('Stat de base commune > 100 : ' +
+    statCommune.toUpperCase());
+  const megas = sets.filter(s => estMegaPierre(s.item));
+  controles.push('Méga-pierres : ' + megas.length);
+  if (meta.evMode === 'sp')
     controles.push('SP ≤ 32/stat, ≤ 66 total, niveau 50 : oui');
-  } else {
-    controles.push('EV ≤ 252/stat, ≤ 510 total, niveau 100 : oui');
-  }
-  return {format, archetype, paste, controles,
-    analyse: meilleur.analyse, score: meilleur.score,
-    especes: meilleur.sets.map(s => s.espece)};
+  else if (meta.evMode === 'ev')
+    controles.push('EV ≤ 252/stat, ≤ 510 total : oui');
+  if (meta.niveau && meta.evMode !== 'sp')
+    controles.push('Niveau ' + meta.niveau + ' : oui');
+  return {
+    format: meta.id, formatNom: meta.nom,
+    formatAnalyse: meta.champions ? 'champions' : 'classique',
+    archetype, paste, controles, analyse, score: meilleur.score,
+    especes: sets.map(s => s.espece),
+  };
 }
 
 // CLI : stdin JSON {format, archetype, inclure, exclureEspeces,
-// exclureTypes, mega, seed}
+// exclureTypes, mega, seed} ou {listeFormats: true}
 if (typeof process !== 'undefined' && process.argv &&
     process.argv[1] && process.argv[1].endsWith('team-generator.mjs')) {
   let data = '';
@@ -295,9 +491,16 @@ if (typeof process !== 'undefined' && process.argv &&
   process.stdin.on('end', () => {
     try {
       const input = JSON.parse(data || '{}');
+      if (input.listeFormats) {
+        console.log(JSON.stringify({formats: FORMATS_GENERATEUR,
+          date: FORMAT_DATA_DATE}));
+        return;
+      }
       const r = genererTeam(input);
-      console.log(JSON.stringify({format: r.format, archetype: r.archetype,
-        paste: r.paste, controles: r.controles, especes: r.especes,
+      console.log(JSON.stringify({format: r.format,
+        formatNom: r.formatNom, formatAnalyse: r.formatAnalyse,
+        archetype: r.archetype, paste: r.paste,
+        controles: r.controles, especes: r.especes,
         verdict: r.analyse.verdict, resume_analyse: r.analyse.resume}));
     } catch (e) {
       console.error(String(e && e.message ? e.message : e).split('\n')[0]);
