@@ -36,6 +36,7 @@ const SETS = FORMAT_DATA.sets.map(s => ({
   color: s[10], baseSpecies: s[11], bst: s[12],
   stats: {hp: s[13][0], atk: s[13][1], def: s[13][2], spa: s[13][3],
     spd: s[13][4], spe: s[13][5]},
+  tierRang: s[14] ?? 45, prio: s[15] ?? 3, nfe: !!s[16],
 }));
 const FORMATS = FORMAT_DATA.formats.map(f => ({
   id: f[0], nom: f[1], section: f[2], type: f[3], raison: f[4],
@@ -160,10 +161,13 @@ function rendreSet(set, meta, itemOverride) {
     level: meta.niveau || 100,
     evs: evsPour(set, meta),
     moves: [...set.moves],
-    tera: meta.teraBanned ? '' : (set.teraType || ''),
+    // Tera toujours renseigné quand le format le permet (défaut :
+    // premier type, STAB renforcé) plutôt qu'un champ vide.
+    tera: meta.teraBanned ? '' : (set.teraType || set.types[0] || ''),
     ivs: {}, surnom: '', gender: '',
     types: set.types, roles: set.roles, arch: set.arch,
     baseSpecies: set.baseSpecies, color: set.color, bst: set.bst,
+    tierRang: set.tierRang, nfe: set.nfe,
   };
 }
 
@@ -261,6 +265,96 @@ const ROLES_VOULUS = {
   soleil: ['soleil', 'breaker', 'hazard', 'pivot', 'speed', 'wall'],
   sable: ['sable', 'hazard', 'wall', 'breaker', 'removal', 'speed'],
 };
+
+// --- Qualité de teambuilding (chantier 27 déc. 2026) ---
+// Rang cible du format : ne pas mélanger Ubers et LC/NFE dans un
+// format tieré. null = format libre (custom, draft, OM…) : pas de
+// filtre, seulement la pondération qualité.
+export function rangCibleFormat(meta) {
+  const id = meta.id;
+  // Tiers amont non fiables avant la Gen 4 (Illegal partout) :
+  // pas de filtre, seulement la pondération BST/source.
+  if (meta.gen && meta.gen < 4) return null;
+  if (/customgame|draft/.test(id)) return null;
+  if (/anythinggoes/.test(id)) return 95;
+  if (/ubersuu/.test(id)) return 82;
+  if (/ubers/.test(id)) return 90;
+  if (/(^|gen\d)lc|baby/.test(id)) return 10;
+  if (/champions|vgc|bss/.test(id)) return 72;
+  if (/doublesou|doubles$/.test(id)) return 72;
+  if (/ou$/.test(id)) return 75;
+  if (/uu$/.test(id)) return 65;
+  if (/ru$/.test(id)) return 55;
+  if (/nu$/.test(id)) return 45;
+  if (/pu$/.test(id)) return 35;
+  if (/zu$/.test(id)) return 25;
+  return null;
+}
+export function libelleTier(rang) {
+  if (rang >= 100) return 'AG';
+  if (rang >= 90) return 'Uber';
+  if (rang >= 80) return 'UUBL';
+  if (rang >= 75) return 'OU';
+  if (rang >= 65) return 'UU';
+  if (rang >= 60) return 'RUBL';
+  if (rang >= 55) return 'RU';
+  if (rang >= 50) return 'NUBL';
+  if (rang >= 45) return 'NU';
+  if (rang >= 40) return 'PUBL';
+  if (rang >= 35) return 'PU';
+  if (rang >= 30) return 'ZUBL';
+  if (rang >= 25) return 'ZU';
+  if (rang >= 15) return 'NFE';
+  return 'LC';
+}
+const RECOVERY_Q = ['recover', 'roost', 'slackoff', 'softboiled',
+  'milkdrink', 'moonlight', 'morningsun', 'synthesis', 'shoreup',
+  'strengthsap', 'wish', 'rest', 'leechseed', 'painsplit',
+  'drainpunch', 'gigadrain', 'hornleech', 'leechlife'];
+const PRIORITE_Q = ['suckerpunch', 'shadowsneak', 'aquajet',
+  'machpunch', 'bulletpunch', 'iceshard', 'extremespeed',
+  'accelerock', 'firstimpression', 'grassyglide', 'fakeout',
+  'quickattack', 'vacuumwave', 'watershuriken', 'thunderclap'];
+const ECRANS_Q = ['reflect', 'lightscreen', 'auroraveil'];
+const PIECES_Q = ['stealthrock', 'spikes', 'toxicspikes', 'stickyweb'];
+
+// Qualité intrinsèque d'un set pour le format : proximité de tier,
+// source (curé/factory > random), cohérence spread/objet/moves.
+// Un set gimmick (offensif sur un mur lent, Choice + setup, Light
+// Clay sans écrans…) est fortement pénalisé.
+export function qualiteSet(set, meta) {
+  let q = set.bst / 12;
+  q += [10, 6, 2, 0][Math.min(set.prio, 3)] || 0;
+  const cible = rangCibleFormat(meta);
+  if (cible !== null) {
+    const ecart = cible - set.tierRang;
+    if (ecart > 0) q -= ecart * 1.6;
+    else q += Math.min(-ecart, 15) * 0.4;
+    if (set.nfe && cible > 20) q -= 25;
+    // VGC/BSS : les restreints (Uber/AG) sont limités en nombre,
+    // ne pas en empiler par défaut.
+    if (/vgc|bss/.test(meta.id) && set.tierRang >= 90) q -= 30;
+  }
+  const moves = set.moves.map(toID);
+  const item = toID(set.item);
+  if (set.evs.atk >= 200 && set.stats.atk <= 65) q -= 14;
+  if (set.evs.spa >= 200 && set.stats.spa <= 65) q -= 14;
+  if (set.evs.spe >= 200 && set.stats.spe <= 50) q -= 7;
+  if (['choiceband', 'choicespecs', 'choicescarf'].includes(item) &&
+      moves.some(m => SETUP_MOVES.includes(m) ||
+        ['stealthrock', 'defog', 'recover', 'roost'].includes(m)))
+    q -= 16;
+  if (item === 'lightclay' && !moves.some(m => ECRANS_Q.includes(m)))
+    q -= 16;
+  if (item === 'eviolite' && !set.nfe) q -= 16;
+  if (set.evs.def + set.evs.spd >= 400 &&
+      !moves.some(m => RECOVERY_Q.includes(m)) &&
+      !moves.some(m => ECRANS_Q.includes(m))) q -= 8;
+  if (moves.some(m => ['dragondance', 'quiverdance', 'swordsdance',
+        'nastyplot', 'calmmind'].includes(m)) &&
+      set.evs.atk < 100 && set.evs.spa < 100) q -= 8;
+  return q;
+}
 
 // Génère une team légale et raisonnablement solide selon les critères.
 // criteres: {format (id Showdown ou alias champions/gen9ou), archetype,
@@ -375,6 +469,27 @@ export function genererTeam(criteres = {}) {
     throw new Error('Méga requise mais aucune Méga-pierre légale dans ' +
       meta.nom + '.');
 
+  // Cohérence de tier : dans un format tieré, écarter les espèces
+  // très en dessous du niveau du format (LC/NFE en Ubers/OU…), sauf
+  // imposées explicitement. Relâchement progressif si le pool
+  // restant est trop petit pour assembler (formats étroits).
+  {
+    const cible = rangCibleFormat(meta);
+    if (cible !== null && !meta.sameType && !meta.sameColor) {
+      const gardeImposes = new Set(imposes);
+      for (let marge = 24; marge <= 72; marge += 12) {
+        const filtre = pool.filter(idx => gardeImposes.has(idx) ||
+          (cible <= 10 ? SETS[idx].tierRang <= 20 :
+            SETS[idx].tierRang >= cible - marge &&
+            !(SETS[idx].nfe && cible > 20)));
+        const especes = new Set(filtre.map(idx =>
+          toID(SETS[idx].baseSpecies)));
+        if (especes.size >= Math.max(meta.taille * 4, 24) ||
+            marge === 72) { pool = filtre; break; }
+      }
+    }
+  }
+
   const rolesVoulus = ROLES_VOULUS[archetype].slice(0, meta.taille);
   function compatible(idx, team) {
     const s = SETS[idx];
@@ -391,7 +506,12 @@ export function genererTeam(criteres = {}) {
 
   function assembler() {
     const team = [...imposes];
-    const melange = [...pool].sort(() => rand() - 0.5);
+    // Échantillonnage pondéré par la qualité du set (tier, source,
+    // cohérence) au lieu d'un tirage uniforme dans tout le pool.
+    const melange = [...pool]
+      .map(idx => [Math.pow(rand(),
+        1 / Math.max(1, qualiteSet(SETS[idx], meta) + 30)), idx])
+      .sort((a, b) => b[0] - a[0]).map(([, idx]) => idx);
     for (const role of rolesVoulus) {
       if (team.length >= meta.taille) break;
       if (team.some(idx => SETS[idx].roles.includes(role) ||
@@ -454,7 +574,7 @@ export function genererTeam(criteres = {}) {
     score += sets.reduce((a, s) => a + s.bst, 0) / sets.length / 25;
     // Objets en double : pénalisés même hors Item Clause (qualité).
     const items = sets.map(s => toID(s.item)).filter(Boolean);
-    score -= (items.length - new Set(items).size) * 10;
+    score -= (items.length - new Set(items).size) * 35;
     if (doubles) {
       const moves = sets.flatMap(s => s.moves.map(toID));
       score += moves.filter(m => ['protect', 'fakeout', 'tailwind',
@@ -469,6 +589,26 @@ export function genererTeam(criteres = {}) {
           'stickyweb'].includes(m))) score += 6;
       if (moves.some(m => ['rapidspin', 'defog', 'mortalspin',
           'tidyup', 'courtchange'].includes(m))) score += 5;
+    }
+    // Qualité des sets + cohérence de tier : le cœur de la note.
+    score += sets.reduce((a, s) => a + qualiteSet(s, meta), 0) / 2;
+    const rangs = sets.map(s => s.tierRang);
+    score -= (Math.max(...rangs) - Math.min(...rangs)) * 0.5;
+    // Anti-synergies : Defog/Court Change enlèvent aussi nos écrans
+    // et nos pièges ; les spins, non.
+    {
+      const moves = sets.flatMap(s => s.moves.map(toID));
+      const defog = moves.some(m => ['defog', 'courtchange']
+        .includes(m));
+      if (defog && moves.some(m => ECRANS_Q.includes(m))) score -= 20;
+      if (defog && moves.some(m => PIECES_Q.includes(m))) score -= 12;
+      // Contrôle de vitesse : rapide, Scarf, priorité ou Tailwind.
+      const controle = sets.some(s => s.stats.spe >= 100 ||
+        toID(s.item) === 'choicescarf') ||
+        moves.some(m => PRIORITE_Q.includes(m) ||
+          ['tailwind', 'trickroom'].includes(m));
+      if (meta.taille >= 6 && meta.gen >= 4)
+        score += controle ? 8 : -14;
     }
     return score;
   }
@@ -517,6 +657,18 @@ export function genererTeam(criteres = {}) {
     : '4 capacités par Pokémon : oui');
   const megas = sets.filter(s => estMegaPierre(s.item));
   controles.push('Méga-pierres : ' + megas.length);
+  // Tiers explicites (listes amont officielles embarquées) + date
+  // des données, avec avertissement si elles datent.
+  controles.push('Tiers (données amont du ' + FORMAT_DATA.date +
+    ') : ' + sets.map(s => s.espece + ' ' +
+      libelleTier(s.tierRang)).join(', '));
+  {
+    const ageJours = Math.floor((Date.now() -
+      Date.parse(FORMAT_DATA.date)) / 86400000);
+    if (ageJours > 45) controles.push('⚠️ Données tiers/banlists ' +
+      'du ' + FORMAT_DATA.date + ' (' + ageJours + ' jours) : ' +
+      'possiblement périmées, mise à jour automatique en attente.');
+  }
   if (meta.evMode === 'sp')
     controles.push('SP ≤ 32/stat, ≤ 66 total, niveau 50 : oui');
   else if (meta.evMode === 'ev')
