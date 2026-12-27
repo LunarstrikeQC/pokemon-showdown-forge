@@ -45,6 +45,7 @@ const FORMATS = FORMAT_DATA.formats.map(f => ({
   sameType: !!f[16], sameColor: !!f[17], abilityClause: !!f[18],
   teraBanned: !!f[19], picked: f[20], sameStat: !!f[21],
   batonPassClause: !!f[22], itemAlternates: f[23] || [],
+  evIllimite: !!f[24],
 }));
 const PAR_ID = new Map(FORMATS.map(f => [f.id, f]));
 
@@ -129,9 +130,23 @@ function evsPour(set, meta) {
     for (const k of Object.keys(evs).sort((a, b) => evs[a] - evs[b])) {
       while (tot > 510 && evs[k] > 0) { evs[k] -= 4; tot -= 4; }
     }
-    return evs;
+    return evsPourFormat(evs, meta);
   }
-  return {...set.evs};
+  return evsPourFormat(set.evs, meta);
+}
+
+// Formats sans limite 510 (BH, Hackmons) : le validateur rejette
+// les totaux exacts 508/510 ; +1 EV (509/511) signale l'intention.
+function evsPourFormat(evs, meta) {
+  const out = {...evs};
+  if (!meta.evIllimite) return out;
+  const total = Object.values(out).reduce((a, b) => a + b, 0);
+  if (total === 508 || total === 510) {
+    for (const k of ['hp', 'spd', 'def', 'spe', 'atk', 'spa']) {
+      if ((out[k] || 0) <= 251) { out[k] = (out[k] || 0) + 1; break; }
+    }
+  }
+  return out;
 }
 
 // Set au format attendu par l'analyseur + rendu paste.
@@ -170,8 +185,22 @@ export function setVersPaste(s, meta) {
 
 // Auto-validation interne : clauses d'équipe du format + appartenance
 // de chaque set à la matrice de légalité validée par l'oracle amont.
+// 4 moves obligatoires par Pokémon (règle Eric-Carl, 27 déc. 2026).
+// Seule exception : Metronome Battle, dont le validateur du format
+// impose exactement 1 move (Metronome). Les Custom Games autorisent
+// jusqu'à 24 moves, on y génère quand même 4.
+export function movesAttendus(meta) {
+  return meta && meta.id === 'gen9metronomebattle' ? 1 : 4;
+}
+
 function validerInterne(sets, meta, indices) {
   const problemes = [];
+  const attendu = movesAttendus(meta);
+  for (const s of sets) {
+    if (s.moves.length !== attendu)
+      problemes.push(s.espece + ' : ' + s.moves.length +
+        ' moves ≠ ' + attendu + ' obligatoires');
+  }
   const legaux = new Set(LEGAUX.get(meta.id) || []);
   indices.forEach((idx, i) => {
     if (!legaux.has(idx))
@@ -423,6 +452,9 @@ export function genererTeam(criteres = {}) {
       if (immunises) score += 2;
     }
     score += sets.reduce((a, s) => a + s.bst, 0) / sets.length / 25;
+    // Objets en double : pénalisés même hors Item Clause (qualité).
+    const items = sets.map(s => toID(s.item)).filter(Boolean);
+    score -= (items.length - new Set(items).size) * 10;
     if (doubles) {
       const moves = sets.flatMap(s => s.moves.map(toID));
       score += moves.filter(m => ['protect', 'fakeout', 'tailwind',
@@ -480,6 +512,9 @@ export function genererTeam(criteres = {}) {
   if (lettreCommune) controles.push('Lettre commune : ' + lettreCommune);
   if (statCommune) controles.push('Stat de base commune > 100 : ' +
     statCommune.toUpperCase());
+  controles.push(movesAttendus(meta) === 1
+    ? '1 move par Pokémon (Metronome, imposé par le format) : oui'
+    : '4 capacités par Pokémon : oui');
   const megas = sets.filter(s => estMegaPierre(s.item));
   controles.push('Méga-pierres : ' + megas.length);
   if (meta.evMode === 'sp')

@@ -287,15 +287,24 @@ export function completerMon(mon, formatId, choix = {}) {
     : null;
 
   const moves = [...mon.movesConnus];
-  if (base) {
-    for (const m of base.moves) {
-      if (moves.length >= 4) break;
+  // 4 moves obligatoires : compléter depuis le set de base, puis
+  // depuis les autres sets légaux de l'espèce si ça ne suffit pas
+  // (sauf Metronome Battle : 1 move imposé par le format).
+  const cible = meta && meta.id === 'gen9metronomebattle' ? 1 : 4;
+  const sources = [...candidats].sort((a, b) => scoreSet(b) - scoreSet(a));
+  for (const src of sources) {
+    if (moves.length >= cible) break;
+    for (const m of src.moves) {
+      if (moves.length >= cible) break;
       if (!moves.some(x => toID(x) === toID(m))) {
         moves.push(m);
         inferes.push('capacité complétée : ' + m);
       }
     }
   }
+  if (moves.length < cible)
+    inferes.push('ATTENTION : seulement ' + moves.length + '/' + cible +
+      ' capacités trouvées pour cette espèce dans le pool du format');
   const item = mon.itemConnu || (base ? base.item : '');
   if (!mon.itemConnu && item) inferes.push('objet inféré : ' + item);
   const ability = mon.abilityConnu || (base ? base.ability : '');
@@ -329,7 +338,7 @@ export function completerMon(mon, formatId, choix = {}) {
   return {set: {
     espece: mon.espece, item, ability, nature,
     level: mon.niveau || (meta ? meta.niveau || 100 : 100),
-    evs, moves: moves.slice(0, 4), tera, ivs: {},
+    evs, moves: moves.slice(0, cible), tera, ivs: {},
     surnom: mon.surnom, gender: mon.genre,
   }, connus, inferes, role, poolValide};
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+- **4 moves mandatory on every generated Pokemon** (27 Dec 2026).
+  The set builder capped movepools at 3 moves, so most generated
+  sets were incomplete. Pool rebuilt with exactly 4 legal moves per
+  set (incomplete sets excluded), runtime self-validation rejects
+  any team with a set != 4 moves, and replay completion fills to 4
+  from other legal sets of the species. Only exception:
+  [Gen 9] Metronome Battle, whose validator imposes exactly
+  1 move (Metronome). BH/Hackmons EV totals 508/510 also fixed
+  (+1 EV), restoring 293/294 oracle-proven formats.
+
 ## 1.3.0 — 2026-12-27
 - **Team generator rebuilt — every main-server format, legality proven**
   (27 Dec 2026, after a generated Gen 9 OU team was rejected by

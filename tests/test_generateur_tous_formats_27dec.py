@@ -95,6 +95,30 @@ class GenerateurTousFormatsTest(unittest.TestCase):
         self.assertNotEqual(out.returncode, 0)
         self.assertIn("illégal", out.stderr)
 
+    def test_quatre_moves_obligatoires(self):
+        # Règle Eric-Carl (27 déc. 2026) : chaque Pokémon généré a
+        # exactement 4 moves. Seule exception : Metronome Battle,
+        # 1 move imposé par le validateur du format.
+        cas = ["gen9ou", "champions", "gen9championsvgc2026regmd",
+               "gen9lc", "gen9monotype", "gen9doublesou", "gen91v1",
+               "gen9nationaldex", "gen9uu", "gen8ou", "gen7ou",
+               "gen1ou", "gen9cap", "gen9anythinggoes",
+               "gen9customgame"]
+        for fmt in cas:
+            for seed in (42, 7):
+                r = self.generer(format=fmt, seed=seed)
+                for bloc in r["paste"].split("\n\n"):
+                    moves = [l for l in bloc.splitlines()
+                             if l.startswith("- ")]
+                    self.assertEqual(len(moves), 4, (fmt, bloc))
+                self.assertTrue(any("4 capacités" in c
+                                    for c in r["controles"]), fmt)
+        r = self.generer(format="gen9metronomebattle", seed=42)
+        for bloc in r["paste"].split("\n\n"):
+            moves = [l for l in bloc.splitlines()
+                     if l.startswith("- ")]
+            self.assertEqual(moves, ["- Metronome"], bloc)
+
     def test_criteres(self):
         r = self.generer(format="gen9ou", seed=9, inclure=["Garchomp"],
                          exclureTypes=["Fairy"], mega="interdite")
@@ -177,6 +201,15 @@ class ExtractionReplayTest(unittest.TestCase):
         toxapex = p1["resultats"][1]
         self.assertTrue(any("Black Sludge" in c
                             for c in toxapex["connus"]))
+
+    def test_completion_quatre_moves(self):
+        # Complétion d'extraction : 4 moves par Pokémon complété.
+        r = self.extraire(HTML_REPLAY, "both")
+        for camp in ("p1", "p2"):
+            for bloc in r["equipes"][camp]["paste"].split("\n\n"):
+                moves = [l for l in bloc.splitlines()
+                         if l.startswith("- ")]
+                self.assertEqual(len(moves), 4, (camp, bloc))
 
     def test_completion_par_role(self):
         r = self.extraire(LOG_SYNTHETIQUE, "p1",

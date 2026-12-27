@@ -148,8 +148,11 @@ function choisirMoves(dex, species, movepool, roleTexte, doubles) {
   scored.sort((a, b) => b.score - a.score);
   const choisis = [];
   const typesDegats = new Set();
+  // 4 moves obligatoires (règle Eric-Carl, 27 déc. 2026) : chaque
+  // Pokémon généré a exactement 4 capacités, sauf format qui impose
+  // autre chose (Metronome Battle : 1 seul move, sets synthétiques).
   for (const {move, score} of scored) {
-    if (choisis.length >= 3) break;
+    if (choisis.length >= 4) break;
     if (move.category !== 'Status' && typesDegats.has(move.type) &&
         choisis.filter(m => m.category !== 'Status').length >= 2 &&
         score < 30) continue;
@@ -157,7 +160,7 @@ function choisirMoves(dex, species, movepool, roleTexte, doubles) {
     if (move.category !== 'Status') typesDegats.add(move.type);
   }
   for (const {move} of scored) {
-    if (choisis.length >= 3) break;
+    if (choisis.length >= 4) break;
     if (!choisis.includes(move)) choisis.push(move);
   }
   return choisis.map(m => m.name);
@@ -260,6 +263,12 @@ function spreadPour(species, roleTexte, moves, dex) {
 const candidats = [];
 const vus = new Set();
 function ajouterSet(set, prio = 3) {
+  // 4 moves obligatoires : un set incomplet n'entre jamais au pool
+  // (espèces à movepool < 4 exclues de la génération), sauf le set
+  // Metronome Battle à 1 move imposé par les règles du format.
+  const metronomeSeul = set.moves.length === 1 &&
+    toID(set.moves[0]) === 'metronome';
+  if (set.moves.length !== 4 && !metronomeSeul) return;
   set.prio = prio;
   const cle = [toID(set.species), toID(set.item), toID(set.ability),
     set.moves.map(toID).sort().join(',')].join('|');
@@ -470,6 +479,9 @@ function metaFormat(format, section) {
     niveau, champions,
     evMode: champions ? 'sp' : letsgo ? 'none' :
       gen <= 2 ? 'max' : 'ev',
+    // BH/Hackmons : pas de limite 510, le validateur rejette les
+    // totaux exacts 508/510 comme erreurs probables.
+    evIllimite: !champions && !letsgo && gen > 2 && rt.evLimit === null,
     itemMode: gen <= 1 || letsgo ? 'none' : 'item',
     abilityMode: gen <= 2 || letsgo ? 'none' : 'ability',
     natureMode: gen <= 2 ? 'none' : 'nature',
@@ -541,7 +553,21 @@ function evsPour(set, meta) {
     }
     return sp;
   }
-  return {...set.evs};
+  return evsPourFormat(set.evs, meta);
+}
+
+// Formats sans limite 510 (BH, Hackmons) : le validateur rejette
+// les totaux exacts 508/510 ; +1 EV (509/511) signale l'intention.
+function evsPourFormat(evs, meta) {
+  const out = {...evs};
+  if (!meta.evIllimite) return out;
+  const total = Object.values(out).reduce((a, b) => a + b, 0);
+  if (total === 508 || total === 510) {
+    for (const k of ['hp', 'spd', 'def', 'spe', 'atk', 'spa']) {
+      if ((out[k] || 0) <= 251) { out[k] = (out[k] || 0) + 1; break; }
+    }
+  }
+  return out;
 }
 
 function rendreSet(set, meta) {
@@ -774,7 +800,7 @@ function ecrireDonnees(couverture) {
       meta.sameColor ? 1 : 0, meta.abilityClause ? 1 : 0,
       meta.teraBanned ? 1 : 0, meta.picked,
       meta.sameStat ? 1 : 0, meta.batonPassClause ? 1 : 0,
-      meta.itemAlternates];
+      meta.itemAlternates, meta.evIllimite ? 1 : 0];
   });
   const ROLES = ['hazard', 'removal', 'pivot', 'breaker', 'wall',
     'support', 'sweeper', 'speed', 'mega'];
