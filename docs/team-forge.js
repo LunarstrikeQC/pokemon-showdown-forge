@@ -914,6 +914,20 @@ function evsPour(set, meta) {
     }
     return sp;
   }
+  // Set Champions (SP) rendu dans un format EV : convertir en vraie
+  // répartition EV (32 SP -> 252 EV) au lieu d'afficher 2/32/32.
+  const valeurs = Object.values(set.evs);
+  const total = valeurs.reduce((a, b) => a + b, 0);
+  if (total <= 66 && Math.max(...valeurs) <= 32 && total > 0) {
+    const evs = {};
+    for (const [k, v] of Object.entries(set.evs))
+      if (v) evs[k] = Math.min(252, v * 8);
+    let tot = Object.values(evs).reduce((a, b) => a + b, 0);
+    for (const k of Object.keys(evs).sort((a, b) => evs[a] - evs[b])) {
+      while (tot > 510 && evs[k] > 0) { evs[k] -= 4; tot -= 4; }
+    }
+    return evs;
+  }
   return {...set.evs};
 }
 
