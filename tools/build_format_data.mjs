@@ -677,6 +677,27 @@ synthetiser('gen5', 5, sp => sp.nfe && sp.tier !== 'Illegal');
     '| espèces :', parEspece.size);
 }
 
+// Tier de l'espèce dans la génération du set (qualité du générateur :
+// ne pas mélanger Ubers et LC/NFE dans un format tieré). Rang de
+// puissance : AG 100, Uber 90, OU 75, UU 65, RU 55, NU 45, PU 35,
+// ZU 25, NFE 15, LC 10, BL entre les deux tiers concernés.
+{
+  const RANGS = {AG: 100, Uber: 90, UUBL: 80, OU: 75, UU: 65,
+    RUBL: 60, RU: 55, NUBL: 50, NU: 45, PUBL: 40, PU: 35,
+    ZUBL: 30, ZU: 25, NFE: 15, LC: 10, Illegal: 0};
+  const dexParGen = new Map();
+  for (const set of candidats) {
+    const mod = set.champions ? 'champions' : 'gen' + set.gen;
+    if (!dexParGen.has(mod)) {
+      try { dexParGen.set(mod, Dex.mod(mod)); }
+      catch { dexParGen.set(mod, Dex); }
+    }
+    const sp = dexParGen.get(mod).species.get(set.species);
+    set.tierRang = sp.exists ? (RANGS[sp.tier] ?? 45) : 45;
+    if (sp.exists && sp.nfe && set.tierRang > 25) set.tierRang = 15;
+  }
+}
+
 
 // Objets de rechange légaux (formats Item Clause) : vérifiés contre le
 // ruleTable du format et l'existence dans le mod.
@@ -820,7 +841,7 @@ function ecrireDonnees(couverture) {
     s.moves, s.teraType, masque(s.types, TYPES), masque(s.roles, ROLES),
     masque(s.arch, ARCH), s.color, s.baseSpecies, s.bst,
     [s.stats.hp, s.stats.atk, s.stats.def, s.stats.spa, s.stats.spd,
-     s.stats.spe]]);
+     s.stats.spe], s.tierRang ?? 45, s.prio ?? 3, s.nfe ? 1 : 0]);
   const legalOut = {};
   for (const meta of formatsTeam)
     legalOut[meta.id] = encoderIndices(legalite.get(meta.id));
