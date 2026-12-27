@@ -1,5 +1,38 @@
 # Changelog
 
+## Unreleased — 2026-12-27
+- **Team analyzer understands Pokémon Champions BSS Reg M-D** (defects
+  found 27 Dec 2026: Champions SP read as EVs so speeds were wrong,
+  Mega Golisopod analyzed as base Bug/Water with Emergency Exit instead
+  of Bug/Steel Tough Claws, Heavy-Duty Boots suggested although they do
+  not exist in Champions, Ancient Power called a setup move). Now: SP
+  formula (66 total, 32/stat, level 50), Mega formes from the held
+  stone, format-legal item pool with warnings, Item/Species Clause,
+  pick-3 reminder, random-boost moves no longer counted as setup.
+  **Auto-detection** of Champions vs classic Gen 9 (SP bounds, level 50,
+  Mega stones, Tera, illegal items) plus a manual Champions /
+  non-Champions selector; the format used is printed first.
+- **Team generator** (`src/team-generator.mjs`): one-click random legal
+  team or imposed criteria — format (Champions BSS Reg M-D / Gen 9 OU),
+  archetype (balance, offense, stall, rain, sun, sand), include/exclude
+  Pokémon, excluded types, Mega required/forbidden. Curated coherent
+  sets, role-guided assembly, scored by the analyzer, legality checks
+  and copyable paste. Same **“Générer une team”** button in the desktop
+  app and the PWA (new Équipe/Team tab with the analyzer + selector);
+  `docs/team-forge.js`/`mobile/team-forge.js` are generated from the
+  same sources by `tools/build_team_forge_web.py`.
+- **Privacy**: personal server domain removed from the public extension
+  manifests (custom servers use the generic optional host permission);
+  privacy audit CLEAN.
+- **Usage stats month** is now the latest complete month computed at
+  runtime instead of a hard-coded `2026-11`.
+- Temporary server re-proven end-to-end on 2026-12-27 against the real
+  downloaded upstream server: two invite-confirmed players, a real
+  6-turn Random Battle played to a forfeit/win, read-only guest, host
+  name reserved, `/eval` blocked, clean stop (no orphan process,
+  runtime removed). Public tunnel connection still not claimed — see
+  `TEMP_SERVER.md`.
+
 ## 1.1.0 — 2026-12-26
 - **Reference-tool plan (approved 26 Dec 2026)**: the temporary server
   is now the front door — hero section in the English and French

@@ -262,3 +262,39 @@ if(shareBtn)shareBtn.addEventListener('click',async()=>{
     else{$('exportName').textContent+=' — use Save file';}
   }catch(e){if(e.name==='AbortError')finishExport(false);}
 });
+
+// --- Équipe : analyseur (détection Champions/classique + forçage) et
+// générateur de teams, même moteur que l'application bureau
+// (team-forge.js, généré depuis src/team-analysis.mjs + team-generator.mjs).
+(function(){
+  const out=$('teamResult'); if(!out) return;
+  const liste=id=>$(id).value.split(',').map(x=>x.trim()).filter(Boolean);
+  function analyser(){
+    const txt=$('teamPaste').value.trim();
+    if(!txt){out.textContent='Colle une équipe d\'abord, ou génère-en une. / Paste a team first, or generate one.';return;}
+    try{
+      const sets=window.TeamForge.parsePaste(txt);
+      if(!sets.length){out.textContent='Aucun Pokémon reconnu : un bloc par Pokémon, séparés par une ligne vide. / No Pokémon recognized.';return;}
+      out.textContent=window.TeamForge.analyserEquipe(sets,9,{format:$('teamFormat').value}).resume;
+    }catch(e){out.textContent='Analyse impossible / Analysis failed : '+String(e.message||e).split('\n')[0];}
+  }
+  $('analyzeTeam').addEventListener('click',analyser);
+  $('generateTeam').addEventListener('click',()=>{
+    try{
+      const r=window.TeamForge.genererTeam({
+        format:$('genFormat').value, archetype:$('genArch').value,
+        mega:$('genMega').value, inclure:liste('genInclude'),
+        exclureEspeces:liste('genExclude'), exclureTypes:liste('genTypes')});
+      $('teamPaste').value=r.paste;
+      $('teamFormat').value=r.format==='champions'?'champions':'classique';
+      out.textContent='Team générée — '+r.format+' / '+r.archetype+'\n\n'+r.paste+
+        '\n\nContrôles de légalité : '+r.controles.join(' ; ')+'\n\n'+r.analyse.resume;
+    }catch(e){out.textContent='Génération impossible / Generation failed : '+String(e.message||e).split('\n')[0];}
+  });
+  $('analyzeGenerated').addEventListener('click',analyser);
+  $('copyTeam').addEventListener('click',async()=>{
+    const txt=$('teamPaste').value.trim(); if(!txt)return;
+    try{await navigator.clipboard.writeText(txt);out.textContent='Paste copié. / Paste copied.\n\n'+txt;}
+    catch{$('teamPaste').select();document.execCommand('copy');}
+  });
+})();

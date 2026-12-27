@@ -710,7 +710,7 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "meta"
     arg = sys.argv[2] if len(sys.argv) > 2 else ""
     if cmd == "meta":
-        mois, fmt, avant = (arg.split(":") + ["gen9ou", ""])[:3] if arg else ("2026-11", "gen9ou", "")
+        mois, fmt, avant = (arg.split(":") + ["gen9ou", ""])[:3] if arg else (core.mois_usage_defaut(), "gen9ou", "")
         print(json.dumps(meta_explorer(mois, fmt, avant or None), ensure_ascii=False, indent=1))
     elif cmd == "bo3":
         print(json.dumps(journal_bo3(arg), ensure_ascii=False, indent=1))
@@ -722,7 +722,7 @@ if __name__ == "__main__":
         print(json.dumps(multicalc(atk, move, [d.strip() for d in defs.split(",") if d.strip()]),
                          ensure_ascii=False, indent=1))
     elif cmd == "generate":
-        mois, fmt = (arg.split(":") + ["gen9ou"])[:2] if arg else ("2026-11", "gen9ou")
+        mois, fmt = (arg.split(":") + ["gen9ou"])[:2] if arg else (core.mois_usage_defaut(), "gen9ou")
         print(json.dumps(generate_team_usage(mois, fmt), ensure_ascii=False, indent=1))
     elif cmd == "deep":
         folder, _, user = arg.partition("|")

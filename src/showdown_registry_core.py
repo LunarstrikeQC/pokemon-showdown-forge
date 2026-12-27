@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pokemon Showdown Forge — coeur commun. Donnees publiques seulement, plafonds partout.
 Aucun compte officiel, aucun replay prive, aucun contournement."""
-import json, os, re, subprocess, time, urllib.request, urllib.parse
+import datetime, json, os, re, subprocess, time, urllib.request, urllib.parse
 from collections import Counter
 from pathlib import Path
 
@@ -19,6 +19,14 @@ DATA_DIR = BASE if os.environ.get("REGISTRE_BASE") else _DATA_DEFAUT
 LISTE_PSEUDOS = DATA_DIR / "usernames.txt"
 REPLAYS_DIR = DATA_DIR / "replays"
 COLLECTEUR = Path(__file__).resolve().parent / "collect_usernames.mjs"
+
+
+def mois_usage_defaut(aujourdhui=None):
+    """Dernier mois d'usage Smogon complet (les stats d'un mois sont
+    publiées après sa fin) : mois précédent, jamais codé en dur."""
+    jour = aujourdhui or datetime.date.today()
+    premier = jour.replace(day=1) - datetime.timedelta(days=1)
+    return premier.strftime("%Y-%m")
 
 def trouver_node():
     """Node embarque (paquet portable) d'abord, sinon Node du systeme."""
@@ -183,7 +191,7 @@ def _pont_node(script_name, payload, timeout=30):
         return None, "réponse du pont illisible"
 
 
-def analyser_paste(texte, gen=9):
+def analyser_paste(texte, gen=9, format="auto"):
     """Analyse d'équipe expliquée : ce qui marche, ce qui marche moins,
     les failles (types cumulés, hazards, vitesse, récupération, pivots,
     menaces mal couvertes) et des suggestions priorisées.
@@ -192,8 +200,9 @@ def analyser_paste(texte, gen=9):
     if not (texte or "").strip():
         return {"resume": "Colle d'abord une équipe (paste Showdown).",
                 "pokemon": 0, "sets": []}
-    resultat, obstacle = _pont_node("team-analysis.mjs",
-                                    {"paste": texte, "gen": gen})
+    resultat, obstacle = _pont_node(
+        "team-analysis.mjs",
+        {"paste": texte, "gen": gen, "format": format or "auto"})
     if obstacle:
         # Repli honnête sans la dépendance : on réaffiche l'équipe parsée
         # en disant clairement que l'analyse expliquée n'a pas pu tourner.
@@ -223,6 +232,33 @@ def analyser_paste(texte, gen=9):
         {m for s in resultat.get("sets", []) for m in s.get("moves", [])})
     return resultat
 
+
+
+def generer_team(format="champions", archetype="aleatoire", inclure=None,
+                 exclure_especes=None, exclure_types=None, mega="auto",
+                 seed=None):
+    """Générateur de teams : aléatoire ou critères imposés (format
+    Champions BSS Reg M-D ou Gen 9 OU, archétype, Pokémon imposés/exclus,
+    types exclus, Méga requise/interdite/imposée). Team légale dans le
+    format, notée par l'analyseur d'équipe. Moteur : team-generator.mjs."""
+    criteres = {"format": format, "archetype": archetype,
+                "inclure": inclure or [],
+                "exclureEspeces": exclure_especes or [],
+                "exclureTypes": exclure_types or [], "mega": mega}
+    if seed is not None:
+        criteres["seed"] = seed
+    resultat, obstacle = _pont_node("team-generator.mjs", criteres)
+    if obstacle:
+        return {"resume": "Générateur indisponible : " + str(obstacle),
+                "paste": "", "controles": []}
+    lignes = ["Team générée — " + resultat.get("format", "") + " / " +
+              resultat.get("archetype", ""), "",
+              resultat.get("paste", ""), "",
+              "Contrôles de légalité : " +
+              " ; ".join(resultat.get("controles", [])), "",
+              resultat.get("resume_analyse", "")]
+    resultat["resume"] = "\n".join(lignes)
+    return resultat
 
 def analyser_saisie_pseudos(texte):
     """Parse usernames entered one by one, comma-separated, or one per line.
@@ -1317,7 +1353,7 @@ if __name__ == "__main__":
     elif cmd == "ladder":
         print(json.dumps(ladder(arg or "gen9ou"), ensure_ascii=False, indent=1))
     elif cmd == "usage":
-        mois, fmt = (arg.split(":") + ["gen9ou"])[:2] if arg else ("2026-11", "gen9ou")
+        mois, fmt = (arg.split(":") + ["gen9ou"])[:2] if arg else (mois_usage_defaut(), "gen9ou")
         print(json.dumps(usage_top(mois, fmt), ensure_ascii=False, indent=1))
     elif cmd == "replays":
         print(json.dumps(analyser_replays_locaux(), ensure_ascii=False, indent=1))

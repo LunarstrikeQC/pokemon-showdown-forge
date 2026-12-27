@@ -69,6 +69,67 @@
   <pre id="analysis" class="result"></pre>
 </section>
 
+
+<section id="tab-team" class="tab">
+  <h2>Équipe / Team — analyseur + générateur</h2>
+  <p class="help">FR — Colle une équipe : le format est détecté automatiquement (Pokémon Champions BSS Reg M-D : SP, niveau 50, formes Méga, objets du format, pick-3 — ou classique Gen 9 : EV), ou force-le avec le sélecteur. Le format retenu est affiché en tête du résultat. Ou génère une team légale au hasard ou selon tes critères, notée par le même analyseur. Tout reste sur ton téléphone.<br>EN — Paste a team: the format is auto-detected (Pokémon Champions BSS Reg M-D or classic Gen 9), or force it below. Or generate a legal team at random or by your criteria, scored by the same analyzer. Everything stays on your phone.</p>
+  <label>Format de l'équipe / Team format
+    <select id="teamFormat">
+      <option value="auto">Auto (détection / auto-detect)</option>
+      <option value="champions">Pokémon Champions BSS Reg M-D</option>
+      <option value="classique">Classique Gen 9 (non-Champions)</option>
+    </select>
+  </label>
+  <textarea id="teamPaste" rows="9" placeholder="Golisopod @ Golisopite&#10;Ability: Emergency Exit&#10;Level: 50&#10;EVs: 32 HP / 32 Atk / 2 SpD&#10;Adamant Nature&#10;- Swords Dance&#10;- Leech Life&#10;- Iron Head&#10;- Sucker Punch"></textarea>
+  <button id="analyzeTeam" class="primary">Analyser l'équipe / Analyze team</button>
+  <h3>🎲 Générer une team / Generate a team</h3>
+  <div class="row">
+    <label>Format
+      <select id="genFormat">
+        <option value="champions">Pokémon Champions BSS Reg M-D</option>
+        <option value="gen9ou">Gen 9 OU (classique)</option>
+      </select>
+    </label>
+    <label>Archétype / Archetype
+      <select id="genArch">
+        <option value="aleatoire">Aléatoire / Random</option>
+        <option value="balance">Balance</option>
+        <option value="offense">Offense</option>
+        <option value="stall">Stall</option>
+        <option value="pluie">Pluie / Rain</option>
+        <option value="soleil">Soleil / Sun</option>
+        <option value="sable">Sable / Sand</option>
+      </select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Méga
+      <select id="genMega">
+        <option value="auto">Auto</option>
+        <option value="requise">Requise / Required</option>
+        <option value="interdite">Interdite / Forbidden</option>
+      </select>
+    </label>
+    <label>À inclure / Include (virgules)
+      <input id="genInclude" autocomplete="off" placeholder="Golisopod, Latios">
+    </label>
+  </div>
+  <div class="row">
+    <label>À exclure / Exclude
+      <input id="genExclude" autocomplete="off" placeholder="Kingambit">
+    </label>
+    <label>Types exclus / Excluded types
+      <input id="genTypes" autocomplete="off" placeholder="Fairy, Steel">
+    </label>
+  </div>
+  <button id="generateTeam" class="green">🎲 Générer une team / Generate a team</button>
+  <div class="row">
+    <button id="copyTeam">Copier le paste / Copy paste</button>
+    <button id="analyzeGenerated">Analyser la team générée / Analyze generated</button>
+  </div>
+  <pre id="teamResult" class="result"></pre>
+</section>
+
 <section id="tab-dashboard" class="tab">
   <h2 data-i18n="dashboard">My dashboard</h2>
   <input id="dashboardUser" autocomplete="off" placeholder="Username">
@@ -103,9 +164,11 @@
   <button data-tab="players" class="active" data-i18n="playersShort">Players</button>
   <button data-tab="replays" data-i18n="replaysShort">Replays</button>
   <button data-tab="analyzer" data-i18n="analyzerShort">Analyzer</button>
+  <button data-tab="team">Équipe/Team</button>
   <button data-tab="dashboard" data-i18n="dashboardShort">Dashboard</button>
   <button data-tab="live" data-i18n="liveShort">Live</button>
 </nav>
+<script src="team-forge.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

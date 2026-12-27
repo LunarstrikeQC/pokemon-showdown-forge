@@ -116,7 +116,9 @@ for the next session; delete `data/temp-server/` to remove it.
 ## Proven locally, and what is not claimed
 
 Proven end-to-end against the real downloaded MIT server on
-2026-12-26 (local connection): page served by the gateway, guest
+2026-12-26 and again on 2026-12-27 (local connection; the 27 Dec run
+played a real 6-turn battle with switches, moves and damage before
+the forfeit): page served by the gateway, guest
 read-only (chat/challenge blocked), two invite-confirmed players
 named, chatting, challenging in `[Gen 9] Random Battle`, battle room
 created, forfeit/win, host name reserved, `/eval` blocked, clean stop

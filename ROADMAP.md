@@ -26,6 +26,12 @@ pas une promesse de dates.
 - [x] Calculateur de dégâts complet (`@smogon/calc`, Guts et tous les
       facteurs) et analyse d'équipe expliquée (forces, failles,
       suggestions priorisées).
+- [x] Analyseur d'équipe Pokémon Champions BSS Reg M-D (SP, formes
+      Méga, objets du format, pick-3) avec détection automatique du
+      format et sélecteur manuel Champions / non-Champions.
+- [x] Générateur de teams (aléatoire ou critères : format, archétype,
+      inclusions/exclusions, Méga) dans l'application et la PWA,
+      team légale notée par l'analyseur, paste copiable.
 - [x] Compatibilité : export/pokepaste, équipes packed, sauvegarde
       JSON du teambuilder, replays HTML/JSON/log — voir
       `COMPATIBILITY.md`.

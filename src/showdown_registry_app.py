@@ -617,7 +617,7 @@ class App(tk.Tk):
         ttk.Label(haut, text="Format :").pack(side="left")
         self.fmt = ttk.Entry(haut, width=22); self.fmt.insert(0, "gen9ou"); self.fmt.pack(side="left")
         ttk.Label(haut, text="Mois usage :").pack(side="left")
-        self.mois = ttk.Entry(haut, width=10); self.mois.insert(0, "2026-11"); self.mois.pack(side="left")
+        self.mois = ttk.Entry(haut, width=10); self.mois.insert(0, core.mois_usage_defaut()); self.mois.pack(side="left")
         z = self.zone(f)
         ttk.Button(haut, text="Top ladder", command=lambda: self.lancer(z, lambda: core.ladder(self.fmt.get().strip()))).pack(side="left")
         ttk.Button(haut, text="Usage top", command=lambda: self.lancer(z, lambda: core.usage_top(self.mois.get().strip(), self.fmt.get().strip()))).pack(side="left")
@@ -625,10 +625,71 @@ class App(tk.Tk):
 
     def onglet_paste(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Équipe / Paste")
+        # Format d'analyse : détection automatique par défaut, forçage
+        # manuel Champions / non-Champions (le format retenu est affiché
+        # en tête du résultat).
+        barre_fmt = ttk.Frame(f); barre_fmt.pack(fill="x")
+        ttk.Label(barre_fmt, text="Format de l'équipe :").pack(side="left")
+        self.paste_format = ttk.Combobox(
+            barre_fmt, state="readonly", width=34,
+            values=["Auto (détection)", "Pokémon Champions BSS Reg M-D",
+                    "Classique Gen 9 (non-Champions)"])
+        self.paste_format.current(0); self.paste_format.pack(side="left", padx=(4, 0))
         entree = scrolledtext.ScrolledText(f, height=8, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat"); entree.pack(fill="x")
         z = self.zone(f)
+        def _format_choisi():
+            v = self.paste_format.get()
+            return ("champions" if v.startswith("Pokémon Champions")
+                    else "classique" if v.startswith("Classique") else "auto")
         ttk.Button(f, text="Analyser l'équipe (forces, failles, suggestions)", style="Primary.TButton",
-                   command=lambda: self.lancer(z, lambda: core.analyser_paste(entree.get("1.0", "end")).get("resume", ""))).pack(anchor="w")
+                   command=lambda: self.lancer(z, lambda: core.analyser_paste(entree.get("1.0", "end"), format=_format_choisi()).get("resume", ""))).pack(anchor="w")
+        # Générateur de teams : aléatoire en un clic, ou critères imposés.
+        gen = ttk.LabelFrame(f, text="Générer une team (légale dans le format, notée par l'analyseur)")
+        gen.pack(fill="x", pady=(6, 0))
+        ligne1 = ttk.Frame(gen); ligne1.pack(fill="x")
+        ttk.Label(ligne1, text="Format :").pack(side="left")
+        self.gen_format = ttk.Combobox(
+            ligne1, state="readonly", width=30,
+            values=["Pokémon Champions BSS Reg M-D", "Gen 9 OU (classique)"])
+        self.gen_format.current(0); self.gen_format.pack(side="left", padx=(4, 8))
+        ttk.Label(ligne1, text="Archétype :").pack(side="left")
+        self.gen_arch = ttk.Combobox(
+            ligne1, state="readonly", width=14,
+            values=["aleatoire", "balance", "offense", "stall", "pluie",
+                    "soleil", "sable"])
+        self.gen_arch.current(0); self.gen_arch.pack(side="left", padx=(4, 8))
+        ttk.Label(ligne1, text="Méga :").pack(side="left")
+        self.gen_mega = ttk.Combobox(
+            ligne1, state="readonly", width=16,
+            values=["auto", "requise", "interdite"])
+        self.gen_mega.current(0); self.gen_mega.pack(side="left", padx=(4, 0))
+        ligne2 = ttk.Frame(gen); ligne2.pack(fill="x", pady=(4, 0))
+        ttk.Label(ligne2, text="À inclure (virgules) :").pack(side="left")
+        self.gen_inclure = ttk.Entry(ligne2, width=24); self.gen_inclure.pack(side="left", padx=(4, 8))
+        ttk.Label(ligne2, text="À exclure :").pack(side="left")
+        self.gen_exclure = ttk.Entry(ligne2, width=24); self.gen_exclure.pack(side="left", padx=(4, 8))
+        ttk.Label(ligne2, text="Types exclus :").pack(side="left")
+        self.gen_types = ttk.Entry(ligne2, width=18); self.gen_types.pack(side="left", padx=(4, 0))
+        def _generer():
+            def travail():
+                fmt = ("champions" if self.gen_format.get().startswith("Pokémon")
+                       else "gen9ou")
+                liste = lambda champ: [x.strip() for x in
+                                       champ.get().split(",") if x.strip()]
+                res = core.generer_team(
+                    format=fmt, archetype=self.gen_arch.get(),
+                    inclure=liste(self.gen_inclure),
+                    exclure_especes=liste(self.gen_exclure),
+                    exclure_types=liste(self.gen_types),
+                    mega=self.gen_mega.get())
+                if res.get("paste"):
+                    self.after(0, lambda: (
+                        entree.delete("1.0", "end"),
+                        entree.insert("1.0", res["paste"])))
+                return res.get("resume", "")
+            self.lancer(z, travail)
+        ttk.Button(gen, text="🎲 Générer une team", style="Primary.TButton",
+                   command=_generer).pack(anchor="w", pady=(4, 2))
         vault = ttk.Frame(f); vault.pack(fill="x")
         ttk.Label(vault, text="Coffre d’équipes (sauvegarde locale) :").pack(side="left")
         self.vault_name = ttk.Entry(vault, width=24); self.vault_name.pack(side="left")
@@ -823,7 +884,7 @@ class App(tk.Tk):
         ttk.Label(haut, text="Format :").pack(side="left")
         self.mt_fmt = ttk.Entry(haut, width=14); self.mt_fmt.insert(0, "gen9ou"); self.mt_fmt.pack(side="left")
         ttk.Label(haut, text="Mois usage :").pack(side="left")
-        self.mt_mois = ttk.Entry(haut, width=10); self.mt_mois.insert(0, "2026-11"); self.mt_mois.pack(side="left")
+        self.mt_mois = ttk.Entry(haut, width=10); self.mt_mois.insert(0, core.mois_usage_defaut()); self.mt_mois.pack(side="left")
         ttk.Label(haut, text="ID replay :").pack(side="left")
         self.mt_replay = ttk.Entry(haut, width=26); self.mt_replay.pack(side="left")
         entree = scrolledtext.ScrolledText(f, height=5, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat")

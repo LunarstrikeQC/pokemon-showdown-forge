@@ -102,13 +102,18 @@ class MobilePrivacyTest(unittest.TestCase):
 
 
 class ExtensionTest(unittest.TestCase):
-    def test_manifests_domaine_protocole_x(self):
+    def test_manifests_sans_domaine_personnel(self):
+        # 27 déc. 2026 : le domaine personnel Protocole X est retiré des
+        # manifests publics (vie privée) ; les serveurs personnalisés
+        # passent par la permission optionnelle générique.
         for browser in ("chrome", "firefox"):
-            manifest = json.loads(
-                (ROOT / "extension" / browser / "manifest.json").read_text(encoding="utf-8"))
-            matches = manifest["content_scripts"][0]["matches"]
-            self.assertTrue(any("protocolex.taila98621.ts.net" in m
-                                for m in matches), browser)
+            brut = (ROOT / "extension" / browser /
+                    "manifest.json").read_text(encoding="utf-8")
+            manifest = json.loads(brut)
+            self.assertNotIn(".ts.net", brut, browser)
+            self.assertIn("*://*/*",
+                          manifest.get("optional_host_permissions", []),
+                          browser)
 
 
 if __name__ == "__main__":

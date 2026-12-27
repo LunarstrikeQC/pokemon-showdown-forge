@@ -95,7 +95,17 @@ username list — the toolkit ships with no usernames.
   language verdict with what works, what works less, the structural
   flaws (cumulative type weaknesses, defensive holes, speed, hazards
   set/removal, recovery, pivots, poorly covered threats, synergies) and
-  prioritized concrete suggestions, then the details.
+  prioritized concrete suggestions, then the details. The format is
+  **auto-detected** — Pokémon Champions BSS Reg M-D (SP 66/32, level 50,
+  Mega formes, format-legal items, pick-3) or classic Gen 9 (EVs) — and
+  can be forced with a clear Champions / non-Champions selector; the
+  format used is shown at the top of the result.
+- **Team generator** — one click for a random legal team, or impose
+  criteria: format (Champions BSS Reg M-D or Gen 9 OU), archetype
+  (balance, offense, stall, rain, sun, sand), Pokémon to include or
+  exclude, excluded types, Mega required/forbidden. Coherent curated
+  sets with covered roles, scored by the same analyzer, copyable paste.
+  Same button in the desktop app and the PWA (Équipe/Team tab).
 - **Damage calculator** — complete, powered by the official
   `@smogon/calc` engine (npm dependency, not vendored here): abilities
   on both sides (**Guts included**), items, natures, levels, status,

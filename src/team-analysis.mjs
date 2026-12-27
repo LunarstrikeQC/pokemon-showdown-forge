@@ -57,8 +57,12 @@ const SETUP = ['Swords Dance', 'Dragon Dance', 'Nasty Plot', 'Calm Mind',
   'Victory Dance', 'Fillet Away', 'No Retreat', 'Clangorous Soul',
   'Shift Gear', 'Autotomize', 'Rock Polish', 'Agility', 'Trailblaze',
   'Scale Shot', 'Meteor Beam', 'Geomancy', 'Take Heart', 'Tidy Up',
-  'Howl', 'Work Up', 'Growth', 'Hone Claws', 'Charge Beam', 'Fell Stinger',
-  'Power-Up Punch', 'Ancient Power', 'Silver Wind', 'Ominous Wind'];
+  'Howl', 'Work Up', 'Growth', 'Hone Claws'];
+// Boosts aléatoires (10 % de chance) ou conditionnels : ce ne sont PAS des
+// plans de setup. Les appeler « setup » induit le joueur en erreur
+// (bug signalé le 27 déc. 2026 : Pouvoir Antique sur Regieleki Lunettes).
+const BOOST_ALEATOIRE = ['Ancient Power', 'Silver Wind', 'Ominous Wind',
+  'Charge Beam', 'Fell Stinger', 'Power-Up Punch'];
 const SPEED_CONTROL = ['Tailwind', 'Trick Room', 'Thunder Wave', 'Sticky Web',
   'Icy Wind', 'Electroweb', 'Glaciate', 'Scary Face', 'String Shot',
   'Bulldoze', 'Rock Tomb', 'Low Sweep', 'Cotton Spore', 'Nuzzle'];
@@ -83,6 +87,11 @@ const TERRAIN_ABUSE = {'Surge Surfer': 'Électrik', 'Quark Drive': 'Électrik',
   'Grass Pelt': 'Herbu'};
 
 // Menaces type Gen 9 OU (indicatif, selon format) : STABs à encaisser.
+const THREATS_CHAMPIONS = ['Kingambit', 'Garchomp', 'Golisopod-Mega',
+  'Regieleki', 'Greninja', 'Charizard-Mega-Y', 'Heatran', 'Latios',
+  'Primarina', 'Mimikyu', 'Dragonite', 'Gliscor', 'Corviknight',
+  'Incineroar', 'Metagross-Mega', 'Scizor-Mega', 'Salamence-Mega',
+  'Tyranitar', 'Rotom-Heat', 'Meowscarada', 'Archaludon', 'Hippowdon'];
 const THREATS = ['Kingambit', 'Dragapult', 'Great Tusk', 'Gholdengo',
   'Iron Valiant', 'Roaring Moon', 'Dragonite', 'Gliscor', 'Zamazenta',
   'Kyurem', 'Raging Bolt', 'Serperior', 'Darkrai', 'Pecharunt',
@@ -152,6 +161,149 @@ export function parsePaste(texte) {
   return sets;
 }
 
+
+// ---------------------------------------------------------------------
+// Pokémon Champions (BSS Regulation M-D, 2 déc. 2026 – 3 mars 2027)
+// Données vérifiées le 27 déc. 2026 (sources dans le rapport de chantier) :
+// SP 66 total / 32 max par stat, IV fixes 31, niveau 50, pick-3 sur 6,
+// Item Clause + Species Clause, 1 Méga par combat, aucun Téracristal,
+// Heavy-Duty Boots ABSENTES du jeu. Formule : PV = Base + 75 + SP ;
+// autre stat = floor((Base + 20 + SP) × nature).
+export const NATURES = {Hardy: [1, 1], Lonely: ['atk', 'def'],
+  Brave: ['atk', 'spe'], Adamant: ['atk', 'spa'], Naughty: ['atk', 'spd'],
+  Bold: ['def', 'atk'], Docile: [1, 1], Relaxed: ['def', 'spe'],
+  Impish: ['def', 'spa'], Lax: ['def', 'spd'], Timid: ['spe', 'atk'],
+  Hasty: ['spe', 'def'], Serious: [1, 1], Jolly: ['spe', 'spa'],
+  Naive: ['spe', 'spd'], Modest: ['spa', 'atk'], Mild: ['spa', 'def'],
+  Quiet: ['spa', 'spe'], Bashful: [1, 1], Rash: ['spa', 'spd'],
+  Calm: ['spd', 'atk'], Gentle: ['spd', 'def'], Sassy: ['spd', 'spe'],
+  Careful: ['spd', 'spa'], Quirky: [1, 1]};
+
+export function statsChampions(baseStats, sps, nature) {
+  const nat = NATURES[nature] || [1, 1];
+  const out = {};
+  for (const k of ['hp', 'atk', 'def', 'spa', 'spd', 'spe']) {
+    const sp = Math.max(0, Math.min(32, (sps || {})[k] || 0));
+    if (k === 'hp') out.hp = baseStats.hp + 75 + sp;
+    else {
+      let mult = 1;
+      if (nat[0] === k) mult = 1.1;
+      if (nat[1] === k) mult = 0.9;
+      out[k] = Math.floor((baseStats[k] + 20 + sp) * mult);
+    }
+  }
+  return out;
+}
+
+// Objets légaux Reg M-D (93 objets + Méga-Gemmes), liste déc. 2026.
+export const CHAMPIONS_ITEMS = new Set([
+  'adrenalineorb', 'airballoon', 'assaultvest', 'bigroot', 'bindingband',
+  'brightpowder', 'choiceband', 'choicescarf', 'choicespecs', 'damprock',
+  'ejectbutton', 'electricseed', 'expertbelt', 'flameorb', 'focusband',
+  'focussash', 'grassyseed', 'heatrock', 'icyrock', 'ironball', 'kingsrock',
+  'leek', 'leftovers', 'lifeorb', 'lightball', 'lightclay', 'mentalherb',
+  'metronome', 'mirrorherb', 'mistyseed', 'muscleband', 'normalgem',
+  'psychicseed', 'quickclaw', 'redcard', 'rockyhelmet', 'scopelens',
+  'shedshell', 'shellbell', 'smoothrock', 'terrainextender', 'toxicorb',
+  'weaknesspolicy', 'whiteherb', 'widelens', 'wiseglasses', 'zoomlens',
+  'blackbelt', 'blackglasses', 'charcoal', 'dragonfang', 'fairyfeather',
+  'hardstone', 'magnet', 'metalcoat', 'miracleseed', 'mysticwater',
+  'nevermeltice', 'poisonbarb', 'sharpbeak', 'silkscarf', 'silverpowder',
+  'softsand', 'spelltag', 'twistedspoon',
+  'sitrusberry', 'lumberry', 'aspearberry', 'babiriberry', 'chartiberry',
+  'cheriberry', 'chestoberry', 'chilanberry', 'chopleberry', 'cobaberry',
+  'colburberry', 'habanberry', 'kasibberry', 'kebiaberry', 'leppaberry',
+  'occaberry', 'oranberry', 'passhoberry', 'payapaberry', 'pechaberry',
+  'persimberry', 'rawstberry', 'rindoberry', 'roseliberry', 'shucaberry',
+  'tangaberry', 'wacanberry', 'yacheberry']);
+// Méga-Gemmes hors Champions en Reg M-D (formes absentes du roster).
+export const CHAMPIONS_MEGA_ILLEGALES = new Set(['mewtwonitex',
+  'mewtwonitey', 'diancite', 'zygardite', 'darkranite', 'magearnite',
+  'zeraorite']);
+
+export function estMegaPierre(item) {
+  return /ite[xyz]?$/.test(toID(item || '')) && toID(item) !== 'eviolite';
+}
+
+// Forme Méga correspondant à l'objet tenu, via les données @smogon/calc
+// (qui inclut les Méga de Legends: Z-A, ex. Golisopod-Mega Insecte/Acier).
+// Retourne l'espèce Méga ou null. Le préfixe commun pierre/espèce évite
+// d'appliquer la Méga d'un autre Pokémon (Garchomp @ Charizardite Y).
+export function formeMega(gen, espece, item) {
+  if (!espece || !estMegaPierre(item)) return null;
+  const formes = (espece.otherFormes || [])
+    .map(n => gen.species.get(toID(n))).filter(Boolean)
+    .filter(f => /-Mega(-[XYZ])?$/.test(f.name));
+  if (!formes.length) return null;
+  const itemId = toID(item);
+  const suffixe = /ite([xyz])$/.test(itemId) ? itemId.slice(-1).toUpperCase() : '';
+  const stem = itemId.replace(/ite[xyz]?$/, '');
+  const baseId = toID(espece.name);
+  let commun = 0;
+  while (commun < Math.min(stem.length, baseId.length) &&
+         stem[commun] === baseId[commun]) commun++;
+  if (commun < 5) return null;
+  if (suffixe) {
+    return formes.find(f => f.name.endsWith('-Mega-' + suffixe)) || null;
+  }
+  return formes.find(f => f.name.endsWith('-Mega')) || formes[0];
+}
+
+// Détection automatique du format d'un paste. Indices Champions : niveau
+// 50 partout, « EVs » ≤ 32 par stat et ≤ 66 au total (ce sont des SP),
+// Méga-pierres Champions, objets du pool Champions. Indices classiques :
+// EVs > 32 ou total > 66, niveau 100/absent, Tera Type, objets absents
+// de Champions (Grosses Bottes, Évoluroc…).
+export function detecterFormat(sets) {
+  const indices = [];
+  let scoreChamp = 0, scoreClassique = 0;
+  const avecEvs = sets.filter(s => Object.keys(s.evs || {}).length);
+  const spLike = avecEvs.length && avecEvs.every(s => {
+    const vals = Object.values(s.evs);
+    return vals.every(v => v <= 32) &&
+      vals.reduce((a, b) => a + b, 0) <= 66;
+  });
+  const evClassiques = avecEvs.some(s =>
+    Object.values(s.evs).some(v => v > 32) ||
+    Object.values(s.evs).reduce((a, b) => a + b, 0) > 66);
+  if (spLike) {
+    scoreChamp += 3;
+    indices.push('statistiques ≤ 32 par stat et ≤ 66 au total (SP Champions)');
+  }
+  if (evClassiques) {
+    scoreClassique += 4;
+    indices.push('EV classiques (> 32 par stat ou > 66 au total)');
+  }
+  if (sets.length && sets.every(s => s.level === 50)) {
+    scoreChamp += 2;
+    indices.push('niveau 50 sur toute l\'équipe');
+  } else if (sets.some(s => s.level && s.level !== 50)) {
+    scoreClassique += 2;
+    indices.push('niveau différent de 50');
+  }
+  const pierres = sets.filter(s => estMegaPierre(s.item));
+  if (pierres.length) {
+    scoreChamp += 2;
+    indices.push('Méga-pierre(s) : ' + pierres.map(s => s.item).join(', '));
+  }
+  if (sets.some(s => s.tera)) {
+    scoreClassique += 3;
+    indices.push('Tera Type présent (absent de Champions)');
+  }
+  const objetsHorsChamp = sets.filter(s => s.item &&
+    !CHAMPIONS_ITEMS.has(toID(s.item)) && !estMegaPierre(s.item));
+  if (objetsHorsChamp.length) {
+    scoreClassique += 2;
+    indices.push('objet(s) absent(s) de Champions : ' +
+      objetsHorsChamp.map(s => s.item).join(', '));
+  }
+  const champions = scoreChamp > scoreClassique;
+  return {format: champions ? 'champions' : 'classique',
+    confiance: Math.abs(scoreChamp - scoreClassique) >= 3 ? 'forte' :
+      (scoreChamp === scoreClassique ? 'incertaine' : 'moyenne'),
+    indices, scoreChampions: scoreChamp, scoreClassique};
+}
+
 function rolesOf(mon) {
   const mv = mon.moves.map(x => x.name);
   const has = list => list.filter(x => mv.includes(x));
@@ -163,6 +315,9 @@ function rolesOf(mon) {
     roles.push('récupération');
   if (has(PIVOTS).length) roles.push('pivot (' + has(PIVOTS).join(', ') + ')');
   if (has(SETUP).length) roles.push('setup (' + has(SETUP).join(', ') + ')');
+  if (has(BOOST_ALEATOIRE).length)
+    roles.push('boost aléatoire/conditionnel (' +
+      has(BOOST_ALEATOIRE).join(', ') + ', pas un plan de setup)');
   if (mon.moves.some(x => x.category !== 'Status' && x.priority > 0) ||
       ['Gale Wings', 'Prankster', 'Triage'].includes(mon.ability))
     roles.push('priorité');
@@ -173,7 +328,8 @@ function rolesOf(mon) {
   if (WEATHER_SET[mon.ability]) roles.push('météo ' + WEATHER_SET[mon.ability]);
   if (TERRAIN_SET[mon.ability]) roles.push('terrain ' + TERRAIN_SET[mon.ability]);
   const bs = mon.baseStats;
-  if (Math.max(bs.atk, bs.spa) >= 120 && mon.stats.spe >= 280)
+  if (Math.max(bs.atk, bs.spa) >= 120 &&
+      mon.stats.spe >= (mon.level === 50 ? 150 : 280))
     roles.push('menace offensive rapide');
   else if (Math.max(bs.atk, bs.spa) >= 130) roles.push('wallbreaker');
   if (bs.hp + bs.def + bs.spd >= 330) roles.push('mur/pivot défensif');
@@ -181,8 +337,22 @@ function rolesOf(mon) {
   return roles;
 }
 
-export function analyserEquipe(sets, genNum = 9) {
+export function analyserEquipe(sets, genNum = 9, options = {}) {
+  if (genNum && typeof genNum === 'object') { options = genNum; genNum = 9; }
   const gen = Generations.get(genNum);
+  // Format : 'auto' (détection, défaut), 'champions' ou 'classique'
+  // (forçage manuel par l'utilisateur). Le format retenu est affiché.
+  const demande = String(options.format || 'auto').toLowerCase();
+  const detection = detecterFormat(sets);
+  const champions = demande === 'champions' ? true :
+    (demande === 'classique' || demande === 'gen9' || demande === 'non-champions')
+      ? false : detection.format === 'champions';
+  const formatInfo = {
+    format: champions ? 'champions' : 'classique',
+    libelle: champions ? 'Pokémon Champions BSS Reg M-D (pick-3, SP, niveau 50)'
+      : 'Classique Gen ' + genNum + ' (EV)',
+    source: demande === 'auto' ? 'détecté automatiquement' : 'choisi manuellement',
+    confiance: detection.confiance, indices: detection.indices};
   const avertissements = [];
   const mons = [];
   for (const s of sets) {
@@ -200,35 +370,68 @@ export function analyserEquipe(sets, genNum = 9) {
     }
     if (s.ability && !gen.abilities.get(toID(s.ability)))
       avertissements.push(sp.name + ' : talent inconnu « ' + s.ability + ' ».');
-    if (s.item && !gen.items.get(toID(s.item)))
+    if (s.item && !gen.items.get(toID(s.item)) && !estMegaPierre(s.item))
       avertissements.push(sp.name + ' : objet inconnu « ' + s.item + ' ».');
+    // Forme Méga : si l'objet est la Méga-pierre de l'espèce, l'analyse
+    // porte sur la forme Méga (type, talent, stats), pas la forme de base.
+    const mega = formeMega(gen, sp, s.item);
+    const spEff = mega || sp;
     const evTotal = Object.values(s.evs || {}).reduce((a, b) => a + b, 0);
-    if (evTotal > 510)
-      avertissements.push(sp.name + ' : ' + evTotal + ' EVs au total (maximum 510).');
-    for (const [k, v] of Object.entries(s.evs || {}))
-      if (v > 252) avertissements.push(sp.name + ' : ' + v + ' EVs en ' + k + ' (maximum 252).');
+    if (champions) {
+      if (evTotal > 66)
+        avertissements.push(sp.name + ' : ' + evTotal +
+          ' SP au total (maximum 66 en Champions).');
+      for (const [k, v] of Object.entries(s.evs || {}))
+        if (v > 32) avertissements.push(sp.name + ' : ' + v + ' SP en ' +
+          k + ' (maximum 32 en Champions).');
+      if (s.level && s.level !== 50)
+        avertissements.push(sp.name + ' : niveau ' + s.level +
+          ' (Champions se joue au niveau 50).');
+      if (s.tera)
+        avertissements.push(sp.name + ' : Tera Type « ' + s.tera +
+          ' » — pas de Téracristal dans Champions.');
+      if (s.item && CHAMPIONS_MEGA_ILLEGALES.has(toID(s.item)))
+        avertissements.push(sp.name + ' : ' + s.item +
+          ' est hors roster Champions Reg M-D.');
+      else if (s.item && !CHAMPIONS_ITEMS.has(toID(s.item)) &&
+               !estMegaPierre(s.item))
+        avertissements.push(sp.name + ' : objet « ' + s.item +
+          ' » absent du pool Champions Reg M-D (illégal dans ce format).');
+    } else {
+      if (evTotal > 510)
+        avertissements.push(sp.name + ' : ' + evTotal + ' EVs au total (maximum 510).');
+      for (const [k, v] of Object.entries(s.evs || {}))
+        if (v > 252) avertissements.push(sp.name + ' : ' + v + ' EVs en ' + k + ' (maximum 252).');
+    }
     if (s.moves.length && s.moves.length < 4)
       avertissements.push(sp.name + ' : seulement ' + s.moves.length +
         ' attaque(s) sur 4.');
     let stats;
     try {
-      const p = new Pokemon(gen, sp.name, {level: s.level || 100,
-        ability: s.ability || undefined, item: s.item || undefined,
-        nature: s.nature || undefined, evs: s.evs, ivs: s.ivs});
-      stats = p.stats;
+      if (champions) {
+        // SP Champions : formule du jeu, pas les EV classiques.
+        stats = statsChampions(spEff.baseStats, s.evs, s.nature);
+      } else {
+        const p = new Pokemon(gen, spEff.name, {level: s.level || 100,
+          ability: s.ability || undefined, item: s.item || undefined,
+          nature: s.nature || undefined, evs: s.evs, ivs: s.ivs});
+        stats = p.stats;
+      }
     } catch (e) {
-      stats = {...sp.baseStats};
+      stats = {...spEff.baseStats};
       avertissements.push(sp.name + ' : stats finales non calculées (' +
         String(e.message || e).split('\n')[0] + ').');
     }
-    const mon = {...s, espece: sp.name, types: sp.types,
-      baseStats: sp.baseStats, stats, moves,
-      ability: s.ability || Object.values(sp.abilities || {})[0] || ''};
+    const mon = {...s, espece: sp.name, formeMega: mega ? mega.name : '',
+      types: spEff.types, baseStats: spEff.baseStats, stats, moves,
+      level: champions ? 50 : (s.level || 100),
+      ability: mega ? (Object.values(mega.abilities || {})[0] || s.ability)
+        : (s.ability || Object.values(sp.abilities || {})[0] || '')};
     mon.roles = rolesOf(mon);
     // Multiplicateur défensif par type attaquant, talents/objets inclus.
     mon.defMult = {};
     for (const t of TYPES18) {
-      let m = eff(t, sp.types);
+      let m = eff(t, spEff.types);
       if (ABILITY_IMMUNE[mon.ability] === t) m = 0;
       if (t === 'Ground' && toID(s.item) === 'airballoon') m = 0;
       mon.defMult[t] = m;
@@ -259,8 +462,12 @@ export function analyserEquipe(sets, genNum = 9) {
     .map(m => ({espece: m.espece, vitesse: m.stats.spe,
       scarf: toID(m.item) === 'choicescarf'}));
   const maxSpe = vitesses.length ? vitesses[0].vitesse : 0;
+  const seuilRapide = champions ? 160 :
+    (mons.some(m => m.level === 50) ? 160 : 300);
+  const seuilLent = champions ? 150 :
+    (mons.some(m => m.level === 50) ? 140 : 280);
   const nbRapides = mons.filter(m =>
-    m.stats.spe * (toID(m.item) === 'choicescarf' ? 1.5 : 1) >= 300).length;
+    m.stats.spe * (toID(m.item) === 'choicescarf' ? 1.5 : 1) >= seuilRapide).length;
   const hasRole = kw => mons.filter(m =>
     m.roles.some(r => r.includes(kw))).map(m => m.espece);
   const hazardSetters = hasRole('pose les hazards');
@@ -298,7 +505,8 @@ export function analyserEquipe(sets, genNum = 9) {
   // Menaces mal couvertes : aucun switch-in sûr sur les STABs et pas de
   // couverture super efficace contre ses types.
   const menaces = [];
-  if (genNum === 9) for (const name of THREATS) {
+  for (const name of (champions ? THREATS_CHAMPIONS :
+      (genNum === 9 ? THREATS : []))) {
     const sp = gen.species.get(toID(name));
     if (!sp || mons.some(m => m.espece === sp.name)) continue;
     const stabs = sp.types;
@@ -336,8 +544,8 @@ export function analyserEquipe(sets, genNum = 9) {
     forces.push('Tenue sur la durée : récupération sur ' +
       recovery.join(', ') + '.');
   if (nbRapides >= 2)
-    forces.push('Vitesse présente : ' + nbRapides +
-      ' Pokémon à 300+ de vitesse finale (Scarf inclus).');
+    forces.push('Vitesse présente : ' + nbRapides + ' Pokémon à ' +
+      seuilRapide + '+ de vitesse finale (Scarf inclus).');
   if (priorite.length)
     forces.push('Priorité pour finir les menaces affaiblies : ' +
       priorite.join(', ') + '.');
@@ -375,7 +583,8 @@ export function analyserEquipe(sets, genNum = 9) {
       ' résistance/immunité. Un attaquant ' + fr(t) + ' force des switchs ' +
       'douloureux à chaque entrée.');
     suggestions.push('Ajouter une résistance/immunité ' + fr(t) +
-      ' (ou un Tera défensif ' + fr(t) + ' sur un pivot) avant tout le reste.');
+      (champions ? '' : ' (ou un Tera défensif ' + fr(t) + ' sur un pivot)') +
+      ' avant tout le reste.');
   }
   const sansReponse = TYPES18.filter(t =>
     defense[t].resistent.length + defense[t].immunises.length === 0 &&
@@ -393,8 +602,12 @@ export function analyserEquipe(sets, genNum = 9) {
       ' et ' + srWeak.length + ' craignent Stealth Rock (' +
       srWeak.join(', ') + ')' : '') +
       ' : chaque switch coûtera cher, surtout en fin de partie.');
-    suggestions.push('Ajouter Rapid Spin / Mortal Spin / Defog (ou des ' +
-      'Heavy-Duty Boots sur les plus exposés).');
+    suggestions.push(champions
+      ? 'Ajouter un retrait de hazards (Rapid Spin, Mortal Spin, Defog ' +
+        'selon les learnsets Champions) : les Grosses Bottes n\'existent ' +
+        'pas dans Champions, les Pièges de Roc touchent tout le monde.'
+      : 'Ajouter Rapid Spin / Mortal Spin / Defog (ou des ' +
+        'Heavy-Duty Boots sur les plus exposés).');
   }
   if (!hazardSetters.length) {
     faiblesses.push('Aucun hazard posé : l\'adversaire switch gratuitement, ' +
@@ -402,14 +615,14 @@ export function analyserEquipe(sets, genNum = 9) {
     suggestions.push('Un poseur de Stealth Rock (au minimum) rend chaque ' +
       'switch adverse coûteux et casse les Focus Sash / Multiscale.');
   }
-  if (maxSpe < 280 && !priorite.length && !speedControl.length) {
+  if (maxSpe < seuilLent && !priorite.length && !speedControl.length) {
     failles.push('Équipe lente sans filet : plus rapide à ' + maxSpe +
       ' de vitesse finale, aucune priorité, aucun contrôle de vitesse. ' +
       'Un sweeper adverse placé ne pourra pas être arrêté.');
     suggestions.push('Ajouter un revenge killer (Choice Scarf ou 320+ de ' +
-      'vitesse), une priorité forte, ou du contrôle de vitesse ' +
+      'vitesse finale), une priorité forte, ou du contrôle de vitesse ' +
       '(Tailwind, Thunder Wave, Sticky Web).');
-  } else if (maxSpe < 280) {
+  } else if (maxSpe < seuilLent) {
     faiblesses.push('Vitesse max modeste (' + maxSpe + ') : tu joueras ' +
       'souvent en second contre les équipes offensives.');
   }
@@ -444,13 +657,37 @@ export function analyserEquipe(sets, genNum = 9) {
   for (const m of mons) if (m.item) itemsDoubles[toID(m.item)] =
     [...(itemsDoubles[toID(m.item)] || []), m.espece];
   for (const [item, qui] of Object.entries(itemsDoubles))
-    if (qui.length > 1)
-      faiblesses.push('Objet en double (' + qui.join(', ') +
-        ') : interdit dans les formats à Item Clause, à vérifier selon format.');
+    if (qui.length > 1) {
+      if (champions)
+        failles.push('Objet en double (' + qui.join(', ') +
+          ') : Item Clause en BSS Champions, équipe illégale telle quelle.');
+      else
+        faiblesses.push('Objet en double (' + qui.join(', ') +
+          ') : interdit dans les formats à Item Clause, à vérifier selon format.');
+    }
+  if (champions) {
+    const especes = {};
+    for (const m of mons) especes[m.espece] =
+      [...(especes[m.espece] || []), m.espece];
+    for (const [esp, qui] of Object.entries(especes))
+      if (qui.length > 1)
+        failles.push('Espèce en double (' + esp + ' ×' + qui.length +
+          ') : Species Clause en BSS Champions, équipe illégale.');
+    const megas = mons.filter(m => m.formeMega);
+    if (megas.length > 1)
+      faiblesses.push(megas.length + ' Méga-pierres (' +
+        megas.map(m => m.espece).join(', ') +
+        ') : une seule Méga-évolution par combat en Champions, ' +
+        'en pick-3 les autres pierres sont des objets morts.');
+    faiblesses.push('Rappel pick-3 : en BSS tu n\'emmènes que 3 des 6 ' +
+      'au combat; vérifie que chaque trio probable a sa réponse ' +
+      '(vitesse, hazards, couverture), pas seulement les 6 ensemble.');
+  }
   if (n && n < 6)
     faiblesses.push('Équipe incomplète : ' + n + '/6 Pokémon analysés.');
   if (menaces.length)
-    failles.push('Menaces mal couvertes (exemples OU) : ' +
+    failles.push('Menaces mal couvertes (exemples ' +
+      (champions ? 'Champions Reg M-D' : 'OU') + ') : ' +
       menaces.slice(0, 5).map(m => m.espece + ' — ' + m.raison).join(' ; ') + '.');
   if (!failles.length)
     failles.push('Aucune faille structurelle majeure détectée (types, ' +
@@ -468,6 +705,10 @@ export function analyserEquipe(sets, genNum = 9) {
     (hazardRemoval.length ? 'retrait présent' : 'aucun retrait') + '.';
 
   const lignes = [];
+  lignes.push('FORMAT ANALYSÉ — ' + formatInfo.libelle + ' (' +
+    formatInfo.source +
+    (demande === 'auto' && formatInfo.indices.length
+      ? ' : ' + formatInfo.indices.join(' ; ') : '') + ').');
   lignes.push('VERDICT — ' + verdict);
   lignes.push('', '✅ CE QUI MARCHE');
   for (const f of forces) lignes.push('• ' + f);
@@ -488,7 +729,8 @@ export function analyserEquipe(sets, genNum = 9) {
   }
   lignes.push('', '— DÉTAILS —');
   for (const m of mons)
-    lignes.push(m.espece + ' (' + frList(m.types) + ')' +
+    lignes.push(m.espece + (m.formeMega ? ' → ' + m.formeMega : '') +
+      ' (' + frList(m.types) + ')' +
       (m.item ? ' @ ' + m.item : '') + ' · ' + (m.ability || 'talent ?') +
       (m.tera ? ' · Tera ' + fr(m.tera) : '') +
       ' · vitesse finale ' + m.stats.spe +
@@ -514,13 +756,16 @@ export function analyserEquipe(sets, genNum = 9) {
     for (const a of avertissements) lignes.push('• ' + a);
   }
   lignes.push('', 'Note : analyse structurelle (types, rôles, vitesse) ' +
-    'sur le paste tel quel, Gen ' + genNum + '. Elle ne remplace pas les ' +
-    'calculs de dégâts ni les parties tests.');
+    'sur le paste tel quel, ' + (champions
+      ? 'Champions BSS Reg M-D (SP, formes Méga, objets du format).'
+      : 'Gen ' + genNum + '.') +
+    ' Elle ne remplace pas les calculs de dégâts ni les parties tests.');
 
-  return {resume: lignes.join('\n'), verdict, forces, faiblesses, failles,
+  return {resume: lignes.join('\n'), format: formatInfo, verdict, forces, faiblesses, failles,
     suggestions: [...new Set(suggestions)], menaces, avertissements,
     pokemon: n,
-    sets: mons.map(m => ({espece: m.espece, types: m.types, item: m.item,
+    sets: mons.map(m => ({espece: m.espece, formeMega: m.formeMega,
+      types: m.types, item: m.item,
       ability: m.ability, tera: m.tera, nature: m.nature, evs: m.evs,
       moves: m.moves.map(x => x.name), roles: m.roles,
       vitesse_finale: m.stats.spe, stats: m.stats})),
@@ -540,7 +785,8 @@ if (typeof process !== 'undefined' && process.argv &&
     try {
       const input = JSON.parse(data || '{}');
       const sets = input.sets || parsePaste(input.paste || '');
-      console.log(JSON.stringify(analyserEquipe(sets, input.gen || 9)));
+      console.log(JSON.stringify(analyserEquipe(sets, input.gen || 9,
+        {format: input.format || 'auto'})));
     } catch (e) {
       console.error(String(e && e.message ? e.message : e).split('\n')[0]);
       process.exit(1);
