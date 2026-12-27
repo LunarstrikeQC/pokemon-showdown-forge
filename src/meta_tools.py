@@ -97,55 +97,128 @@ def journal_notes(action="list", pokemon=None, note=None):
     return {"notes": notes, "count": len(notes), "file": str(NOTES_FILE)}
 
 
+def regrouper_series(rows, user, fenetre_s=7200, max_games=5, cible_victoires=2):
+    """Group public replay rows into reliable Bo3-style series.
+
+    Pure/offline. Rules, in order: private rows and rows not involving
+    `user` are dropped, replay ids are deduplicated, games are sorted
+    chronologically, and a series is keyed by (opponent, format) so
+    interleaved opponents do not break each other's series. A new
+    series starts when the gap since the previous game of the same key
+    exceeds `fenetre_s`, when `max_games` is reached, or when the
+    previous series is already decided (`cible_victoires` wins for one
+    side, when winners are known). Rows may carry an optional
+    ``winner`` name; without it the score stays unknown and grouping
+    falls back to opponent+format+window only.
+    """
+    uid = core.to_id(user)
+    seen, clean = set(), []
+    for r in rows or []:
+        if not isinstance(r, dict) or r.get("private"):
+            continue
+        rid = r.get("id")
+        if rid:
+            if rid in seen:
+                continue
+            seen.add(rid)
+        players = [str(x) for x in (r.get("players") or [])]
+        if uid not in [core.to_id(x) for x in players]:
+            continue
+        opp = next((x for x in players if core.to_id(x) != uid), None)
+        if not opp:
+            continue
+        clean.append({**r, "_opponent": opp,
+                      "_ts": r.get("uploadtime") or 0})
+    clean.sort(key=lambda r: (r["_ts"], str(r.get("id") or "")))
+    sets, open_by_key = [], {}
+
+    def _close(key):
+        cur = open_by_key.pop(key, None)
+        if cur:
+            sets.append(cur)
+
+    for r in clean:
+        key = (core.to_id(r["_opponent"]), core.to_id(r.get("format") or ""))
+        cur = open_by_key.get(key)
+        if cur and (r["_ts"] - cur["fin"] > fenetre_s
+                    or len(cur["games"]) >= max_games or cur["decidee"]):
+            _close(key)
+            cur = None
+        if cur is None:
+            cur = {"opponent": r["_opponent"], "format": r.get("format"),
+                   "games": [], "debut": r["_ts"], "fin": r["_ts"],
+                   "victoires": 0, "defaites": 0, "decidee": False}
+            open_by_key[key] = cur
+        cur["games"].append({k: v for k, v in r.items()
+                             if not k.startswith("_")})
+        cur["fin"] = r["_ts"]
+        winner = r.get("winner")
+        if winner:
+            if core.to_id(winner) == uid:
+                cur["victoires"] += 1
+            else:
+                cur["defaites"] += 1
+            cur["decidee"] = max(cur["victoires"], cur["defaites"]) >= cible_victoires
+    for key in list(open_by_key):
+        _close(key)
+    sets.sort(key=lambda s: (s["debut"], core.to_id(s["opponent"])))
+    for s in sets:
+        s["replay_ids"] = [g.get("id") for g in s["games"]]
+        s["score"] = f"{s['victoires']}-{s['defaites']}"
+        known = s["victoires"] + s["defaites"]
+        s["confiance"] = ("haute" if s["decidee"] or
+                          (len(s["games"]) >= 2 and known == len(s["games"]))
+                          else "moyenne" if len(s["games"]) >= 2
+                          else "faible (partie unique)")
+    return sets
+
+
 def journal_bo3(user, maximum=60):
-    """Group a player's public replays into Bo3 sets (same opponent+format,
-    within 2 hours), with lead pairs and winrates."""
+    """Bo3 journal: fetch public replays, read winners from the logs,
+    then group with regrouper_series (opponent+format+window+score)."""
     rows = core._replay_rows(user=user, maximum=maximum)
-    rows = sorted(rows, key=lambda r: r.get("uploadtime") or 0)
-    sets, current = [], None
+    parsed_by_id, enriched = {}, []
     for r in rows:
-        opp = next((p for p in r.get("players", []) if core.to_id(p) != core.to_id(user)), "?")
-        key = (core.to_id(opp), r.get("format"))
-        ts = r.get("uploadtime") or 0
-        if current and current["key"] == key and ts - current["last"] <= 7200 and len(current["games"]) < 5:
-            current["games"].append(r); current["last"] = ts
-        else:
-            if current:
-                sets.append(current)
-            current = {"key": key, "opponent": opp, "format": r.get("format"),
-                       "games": [r], "last": ts}
-    if current:
-        sets.append(current)
+        try:
+            parsed = core._parse_replay_log(core._fetch_replay_log(r["id"]))
+        except Exception:
+            enriched.append(r)
+            continue
+        parsed_by_id[r["id"]] = parsed
+        enriched.append({**r, "winner": parsed["winner"]}
+                        if parsed.get("winner") else r)
+        time.sleep(0.25)
+    rows = enriched
+    sets = regrouper_series(rows, user)
     leads, lead_pairs, wins, losses = Counter(), Counter(), 0, 0
     out_sets = []
     for s in sets:
-        sw = sl = 0
-        for r in s["games"]:
-            try:
-                parsed = core._parse_replay_log(core._fetch_replay_log(r["id"]))
-            except Exception:
+        for g in s["games"]:
+            parsed = parsed_by_id.get(g.get("id"))
+            if not parsed:
                 continue
-            side = next((k for k, n in parsed["players"].items() if core.to_id(n) == core.to_id(user)), None)
+            side = next((k for k, n in parsed["players"].items()
+                         if core.to_id(n) == core.to_id(user)), None)
             other = "p2" if side == "p1" else "p1"
             if side and parsed["species"].get(side):
                 leads[parsed["species"][side][0]] += 1
                 if parsed["species"].get(other):
-                    lead_pairs[(parsed["species"][side][0], parsed["species"][other][0])] += 1
-            if parsed["winner"] and core.to_id(parsed["winner"]) == core.to_id(user):
-                sw += 1; wins += 1
-            elif parsed["winner"]:
-                sl += 1; losses += 1
-            time.sleep(0.25)
+                    lead_pairs[(parsed["species"][side][0],
+                                parsed["species"][other][0])] += 1
+        wins += s["victoires"]; losses += s["defaites"]
         out_sets.append({"opponent": s["opponent"], "format": s["format"],
-                         "games": len(s["games"]), "score": f"{sw}-{sl}",
-                         "replay_ids": [g["id"] for g in s["games"]]})
+                         "games": len(s["games"]), "score": s["score"],
+                         "decidee": s["decidee"], "confiance": s["confiance"],
+                         "debut": s["debut"], "fin": s["fin"],
+                         "replay_ids": s["replay_ids"]})
     return {"pseudo": user, "sets": out_sets, "sets_count": len(out_sets),
             "victoires": wins, "defaites": losses,
             "winrate_pct": round(100 * wins / (wins + losses), 1) if wins + losses else None,
             "leads": leads.most_common(10),
             "lead_pairs": [(list(p), c) for p, c in lead_pairs.most_common(10)],
             "notes": journal_notes()["notes"],
-            "note": "Bo3 grouping is heuristic (same opponent+format within 2h); public replays only."}
+            "note": "Series grouped by opponent+format within 2h, split when "
+                    "decided (2 wins) or after 5 games; public replays only."}
 
 
 def matchup_planner(user, opponent, maximum=20):
@@ -276,6 +349,238 @@ def import_tournament_teams(url):
             "note": "Public page only; verify teams before use."}
 
 
+
+# --- 7. Deep replay analysis (offline, downloaded/public logs) ----------
+_HAZARD_SOURCES = ("stealth rock", "spikes", "toxic spikes", "sticky web")
+_SETUP_FALLBACK = {"swordsdance", "dragondance", "nastyplot", "calmmind",
+                   "bulkup", "quiverdance", "shellsmash", "tailglow"}
+
+
+def _scan_replay_events(txt):
+    """Per-side event scan of one replay log (house-made, transparent)."""
+    setup_ids = getattr(core, "_ROLES_MOVES", {}).get("setup", _SETUP_FALLBACK)
+    ev = {side: Counter() for side in ("p1", "p2")}
+    faints = {"p1": [], "p2": []}   # (turn, species)
+    active, turn = {}, 0
+    for line in (txt or "").splitlines():
+        p = line.split("|")
+        if len(p) < 2:
+            continue
+        kind = p[1]
+        if kind == "turn" and len(p) > 2:
+            try:
+                turn = int(p[2])
+            except ValueError:
+                pass
+        elif kind in ("switch", "drag", "replace") and len(p) > 3:
+            slot = p[2].strip()
+            active[slot] = p[3].split(",")[0].strip()
+            if kind in ("switch", "drag") and slot[:2] in ev:
+                ev[slot[:2]]["switches"] += 1
+        elif kind == "faint" and len(p) > 2:
+            slot = p[2].strip()
+            side = slot[:2]
+            if side in ev:
+                ev[side]["faints"] += 1
+                species = active.get(slot) or slot.split(":", 1)[-1].strip()
+                faints[side].append((turn, species))
+                if turn <= 5:
+                    ev[side]["faints_precoces"] += 1
+        elif kind == "move" and len(p) > 3:
+            side = p[2].strip()[:2]
+            if side in ev:
+                ev[side]["moves"] += 1
+                if core.to_id(p[3]) in setup_ids:
+                    ev[side]["setup"] += 1
+        elif kind == "-miss" and len(p) > 2 and p[2].strip()[:2] in ev:
+            ev[p[2].strip()[:2]]["misses"] += 1
+        elif kind == "-crit" and len(p) > 2 and p[2].strip()[:2] in ev:
+            ev[p[2].strip()[:2]]["crits_subis"] += 1
+        elif kind == "cant" and len(p) > 2 and p[2].strip()[:2] in ev:
+            ev[p[2].strip()[:2]]["cant_move"] += 1
+        elif kind == "-status" and len(p) > 2 and p[2].strip()[:2] in ev:
+            ev[p[2].strip()[:2]]["status_subis"] += 1
+        elif kind == "-damage" and len(p) > 2 and p[2].strip()[:2] in ev:
+            low = line.lower()
+            if "[from]" in low and any(h in low for h in _HAZARD_SOURCES):
+                ev[p[2].strip()[:2]]["degats_hazards"] += 1
+    return {"events": ev, "faints": faints}
+
+
+def analyse_replays_profonde(entrees, user, min_matchup=2):
+    """Deep offline analysis of replay logs from `user`'s perspective.
+
+    `entrees` is a list of log strings or dicts
+    {id, format, uploadtime, log}. Returns per-format trends, losing
+    and favourable species matchups (revealed species only, minimum
+    sample), lead-pair outcomes, recurring-error indicators with
+    per-game rates, and a chronological first-half/second-half trend.
+    Every indicator is a transparent count over revealed log lines —
+    no hidden model, no claim about unrevealed team members.
+    """
+    uid = core.to_id(user)
+    formats, opp_species, own_species, lead_pairs = {}, {}, {}, {}
+    totals, games, wins, losses, skipped, turns_total = Counter(), 0, 0, 0, 0, 0
+    chrono = []  # (uploadtime, won) for decided games
+    for entree in entrees or []:
+        if isinstance(entree, dict):
+            txt = entree.get("log") or entree.get("texte") or ""
+            fmt_hint, ts = entree.get("format"), entree.get("uploadtime") or 0
+        else:
+            txt, fmt_hint, ts = str(entree), None, 0
+        parsed = core._parse_replay_log(txt)
+        side = next((k for k, n in parsed["players"].items()
+                     if core.to_id(n) == uid), None)
+        if not side:
+            skipped += 1
+            continue
+        other = "p2" if side == "p1" else "p1"
+        games += 1
+        turns_total += parsed["turns"]
+        decided = bool(parsed["winner"])
+        won = decided and core.to_id(parsed["winner"]) == uid
+        if decided:
+            wins += won
+            losses += not won
+            if ts:
+                chrono.append((ts, won))
+        fmt = fmt_hint or parsed["format"] or "?"
+        slot = formats.setdefault(fmt, {"format": fmt, "parties": 0,
+                                        "victoires": 0, "defaites": 0,
+                                        "tours": 0, "faints": 0, "kos": 0})
+        ev = _scan_replay_events(txt)
+        mine, theirs = ev["events"][side], ev["events"][other]
+        slot["parties"] += 1
+        slot["victoires"] += won
+        slot["defaites"] += decided and not won
+        slot["tours"] += parsed["turns"]
+        slot["faints"] += mine["faints"]
+        slot["kos"] += theirs["faints"]
+        for k in ("misses", "crits_subis", "cant_move", "status_subis",
+                  "degats_hazards", "faints_precoces", "switches", "setup",
+                  "moves"):
+            totals[k] += mine[k]
+        totals["faints"] += mine["faints"]
+        totals["kos"] += theirs["faints"]
+        for name in parsed["species"].get(other, []):
+            m = opp_species.setdefault(name, {"pokemon": name, "parties": 0,
+                                              "victoires": 0, "defaites": 0})
+            m["parties"] += 1
+            if decided:
+                m["victoires" if won else "defaites"] += 1
+        for name in parsed["species"].get(side, []):
+            m = own_species.setdefault(name, {"pokemon": name, "parties": 0,
+                                              "victoires": 0, "defaites": 0})
+            m["parties"] += 1
+            if decided:
+                m["victoires" if won else "defaites"] += 1
+        my_lead = (parsed["species"].get(side) or [None])[0]
+        opp_lead = (parsed["species"].get(other) or [None])[0]
+        if my_lead and opp_lead:
+            lp = lead_pairs.setdefault((my_lead, opp_lead),
+                                       {"lead": my_lead, "lead_adverse": opp_lead,
+                                        "parties": 0, "victoires": 0, "defaites": 0})
+            lp["parties"] += 1
+            if decided:
+                lp["victoires" if won else "defaites"] += 1
+
+    def _rate(row):
+        d = row["victoires"] + row["defaites"]
+        return round(100 * row["victoires"] / d, 1) if d else None
+
+    tendances = []
+    for slot in sorted(formats.values(), key=lambda x: -x["parties"]):
+        tendances.append({**slot, "winrate_pct": _rate(slot),
+                          "tours_moyens": round(slot["tours"] / slot["parties"], 1),
+                          "faints_par_partie": round(slot["faints"] / slot["parties"], 2),
+                          "kos_par_partie": round(slot["kos"] / slot["parties"], 2)})
+        tendances[-1].pop("tours"); tendances[-1].pop("faints"); tendances[-1].pop("kos")
+    matchups = [{**m, "winrate_pct": _rate(m)} for m in opp_species.values()
+                if m["parties"] >= min_matchup and _rate(m) is not None]
+    perdants = sorted([m for m in matchups if m["winrate_pct"] <= 40],
+                      key=lambda m: (m["winrate_pct"], -m["parties"]))
+    favorables = sorted([m for m in matchups if m["winrate_pct"] >= 60],
+                        key=lambda m: (-m["winrate_pct"], -m["parties"]))
+    propres = sorted([{**m, "winrate_pct": _rate(m)} for m in own_species.values()],
+                     key=lambda m: (-m["parties"], m["pokemon"]))
+    leads = sorted([{**m, "winrate_pct": _rate(m)} for m in lead_pairs.values()],
+                   key=lambda m: (-m["parties"], m["lead"]))
+    erreurs = []
+    if games:
+        def _flag(code, count, seuil, conseil):
+            if count / games >= seuil:
+                erreurs.append({"code": code, "compte": count,
+                                "par_partie": round(count / games, 2),
+                                "conseil": conseil})
+        _flag("attaques_ratees", totals["misses"], 1.0,
+              "Vérifier la précision des moves clés et prévoir un plan B.")
+        _flag("faints_precoces", totals["faints_precoces"], 0.3,
+              "K.O. subis dès les 5 premiers tours : leads et premiers switches à revoir.")
+        _flag("degats_hazards", totals["degats_hazards"], 1.0,
+              "Dégâts de hazards répétés : prévoir un removal (Defog/Rapid Spin) ou des Boots.")
+        _flag("tours_perdus", totals["cant_move"], 1.0,
+              "Tours perdus (paralysie/confusion/sommeil) fréquents : anticiper les statuts.")
+        _flag("crits_subis", totals["crits_subis"], 1.0,
+              "Crits subis fréquents : ne pas compter sur un seul check défensif.")
+        if turns_total and totals["switches"] / turns_total > 0.45:
+            erreurs.append({"code": "switches_excessifs",
+                            "compte": totals["switches"],
+                            "par_partie": round(totals["switches"] / games, 2),
+                            "conseil": "Switches très fréquents par tour : risque de perdre l'initiative et de subir les hazards."})
+        if totals["faints"] > totals["kos"]:
+            erreurs.append({"code": "faints_superieurs_kos",
+                            "compte": totals["faints"],
+                            "par_partie": round(totals["faints"] / games, 2),
+                            "conseil": f"Plus de K.O. subis qu'infligés ({totals['faints']} contre {totals['kos']}) : préserver les checks défensifs plus longtemps."})
+    chrono.sort()
+    tendance_temps = None
+    if len(chrono) >= 4:
+        half = len(chrono) // 2
+        first, second = chrono[:half], chrono[half:]
+        tendance_temps = {
+            "premiere_moitie_winrate_pct": round(100 * sum(w for _, w in first) / len(first), 1),
+            "seconde_moitie_winrate_pct": round(100 * sum(w for _, w in second) / len(second), 1),
+            "parties_datees": len(chrono)}
+    return {"pseudo": user, "parties_analysees": games, "ignorees": skipped,
+            "victoires": wins, "defaites": losses,
+            "winrate_pct": round(100 * wins / (wins + losses), 1) if wins + losses else None,
+            "tours_moyens": round(turns_total / games, 1) if games else None,
+            "tendances_par_format": tendances,
+            "matchups_perdants": perdants[:15],
+            "matchups_favorables": favorables[:15],
+            "especes_propres": propres[:20],
+            "lead_pairs": leads[:15],
+            "compteurs": dict(totals),
+            "erreurs_recurrentes": erreurs,
+            "tendance_temporelle": tendance_temps,
+            "note": "Transparent counts over revealed log lines only; "
+                    "matchups need >= %d games; unrevealed species are invisible." % min_matchup}
+
+
+def analyse_replays_locaux_profonde(dossier, user, maximum=500):
+    """Deep analysis over downloaded replay files (.log/.txt/.html)."""
+    folder = Path(dossier)
+    files = sorted([f for f in folder.glob("*")
+                    if f.suffix.lower() in (".log", ".txt", ".html")])[:maximum]
+    entrees = []
+    for f in files:
+        try:
+            txt = f.read_text(encoding="utf-8", errors="replace")[:2_000_000]
+        except OSError:
+            continue
+        if "<html" in txt[:2000].lower() or "replaylog-" in txt:
+            m = (re.search(r'class="log"[^>]*>(.*?)</script>', txt, re.S)
+                 or re.search(r'class="battle-log-data"[^>]*>(.*?)</script>', txt, re.S))
+            if m:
+                txt = m.group(1)
+        entrees.append({"id": f.stem, "uploadtime": int(f.stat().st_mtime),
+                        "log": txt})
+    out = analyse_replays_profonde(entrees, user)
+    out["dossier"] = str(folder)
+    out["fichiers_lus"] = len(entrees)
+    return out
+
+
 # --- 6. Probabilities: unrevealed, hax, crit/miss/confusion/recovery -------
 def probabilites(texte=None, replay_id=None):
     """Hax assessment from a replay log: crits, misses, secondary effects,
@@ -341,10 +646,14 @@ if __name__ == "__main__":
     elif cmd == "generate":
         mois, fmt = (arg.split(":") + ["gen9ou"])[:2] if arg else ("2026-11", "gen9ou")
         print(json.dumps(generate_team_usage(mois, fmt), ensure_ascii=False, indent=1))
+    elif cmd == "deep":
+        folder, _, user = arg.partition("|")
+        print(json.dumps(analyse_replays_locaux_profonde(folder or ".", user),
+                         ensure_ascii=False, indent=1))
     elif cmd == "probabilites":
         print(json.dumps(probabilites(replay_id=arg or None,
                                       texte=None if arg else sys.stdin.read()),
                          ensure_ascii=False, indent=1))
     else:
-        print(json.dumps({"commands": ["meta", "bo3", "planner", "multicalc", "generate", "probabilites"]},
+        print(json.dumps({"commands": ["meta", "bo3", "planner", "multicalc", "generate", "probabilites", "deep"]},
                          ensure_ascii=False, indent=1))
