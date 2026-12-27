@@ -1,6 +1,24 @@
 # Changelog
 
 ## Unreleased
+- **Corrections after the 26 Dec 2026 comparative test** (interface must
+  stay simple, sober, easy to find): private PWA replays are never sent
+  to a CORS relay nor cached; username search/bank status read
+  `data/usernames.txt` (and `REGISTRE_BASE` is honoured by the team
+  vault); GitHub Pages URL fixed after the rename and `mobile/`/`docs/`
+  resynced (privacy audit CLEAN); short whole-word tabs, controls always
+  above a bounded result area, readable summary before JSON details,
+  update check in the top bar, deep analysis in Replays, team sharing
+  in Team, probabilities in Battle, labelled Calc fields; calc immunity
+  is a clean 0 and invalid species/move is a clear error; meta leads are
+  labelled estimates when chaos has no Leads field, archetype weights
+  normalized, generated pastes carry EVs/nature; extension shows its
+  damage estimate, accepts Flabébé/Nidoran♀, persists randbats sets
+  offline, wires optional host permission, and matches the Protocole X
+  client domain; PWA honours the chosen server and documents its
+  bounded grouped download; unknown CLI commands exit 2 with usage;
+  README asset names/workers/rate/test counts aligned honestly
+  (81 Python + 8 Node offline tests).
 - **Temporary self-hosted server** ("Mon serveur temporaire" tab,
   "Ouvrir mon serveur"): the MIT `smogon/pokemon-showdown` server is
   downloaded from upstream only on first click with explicit consent

@@ -280,6 +280,23 @@ class TunnelRules(unittest.TestCase):
         self.assertEqual(argv[-1], "127.0.0.1:1234")
 
 
+def _socket_disponible():
+    """WinError 10106 (WSAEPROVIDERFAILEDINIT) on some Windows runners:
+    the socket provider itself fails to initialize before any bind, so
+    no code under test can run. That is environmental, proven by this
+    probe failing at socket creation; everywhere else tests run."""
+    try:
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+        return True, ""
+    except OSError as e:
+        return False, f"socket provider unavailable in this environment: {e}"
+
+
+_SOCKET_OK, _SOCKET_WHY = _socket_disponible()
+
+
+@unittest.skipUnless(_SOCKET_OK, _SOCKET_WHY)
 class GatewayEndToEnd(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -371,6 +388,7 @@ class GatewayEndToEnd(unittest.TestCase):
         self.assertTrue(self.server.stop()["stopped"])
 
 
+@unittest.skipUnless(_SOCKET_OK, _SOCKET_WHY)
 class AutoStop(unittest.TestCase):
     def test_auto_stop_after_duration(self):
         with tempfile.TemporaryDirectory() as d:

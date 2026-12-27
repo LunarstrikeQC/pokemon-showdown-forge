@@ -39,7 +39,8 @@ class MetaOffline(unittest.TestCase):
     def test_meta_explorer_offline(self):
         r = meta_tools.meta_explorer("2026-11", "gen9ou", mois_avant="2026-10")
         self.assertEqual(r["top"][0], {"pokemon": "Great Tusk", "usage_pct": 30.0})
-        self.assertEqual(r["leads_top"][0], ("Great Tusk", 0.10))
+        self.assertEqual(r["leads_top"][0]["pokemon"], "Great Tusk")
+        self.assertEqual(r["leads_top"][0]["poids"], 0.10)
         self.assertIn("Corviknight", r["checks_counters_top"]["Great Tusk"])
 
     def test_generate_team_usage_paste_is_clean(self):

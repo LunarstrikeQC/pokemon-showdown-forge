@@ -12,8 +12,12 @@ BANQUE = BASE / "username-bank" / "usernames.txt"
 PSEUDOS_TXT = BASE / "ps-replay-downloader" / "donnees" / "pseudos.txt"
 BACKUP = BASE / "ps-replay-downloader" / "donnees" / "pseudos-backup.txt"
 # Public toolkit list: data/usernames.txt next to src/, regardless of cwd.
-LISTE_PSEUDOS = Path(__file__).resolve().parent.parent / "data" / "usernames.txt"
-REPLAYS_DIR = Path(__file__).resolve().parent.parent / "data" / "replays"
+# When REGISTRE_BASE is set it wins, so every local store (list, team vault,
+# replays, caches) lives under the chosen base instead of the clone.
+_DATA_DEFAUT = Path(__file__).resolve().parent.parent / "data"
+DATA_DIR = BASE if os.environ.get("REGISTRE_BASE") else _DATA_DEFAUT
+LISTE_PSEUDOS = DATA_DIR / "usernames.txt"
+REPLAYS_DIR = DATA_DIR / "replays"
 COLLECTEUR = Path(__file__).resolve().parent / "collect_usernames.mjs"
 
 def trouver_node():
@@ -281,18 +285,35 @@ def collecter_pseudos(selection="all"):
     return _lancer_collecteur(["--rooms", ",".join(salons)])
 
 
+def _lire_pseudos(chemin):
+    if not chemin.exists():
+        return []
+    return [l.strip() for l in chemin.read_text(encoding="utf-8", errors="replace").splitlines() if l.strip()]
+
 def banque():
-    out = {}
+    """Status of YOUR username list (data/usernames.txt, or $REGISTRE_BASE).
+
+    Legacy bank files are only reported when they actually exist, so the
+    summary never shows misleading nulls."""
+    pseudos = _lire_pseudos(LISTE_PSEUDOS)
+    out = {"fichier": str(LISTE_PSEUDOS), "pseudos": len(pseudos),
+           "resume": f"{len(pseudos)} pseudo(s) dans {LISTE_PSEUDOS}"}
     for nom, p in [("banque_15min", BANQUE), ("pseudos_txt", PSEUDOS_TXT), ("backup", BACKUP)]:
-        out[nom] = sum(1 for _ in p.open(errors="replace")) if p.exists() else None
+        if p.exists() and p.resolve() != LISTE_PSEUDOS.resolve():
+            out[nom] = len(_lire_pseudos(p))
     return out
 
 def chercher_pseudo(motif, maximum=50):
-    motif = motif.lower()
-    for p in (BANQUE, PSEUDOS_TXT):
-        if p.exists():
-            return [l.strip() for l in p.open(errors="replace") if motif in l.lower()][:maximum]
-    return []
+    """Search your list (data/usernames.txt) first, then legacy bank files."""
+    motif = (motif or "").lower()
+    resultats, vus = [], set()
+    for p in (LISTE_PSEUDOS, BANQUE, PSEUDOS_TXT):
+        for ligne in _lire_pseudos(p):
+            if motif in ligne.lower() and to_id(ligne) not in vus:
+                vus.add(to_id(ligne)); resultats.append(ligne)
+                if len(resultats) >= maximum:
+                    return resultats
+    return resultats
 
 def inventaire_outils():
     rows = []
@@ -385,7 +406,7 @@ def speed_tiers(maximum=30):
             rows.append((m.group(2), int(m.group(3))))
     if not rows:
         # Official public pokedex JSON fallback, cached locally for 7 days.
-        cache = Path(__file__).resolve().parent.parent / "data" / "pokedex-cache.json"
+        cache = DATA_DIR / "pokedex-cache.json"
         try:
             if cache.exists() and time.time() - cache.stat().st_mtime < 7 * 86400:
                 dex = json.loads(cache.read_text())
@@ -407,14 +428,24 @@ def damage_calc(attaquant, defenseur, move, gen=9):
     script = Path(__file__).resolve().parent / "calc-bridge.mjs"
     if not script.exists():
         return {"obstacle": "calc-bridge.mjs absent"}
+    if not (attaquant or "").strip() or not (defenseur or "").strip() or not (move or "").strip():
+        return {"obstacle": "attaquant, défenseur et attaque sont requis"}
     out = subprocess.run([trouver_node(), str(script), attaquant, defenseur, move, str(gen)],
                          capture_output=True, text=True, timeout=30)
     if out.returncode != 0:
-        return {"obstacle": out.stderr.strip()[-300:]}
-    return json.loads(out.stdout)
+        # Never leak a Node stack trace or local path to the user.
+        derniere = [l for l in (out.stderr or "").splitlines() if l.strip()]
+        msg = derniere[-1][:200] if derniere else "calc indisponible"
+        if "Cannot find module" in msg or "ERR_MODULE_NOT_FOUND" in (out.stderr or ""):
+            msg = "dépendance @smogon/calc absente : lancez npm install --ignore-scripts"
+        return {"obstacle": msg}
+    try:
+        return json.loads(out.stdout)
+    except Exception:
+        return {"obstacle": "réponse du calc illisible"}
 
 # --- Servers: main, registered side servers, and custom/unregistered ---
-SERVER_LIST_CACHE = Path(__file__).resolve().parent.parent / "data" / "server-list-cache.json"
+SERVER_LIST_CACHE = DATA_DIR / "server-list-cache.json"
 SERVER_LIST_REFRESH_SECONDS = 900  # auto-refresh every 15 minutes
 
 def _read_server_cache():
@@ -631,7 +662,7 @@ def scout_joueur(user, maximum=30):
             "note":"Revealed information from public replays only; teams are partial."}
 
 # --- Team Vault: local backup/organization (no upload) ---
-TEAM_VAULT = Path(__file__).resolve().parent.parent / "data" / "team-vault"
+TEAM_VAULT = DATA_DIR / "team-vault"
 def coffre_equipes(action="list", name=None, paste=None):
     TEAM_VAULT.mkdir(parents=True,exist_ok=True)
     if action=="save":
@@ -648,7 +679,7 @@ def coffre_equipes(action="list", name=None, paste=None):
 # --- Ladder journal: local snapshots over time ---
 def journal_ladder(formatid="gen9ou", user=None):
     data=ladder(formatid,top=100); now=time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime())
-    folder=Path(__file__).resolve().parent.parent/"data"/"ladder-journal"; folder.mkdir(parents=True,exist_ok=True)
+    folder=DATA_DIR/"ladder-journal"; folder.mkdir(parents=True,exist_ok=True)
     f=folder/f"{to_id(formatid)}.jsonl"
     with f.open("a",encoding="utf-8") as fh:fh.write(json.dumps({"at":now,"format":formatid,"top":data["top"]})+"\n")
     result={"at":now,"format":formatid,"snapshot":str(f),"top":data["top"][:10]}
@@ -1275,5 +1306,15 @@ if __name__ == "__main__":
         import meta_tools, sys as _sys
         _sys.argv=[_sys.argv[0], {"meta-explorer":"meta","probabilities":"probabilites"}.get(cmd,cmd)]+_sys.argv[2:]
         import runpy; runpy.run_module("meta_tools", run_name="__main__")
-    else:
+    elif cmd in ("banque", "bank", "statut", "status"):
         print(json.dumps(banque(), ensure_ascii=False, indent=1))
+    elif cmd in ("chercher", "search-user"):
+        print(json.dumps(chercher_pseudo(arg), ensure_ascii=False, indent=1))
+    else:
+        print(f"Commande inconnue : {cmd}", file=sys.stderr)
+        print("Commandes : profil, ladder, usage, replays, outils, servers, "
+              "formats, rooms, collect, collect-server, ajouter, chercher, "
+              "banque, analyse-combat, temps-reel, dashboard, scout, "
+              "replay-search, vault, journal, meta, bo3, multicalc, "
+              "generate, probabilites", file=sys.stderr)
+        sys.exit(2)

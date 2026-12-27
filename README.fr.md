@@ -57,8 +57,8 @@ télécharger, Python, Tkinter et Node.js sont intégrés :
 Les développeurs peuvent lancer depuis les sources (Python 3.10+ avec Tkinter, Node.js 18+) :
 
 ```bash
-git clone https://github.com/LunarstrikeQC/showdown-registry-toolkit.git
-cd showdown-registry-toolkit
+git clone https://github.com/LunarstrikeQC/pokemon-showdown-forge.git
+cd pokemon-showdown-forge
 npm install --ignore-scripts
 cp data/usernames.txt.example data/usernames.txt
 python3 src/showdown_registry_app.py

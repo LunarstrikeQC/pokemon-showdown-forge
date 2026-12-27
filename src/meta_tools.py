@@ -16,7 +16,7 @@ try:
 except ImportError:  # private build: same code under another module name
     import registre_core as core
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+DATA = core.DATA_DIR
 if not (DATA.parent / "src").exists() and (Path(__file__).resolve().parent / "donnees").exists():
     DATA = Path(__file__).resolve().parent / "donnees"
 
@@ -44,6 +44,27 @@ def _top(field, n=10):
     return sorted((field or {}).items(), key=lambda kv: -_num(kv[1]))[:n]
 
 
+def _leads_top(cur, n=10):
+    """Lead ranking. The chaos file often has no 'Leads' field at all:
+    then fall back to usage share, clearly labelled, never fake zeros."""
+    rows = []
+    for name, v in cur.items():
+        leads = v.get("Leads") if isinstance(v, dict) else None
+        if isinstance(leads, dict) and leads:
+            total = sum(x for x in leads.values() if isinstance(x, (int, float)))
+            rows.append((name, round(total, 4), "chaos Leads"))
+        elif isinstance(leads, (int, float)) and leads:
+            rows.append((name, round(leads, 4), "chaos Leads"))
+    if rows:
+        return [{"pokemon": a, "poids": b, "source": c}
+                for a, b, c in sorted(rows, key=lambda kv: -kv[1])[:n]]
+    total_usage = sum(v.get("usage", 0) for v in cur.values()) or 1
+    est = sorted(cur.items(), key=lambda kv: -kv[1].get("usage", 0))[:n]
+    return [{"pokemon": a, "poids": round(v.get("usage", 0) / total_usage, 4),
+             "source": "estimation depuis l'usage (pas de champ Leads)"}
+            for a, v in est]
+
+
 # --- 2. Meta explorer: trends, top movers, archetypes, leads, checks -------
 def meta_explorer(mois, formatid="gen9ou", mois_avant=None, top=20):
     """Usage trends between two months, archetype pairs, leads, checks."""
@@ -51,15 +72,20 @@ def meta_explorer(mois, formatid="gen9ou", mois_avant=None, top=20):
     rows = sorted(cur.items(), key=lambda kv: -kv[1].get("usage", 0))
     out = {"mois": mois, "format": formatid,
            "top": [{"pokemon": n, "usage_pct": round(v.get("usage", 0) * 100, 2)} for n, v in rows[:top]],
-           "leads_top": sorted(((n, round(v.get("Leads", {}).get("", 0) if isinstance(v.get("Leads"), dict) else 0, 4))
-                                for n, v in cur.items()), key=lambda kv: -kv[1])[:10]}
+           "leads_top": _leads_top(cur),
+           "leads_note": ("Leads from the chaos 'Leads' field when present; "
+                          "otherwise estimated from usage and labelled as such.")}
     # Archetypes: most frequent teammate pairs, weighted by usage.
     pairs = Counter()
     for name, v in rows[:60]:
         for mate, w in _top(v.get("Teammates"), 6):
             if mate in cur:
                 pairs[tuple(sorted((name, mate)))] += w * v.get("usage", 0)
-    out["archetypes_paires"] = [{"paire": list(p), "poids": round(w, 4)} for p, w in pairs.most_common(10)]
+    total_poids = sum(pairs.values()) or 1
+    out["archetypes_paires"] = [{"paire": list(p), "poids": round(w / total_poids, 4),
+                                 "poids_brut": round(w, 2)}
+                                for p, w in pairs.most_common(10)]
+    out["archetypes_note"] = "poids = part normalisée (somme des paires = 1)"
     out["checks_counters_top"] = {
         n: [c for c, val in _top({k: val for k, val in (v.get("Checks and Counters") or {}).items()
                                   if not isinstance(val, dict) or val.get("n", 0) >= 1000}, 3)]
@@ -258,7 +284,18 @@ def speed_benchmarks(pokemon=None, maximum=30):
     if pokemon:
         rows = tiers.get("plus_rapides", [])
         out["pokemon"] = pokemon
-        out["plus_rapides_que_lui"] = [r for r in rows if core.to_id(r[0]) != core.to_id(pokemon)]
+        moi = next((r for r in rows if core.to_id(r[0]) == core.to_id(pokemon)), None)
+        if moi is None:
+            # Not in the fetched top list: we cannot honestly rank it.
+            out["vitesse_base"] = None
+            out["plus_rapides_que_lui"] = []
+            out["note_vitesse"] = ("espèce absente du top récupéré : "
+                                   "classement honnête impossible sans sa vitesse de base")
+        else:
+            out["vitesse_base"] = moi[1]
+            out["plus_rapides_que_lui"] = [r for r in rows if r[1] > moi[1]]
+            out["aussi_rapides"] = [r for r in rows
+                                    if r[1] == moi[1] and core.to_id(r[0]) != core.to_id(pokemon)]
     out["modificateurs"] = {"choice_scarf": "x1.5", "tailwind": "x2", "trick_room": "ordre inverse",
                             "paralysie": "x0.5", "boost_+1": "x1.5", "boost_+2": "x2"}
     return out
@@ -314,18 +351,37 @@ def generate_team_usage(mois, formatid="gen9ou", seed=None):
         pool = [(n, u) for n, u in pool if n != pick]
         for mate, w in _top(data[pick].get("Teammates"), 12):
             teammates[mate] += w
+    def _beau_nom(nom):
+        # Chaos keys are display names, but some caches carry ids
+        # ("greattusk"): restore a readable, importable name.
+        if nom and nom == nom.lower() and " " not in nom and "-" not in nom:
+            return nom[:1].upper() + nom[1:]
+        return nom
     sets = []
     for n in chosen:
         v = data[n]
-        item = (_top(v.get("Items"), 1) or [("", 0)])[0][0]
-        ability = (_top(v.get("Abilities"), 1) or [("", 0)])[0][0]
-        moves = [m for m, _ in _top(v.get("Moves"), 4)]
-        sets.append({"pokemon": n, "item": item, "ability": ability, "moves": moves,
+        item = _beau_nom((_top(v.get("Items"), 1) or [("", 0)])[0][0])
+        ability = _beau_nom((_top(v.get("Abilities"), 1) or [("", 0)])[0][0])
+        moves = [_beau_nom(m) for m, _ in _top(v.get("Moves"), 4)]
+        spread = (_top(v.get("Spreads"), 1) or [("", 0)])[0][0]
+        nature, evs = "", ""
+        if ":" in spread:  # e.g. "Jolly:0/252/0/0/4/252"
+            nature, _, nums = spread.partition(":")
+            stats = ["HP", "Atk", "Def", "SpA", "SpD", "Spe"]
+            parts = [f"{int(x)} {st}" for x, st in zip(nums.split("/"), stats)
+                     if x.strip().isdigit() and int(x) > 0]
+            evs = " / ".join(parts)
+        sets.append({"pokemon": _beau_nom(n), "item": item, "ability": ability,
+                     "moves": moves, "nature": nature, "evs": evs,
                      "usage_pct": round(v.get("usage", 0) * 100, 2)})
     def _set_paste(s):
         lines = [s["pokemon"] + (f" @ {s['item']}" if s["item"] else "")]
         if s["ability"]:
             lines.append(f"Ability: {s['ability']}")
+        if s.get("evs"):
+            lines.append(f"EVs: {s['evs']}")
+        if s.get("nature"):
+            lines.append(f"{s['nature']} Nature")
         lines += [f"- {m}" for m in s["moves"]]
         return "\n".join(lines)
     paste = "\n\n".join(_set_paste(s) for s in sets)

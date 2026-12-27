@@ -695,7 +695,15 @@ class Gateway:
                 self._send(200, json.dumps({"role": role}), extra={
                     "Set-Cookie": f"forge_session={token}; HttpOnly; "
                                   "SameSite=Strict; Path=/"})
-        self._httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        try:
+            self._httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        except OSError as e:
+            raise RuntimeError(
+                "Impossible d'ouvrir le socket local 127.0.0.1 "
+                f"({e}). Sur Windows, WinError 10106 signifie que le "
+                "fournisseur socket du système est cassé : redémarrez "
+                "Windows ou réparez la pile réseau (netsh winsock reset), "
+                "puis réessayez.") from e
         self._httpd.daemon_threads = True
         self.port = self._httpd.server_address[1]
         threading.Thread(target=self._httpd.serve_forever, daemon=True,

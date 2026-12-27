@@ -15,7 +15,9 @@
         "https://play.pokemonshowdown.com/*",
         "https://*.psim.us/*",
         "http://localhost/*",
-        "http://127.0.0.1/*"
+        "http://127.0.0.1/*",
+        "https://protocolex.taila98621.ts.net/*",
+        "https://protocolex.taila98621.ts.net:8443/*"
       ],
       "js": [
         "content.js"

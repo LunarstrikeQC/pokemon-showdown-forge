@@ -46,10 +46,11 @@ class FirstLaunchOffline(unittest.TestCase):
     def test_env_override_path(self):
         import os
         old = os.environ.get("SHOWDOWN_SETTINGS_FILE")
-        os.environ["SHOWDOWN_SETTINGS_FILE"] = "/tmp/example-settings.json"
+        cible = Path(tempfile.gettempdir()) / "example-settings.json"
+        os.environ["SHOWDOWN_SETTINGS_FILE"] = str(cible)
         try:
-            self.assertEqual(str(first_launch.settings_path()),
-                             "/tmp/example-settings.json")
+            # Compare Path objects: str() separators differ on Windows.
+            self.assertEqual(first_launch.settings_path(), cible)
         finally:
             if old is None:
                 del os.environ["SHOWDOWN_SETTINGS_FILE"]

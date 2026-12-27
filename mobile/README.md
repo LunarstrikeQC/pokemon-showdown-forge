@@ -90,7 +90,7 @@ for bulk collection/downloads.
   the files). One-time setup by the repo owner: GitHub repo → Settings →
   Pages → Source: **Deploy from a branch**, branch `main`, folder `/docs`.
   The PWA then lives at
-  `https://lunarstrikeqc.github.io/showdown-registry-toolkit/` and
+  `https://lunarstrikeqc.github.io/pokemon-showdown-forge/` and
   installs on real Android/iOS phones. Every push to `main` that keeps
   `mobile/` and `docs/` in sync updates the published PWA automatically.
 - **CORS relay, hardened**: public data only, never credentials. Direct fetch

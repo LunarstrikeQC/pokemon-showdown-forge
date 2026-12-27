@@ -83,8 +83,8 @@ username list — the toolkit ships with no usernames.
 - **Public data only**: public replays, public ladders, public usage stats,
   public rooms. Private replays are filtered out; no account access, no
   login, no bypassing.
-- **Bounded and polite**: limited concurrency (4 workers by default), a
-  global request-rate cap (4 requests/second by default), deduplication by
+- **Bounded and polite**: limited concurrency (8 workers by default), a
+  global request-rate cap (6 requests/second by default), deduplication by
   replay ID, reuse of already-downloaded local logs, and an **immediate stop
   on HTTP 403/429** (rate limiting). Caps are configurable but always finite.
 - **No usernames bundled**: the shipped list is empty, your list and your
@@ -101,13 +101,17 @@ username list — the toolkit ships with no usernames.
 GitHub Releases and double-click it - nothing else to download, Python,
 Tkinter and Node.js are embedded:
 
-- **Windows:** `Pokemon-Showdown-Forge-Setup.exe` - per-user install (no admin),
-  Desktop + Start Menu launchers, your username list is preserved.
+- **Windows:** `Showdown-Toolkit-Setup.exe` (v1.0.0 asset name; renamed
+  builds will use `Pokemon-Showdown-Forge-Setup.exe` from the next
+  release) - per-user install (no admin), Desktop + Start Menu
+  launchers, your username list is preserved.
 - **macOS:** `Pokemon-Showdown-Forge-macOS-arm64.zip` (Apple Silicon) or
   `-x64.zip` (Intel) - drag **Pokemon Showdown Forge.app** into Applications;
   first launch right-click > Open (unsigned build).
-- **Linux:** `pokemon-showdown-forge_1.0.0_amd64.deb` - double-click or
-  `sudo apt install ./pokemon-showdown-forge_1.0.0_amd64.deb`, then launch
+- **Linux:** `showdown-toolkit_1.0.0_amd64.deb` (v1.0.0 asset name;
+  renamed builds will use `pokemon-showdown-forge_…_amd64.deb` from the
+  next release) - double-click or
+  `sudo apt install ./showdown-toolkit_1.0.0_amd64.deb`, then launch
   **Pokemon Showdown Forge** from your menu (or `pokemon-showdown-forge`; the old `showdown-toolkit` command still works).
 - **Phone:** open the PWA link below - Android Chrome > Install app,
   iOS Safari > Share > Add to Home Screen. No store build yet.
@@ -117,8 +121,8 @@ Tkinter and Node.js are embedded:
 Developers can still run from source (Python 3.10+ with Tkinter, Node.js 18+):
 
 ```bash
-git clone https://github.com/LunarstrikeQC/showdown-registry-toolkit.git
-cd showdown-registry-toolkit
+git clone https://github.com/LunarstrikeQC/pokemon-showdown-forge.git
+cd pokemon-showdown-forge
 npm install --ignore-scripts   # installs @smogon/calc (damage calc only)
 cp data/usernames.txt.example data/usernames.txt   # your empty list
 python3 src/showdown_registry_app.py               # desktop interface
@@ -134,10 +138,13 @@ server, your first username and your first download — four simple
 screens, skippable at any time, shown only once. Your language and
 server choices are remembered (`data/settings.json`, local only).
 
-Desktop interface tabs: Players / Bank, Local replays, Ladders / Smogon
-usage, Team / Paste, Damage Calc / Speed, Downloaded tools. The
-**"Vérifier TOUS les pseudos → ZIP"** button (Verify ALL usernames → ZIP) is
-in the Local replays tab.
+Desktop interface: short whole-word tabs — Players, Dashboard, Live,
+Replays, Ladder, Team, Battle, Calc, Meta, Server, More — controls
+always above a bounded result area, readable summary first with JSON
+details below. The update check is in the top bar; deep analysis is in
+Replays (and Meta); team sharing is in Team; probabilities are in
+Battle. The **"Vérifier TOUS les pseudos → ZIP"** button (Verify ALL
+usernames → ZIP) is in the Replays tab.
 
 Command line:
 
@@ -156,7 +163,7 @@ python3 src/ps_replay_downloader.py --verify-all \
   --users-file data/usernames.txt --out data/replays --zip-out ~/replays.zip
 #    ZIP destination: --zip-out PATH (required; without it nothing downloads)
 #    Options: --per-user 0 (all, default in verify-all), --global-cap 20000,
-#             --workers 4, --rate 4.0, --max-users N
+#             --workers 8, --rate 6.0, --max-users N
 
 # 3. Explore
 python3 src/showdown_registry_core.py profil "Some Username"
@@ -302,8 +309,8 @@ new public battles automatically. CLI:
 
 `mobile/` is an installable phone web app, published with GitHub Pages
 from the `docs/` copy at
-<https://lunarstrikeqc.github.io/showdown-registry-toolkit/>:
-Android Chrome → Install app; iOS Safari → Share → Add to Home Screen. Servers/formats auto-refresh at startup and every 15 minutes, empty username bank on the phone, public Replay Finder, battle analyzer, public dashboard and tournament live, in 8 languages. See `mobile/README.md` for hosting and honest iOS/CORS limits.
+<https://lunarstrikeqc.github.io/pokemon-showdown-forge/>:
+Android Chrome → Install app; iOS Safari → Share → Add to Home Screen. Servers/formats auto-refresh at startup and every 15 minutes, empty username bank on the phone, public Replay Finder (honouring the chosen server), battle analyzer, public dashboard and tournament live, in 8 languages. Mobile replay download is honestly bounded (100 usernames / 20 replays each / 200 total, one grouped HTML file — the desktop app makes a ZIP per battle). A private replay pasted by link is fetched directly only: never through a CORS relay, never cached. See `mobile/README.md` for hosting and honest iOS/CORS limits.
 
 ## Meta / Bo3 / MultiCalc
 
@@ -315,8 +322,8 @@ Development is occasional and feedback-driven (see `DEVELOPMENT.md` and
 `CONTRIBUTING.md`). Before any sync or release:
 
 ```bash
-python3 -m unittest discover -s tests -v   # offline tests (36)
-node --test tests/test_extension_offline.mjs  # extension logic (6)
+python3 -m unittest discover -s tests -v   # offline tests (81)
+node --test tests/test_extension_offline.mjs  # extension logic (8)
 python3 tools/privacy_audit.py             # must print CLEAN
 ```
 

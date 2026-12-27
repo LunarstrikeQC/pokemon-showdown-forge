@@ -184,7 +184,8 @@ class App(tk.Tk):
         appliquer_theme_showdown(self)
         barre_serveur = ttk.Frame(self); barre_serveur.pack(fill="x")
         ttk.Label(barre_serveur, text="Serveur :").pack(side="left")
-        self.server_box = ttk.Combobox(barre_serveur, width=52)
+        self.barre_serveur = barre_serveur
+        self.server_box = ttk.Combobox(barre_serveur, width=24)
         self.server_box.set("main"); self.server_box.pack(side="left")
         self.serveurs = []
         self.server_status = ttk.Label(barre_serveur, text="")
@@ -212,12 +213,12 @@ class App(tk.Tk):
         ttk.Button(barre_serveur, text="Actualiser les serveurs", command=lambda: actualiser_serveurs(force=True)).pack(side="left", padx=6)
         self.server_status.pack(side="left", padx=6)
         self.after(15 * 60 * 1000, boucle_auto_serveurs)
-        ttk.Label(barre_serveur, text="Main, side server enregistré, ou votre adresse personnalisée/non enregistrée (https://hôte:port)").pack(side="left")
         actualiser_serveurs()
         # Battle-format filter: official list checked at startup + every 15 min
         barre_format = ttk.Frame(self); barre_format.pack(fill="x")
         ttk.Label(barre_format, text="Format de combat :").pack(side="left")
-        self.format_box = ttk.Combobox(barre_format, width=52)
+        self.barre_format = barre_format
+        self.format_box = ttk.Combobox(barre_format, width=24)
         self.format_box.set("Tous les formats de combat"); self.format_box.pack(side="left")
         self.formats = []
         self.format_status = ttk.Label(barre_format, text="")
@@ -246,7 +247,6 @@ class App(tk.Tk):
             self.after(15 * 60 * 1000, boucle_auto_formats)
         ttk.Button(barre_format, text="Actualiser les formats", command=lambda: actualiser_formats(force=True)).pack(side="left", padx=6)
         self.format_status.pack(side="left", padx=6)
-        ttk.Label(barre_format, text="S’applique aux téléchargements de replays et au Replay Finder. La liste officielle des formats est vérifiée à l’ouverture et toutes les 15 minutes.").pack(side="left")
         self.after(15 * 60 * 1000, boucle_auto_formats)
         actualiser_formats()
         nb = ttk.Notebook(self); nb.pack(fill="both", expand=True)
@@ -267,7 +267,9 @@ class App(tk.Tk):
     def installer_selecteur_langue(self, nb):
         import translations as i18n
         self.i18n = i18n; self.lang = "en"
-        barre = ttk.Frame(self); barre.pack(fill="x", side="top", before=nb)
+        barre = getattr(self, "barre_format", None) or ttk.Frame(self)
+        if barre.master is self and not barre.winfo_ismapped():
+            barre.pack(fill="x", side="top", before=nb)
         self.lang_label = ttk.Label(barre, text=i18n.t("language", "en"))
         self.lang_label.pack(side="right", padx=4)
         self.lang_box = ttk.Combobox(barre, state="readonly", width=12,
@@ -275,6 +277,18 @@ class App(tk.Tk):
         self.lang_box.set(i18n.LANG_NAMES["en"]); self.lang_box.pack(side="right")
         self.lang_box.bind("<<ComboboxSelected>>", lambda e: self.changer_langue(
             i18n.LANGS[[i18n.LANG_NAMES[c] for c in i18n.LANGS].index(self.lang_box.get())]))
+        # Update check lives in the top bar too (not buried in "More").
+        def _maj_haut():
+            def run():
+                try:
+                    import update_check
+                    res = update_check.check_for_update()
+                    self.after(0, lambda: self.server_status.configure(
+                        text=update_check.describe(res)))
+                except Exception as e:
+                    self.after(0, lambda: self.server_status.configure(text=str(e)[:120]))
+            threading.Thread(target=run, daemon=True).start()
+        ttk.Button(barre, text="Mises à jour", command=_maj_haut).pack(side="right", padx=4)
         # refs : textes francais connus -> cles
         self._refs = []
         fr2key = {v.get("fr"): k for k, v in i18n.STRINGS.items()}
@@ -321,12 +335,43 @@ class App(tk.Tk):
         valeur = self.server_box.get().strip() if hasattr(self, "server_box") else "main"
         return valeur.split(" — ")[0].strip() or "main"
     def zone(self, parent):
-        z = scrolledtext.ScrolledText(parent, wrap="word", font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat")
-        z.pack(fill="both", expand=True); return z
+        # Result area is packed at the BOTTOM and bounded: every control
+        # packed afterwards stays visible above it, even at 1024x700.
+        z = scrolledtext.ScrolledText(parent, wrap="word", height=12,
+            font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4",
+            insertbackground="#d7e3f4", relief="flat")
+        z.pack(side="bottom", fill="both", expand=True); return z
 
     def afficher(self, zone, obj):
         zone.delete("1.0", "end")
-        texte = obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False, indent=1)
+        if isinstance(obj, str):
+            texte = obj
+        else:
+            def sans_null(x):
+                if isinstance(x, dict):
+                    return {k: sans_null(v) for k, v in x.items() if v is not None}
+                if isinstance(x, list):
+                    return [sans_null(v) for v in x]
+                return x
+            propre = sans_null(obj)
+            lignes = []
+            def resume(x, prefixe=""):
+                if isinstance(x, dict):
+                    for k, v in list(x.items())[:24]:
+                        if isinstance(v, (dict, list)):
+                            lignes.append(f"{prefixe}{k} : {len(v)} élément(s)")
+                        else:
+                            lignes.append(f"{prefixe}{k} : {v}")
+                elif isinstance(x, list):
+                    for v in x[:24]:
+                        lignes.append(f"{prefixe}- {v if not isinstance(v,(dict,list)) else json.dumps(v, ensure_ascii=False)[:160]}")
+                    if len(x) > 24:
+                        lignes.append(f"{prefixe}… ({len(x)} au total)")
+                else:
+                    lignes.append(f"{prefixe}{x}")
+            resume(propre)
+            texte = "\n".join(lignes) + "\n\n— Détails (JSON) —\n" + \
+                json.dumps(propre, ensure_ascii=False, indent=1)
         try:
             import translations as _i18n
             texte = _i18n.translate_output(texte, getattr(self, "lang", "en"))
@@ -342,7 +387,8 @@ class App(tk.Tk):
         threading.Thread(target=run, daemon=True).start()
 
     def onglet_joueurs(self, nb):
-        f = ttk.Frame(nb); nb.add(f, text="Joueurs / Banque")
+        f = ttk.Frame(nb); nb.add(f, text="Joueurs")
+        ttk.Label(f, text="1 · Chercher un joueur").pack(anchor="w")
         haut = ttk.Frame(f); haut.pack(fill="x")
         ttk.Label(haut, text="Pseudo :").pack(side="left")
         self.pseudo = ttk.Entry(haut, width=28); self.pseudo.pack(side="left")
@@ -359,6 +405,7 @@ class App(tk.Tk):
                    command=lambda: self.lancer(z, lambda: core.rechercher_replays(user=self.pseudo.get().strip() or None, formatid=self.format_choisi(), pokemon=self.finder_pokemon.get().strip() or None, move=self.finder_move.get().strip() or None, maximum=20))).pack(side="left")
         # Collector choice: ALL public rooms in one run (default), or one
         # precise room picked from the refreshed public-room list.
+        ttk.Label(f, text="2 · Collecter des pseudos").pack(anchor="w", before=z)
         collecte = ttk.Frame(f); collecte.pack(fill="x", pady=(6, 0), before=z)
         ttk.Label(collecte, text="Collecter les pseudos connectés (invité, lecture seule) :").pack(anchor="w")
         ligne_collecte = ttk.Frame(collecte); ligne_collecte.pack(fill="x")
@@ -407,6 +454,7 @@ class App(tk.Tk):
         ttk.Label(collecte, text="Par défaut : tous les salons publics en une fois. Actualisez la liste, puis choisissez un salon précis si vous préférez.").pack(anchor="w", pady=(2, 6))
         # Manual entry: one username, several comma-separated, or one per line.
         # The French texts below are translation keys (see translations.py).
+        ttk.Label(f, text="3 · Ma liste").pack(anchor="w", before=z)
         ajout = ttk.Frame(f); ajout.pack(fill="x", pady=(6, 0), before=z)
         ttk.Label(ajout, text="Ajouter des pseudos (un, séparés par des virgules, ou un par ligne) :").pack(anchor="w")
         self.nouveaux_pseudos = scrolledtext.ScrolledText(
@@ -553,6 +601,12 @@ class App(tk.Tk):
             self.afficher(z, i18n.t("purge_all_replays_done", lang).format(
                 count=res["replays_supprimes"],
                 size=f"{res['octets_supprimes'] / 1048576:.1f} MiB"))
+        profond = ttk.Frame(f); profond.pack(fill="x", pady=(6, 0))
+        ttk.Label(profond, text="Pseudo :").pack(side="left")
+        self.deep_pseudo = ttk.Entry(profond, width=24); self.deep_pseudo.pack(side="left")
+        ttk.Button(profond, text="Analyse profonde de mes replays locaux",
+                   command=lambda: self.lancer(z, lambda: __import__("meta_tools").analyse_profonde_interface(
+                       self.deep_pseudo.get().strip(), None))).pack(side="left", padx=(6, 0))
         ttk.Label(f, text="Téléchargement interrompu ? Relancez-le : un point de reprise visible (download-resume-state.json) reprend où ça s’était arrêté — pseudos déjà vérifiés sautés, replays déjà sur le disque jamais re-téléchargés.").pack(anchor="w", pady=(6, 0))
         ttk.Button(f, text="⚠ Purger TOUS les replays locaux…", style="Danger.TButton",
                    command=purger_tous).pack(anchor="w", pady=(8, 0))
@@ -571,15 +625,17 @@ class App(tk.Tk):
 
     def onglet_paste(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Équipe / Paste")
-        entree = scrolledtext.ScrolledText(f, height=12, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat"); entree.pack(fill="x")
+        entree = scrolledtext.ScrolledText(f, height=8, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat"); entree.pack(fill="x")
         z = self.zone(f)
         ttk.Button(f, text="Analyser le paste", command=lambda: self.afficher(z, core.analyser_paste(entree.get("1.0", "end")))).pack(anchor="w")
         vault = ttk.Frame(f); vault.pack(fill="x")
         ttk.Label(vault, text="Coffre d’équipes (sauvegarde locale) :").pack(side="left")
         self.vault_name = ttk.Entry(vault, width=24); self.vault_name.pack(side="left")
-        ttk.Button(vault, text="Coffre d’équipes (sauvegarde locale)",
+        ttk.Button(vault, text="Enregistrer l'équipe",
                    command=lambda: self.lancer(z, lambda: core.coffre_equipes("save", self.vault_name.get().strip(), entree.get("1.0", "end")))).pack(side="left")
-        ttk.Button(vault, text="État de la banque", command=lambda: self.lancer(z, lambda: core.coffre_equipes())).pack(side="left")
+        ttk.Button(vault, text="Lister mes équipes", command=lambda: self.lancer(z, lambda: core.coffre_equipes())).pack(side="left")
+        ttk.Button(vault, text="Page de partage d'équipe (HTML)",
+                   command=lambda: self.lancer(z, lambda: __import__("meta_tools").team_share_html(entree.get("1.0", "end")))).pack(side="left", padx=(6, 0))
 
     def onglet_analyseur(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Analyseur de combat")
@@ -587,7 +643,7 @@ class App(tk.Tk):
         ttk.Label(haut, text="ID ou URL de replay public :").pack(side="left")
         self.replay_id = ttk.Entry(haut, width=42); self.replay_id.pack(side="left")
         z = self.zone(f)
-        entree = scrolledtext.ScrolledText(f, height=10, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat"); entree.pack(fill="x", before=z)
+        entree = scrolledtext.ScrolledText(f, height=7, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat"); entree.pack(fill="x", before=z)
         ttk.Label(f, text="…ou collez un log, un HTML de replay, ou un paste d’équipe ci-dessus.").pack(anchor="w", before=z)
         def analyser():
             rid = self.replay_id.get().strip()
@@ -598,6 +654,10 @@ class App(tk.Tk):
                    command=lambda: self.lancer(z, lambda: core.analyser_temps_reel(
                        texte=entree.get("1.0", "end").strip() or None,
                        replay_id=self.replay_id.get().strip() or None)["resume_usager_moyen"])).pack(side="left", padx=(6, 0))
+        ttk.Button(haut, text="Probabilités / hax de ce replay",
+                   command=lambda: self.lancer(z, lambda: __import__("meta_tools").probabilites(
+                       texte=entree.get("1.0", "end").strip() or None,
+                       replay_id=self.replay_id.get().strip() or None))).pack(side="left", padx=(6, 0))
         live = ttk.Frame(f); live.pack(fill="x", before=z)
         ttk.Label(live, text="Combat EN DIRECT (salle publique battle-...) :").pack(side="left")
         self.live_room = ttk.Entry(live, width=34); self.live_room.pack(side="left")
@@ -631,9 +691,12 @@ class App(tk.Tk):
     def onglet_calc(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Damage Calc / Vitesse")
         haut = ttk.Frame(f); haut.pack(fill="x")
-        self.atk = ttk.Entry(haut, width=18); self.atk.insert(0, "Pikachu"); self.atk.pack(side="left")
-        self.move = ttk.Entry(haut, width=18); self.move.insert(0, "Thunderbolt"); self.move.pack(side="left")
-        self.defn = ttk.Entry(haut, width=18); self.defn.insert(0, "Charizard"); self.defn.pack(side="left")
+        ttk.Label(haut, text="Attaquant :").pack(side="left")
+        self.atk = ttk.Entry(haut, width=16); self.atk.insert(0, "Pikachu"); self.atk.pack(side="left")
+        ttk.Label(haut, text="Attaque :").pack(side="left", padx=(8, 0))
+        self.move = ttk.Entry(haut, width=16); self.move.insert(0, "Thunderbolt"); self.move.pack(side="left")
+        ttk.Label(haut, text="Défenseur :").pack(side="left", padx=(8, 0))
+        self.defn = ttk.Entry(haut, width=16); self.defn.insert(0, "Charizard"); self.defn.pack(side="left")
         z = self.zone(f)
         ttk.Button(haut, text="Calculer (@smogon/calc)", style="Primary.TButton", command=lambda: self.lancer(z, lambda: core.damage_calc(self.atk.get(), self.defn.get(), self.move.get()))).pack(side="left")
         ttk.Button(haut, text="Paliers de vitesse", command=lambda: self.lancer(z, core.speed_tiers)).pack(side="left")
@@ -650,7 +713,7 @@ class App(tk.Tk):
         self.mt_mois = ttk.Entry(haut, width=10); self.mt_mois.insert(0, "2026-11"); self.mt_mois.pack(side="left")
         ttk.Label(haut, text="ID replay :").pack(side="left")
         self.mt_replay = ttk.Entry(haut, width=26); self.mt_replay.pack(side="left")
-        entree = scrolledtext.ScrolledText(f, height=8, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat")
+        entree = scrolledtext.ScrolledText(f, height=5, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat")
         entree.insert("1.0", "Pikachu|Thunderbolt|Charizard, Garchomp, Toxapex")
         entree.pack(fill="x")
         ttk.Label(f, text="MultiCalc : Attaquant|Move|Défenseur1, Défenseur2 — ou collez un paste d’équipe pour la page visuelle.").pack(anchor="w")

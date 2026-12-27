@@ -26,7 +26,11 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 async function fetchText(url,timeout=12000){const c=new AbortController();const timer=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.text();}finally{clearTimeout(timer);}}
 const RELAYS=['https://api.codetabs.com/v1/proxy?quest=','https://api.allorigins.win/raw?url=','https://corsproxy.io/?url='];
 let relayMode='direct';
-async function fetchPublicText(url){ // PUBLIC data only, never credentials; Showdown sends no CORS headers
+function looksPrivateReplayUrl(url){ // private replay ids carry a long access token after the battle id
+  const m=String(url).match(/replay\.pokemonshowdown\.com\/([a-z0-9-]+)/i);
+  return !!(m&&/-[a-z0-9]{16,}$/i.test(m[1]));}
+async function fetchPublicText(url){ // PUBLIC data only, never credentials, never a private replay
+  if(looksPrivateReplayUrl(url))throw new Error('private replay: direct fetch only, never a relay or cache');
   const cacheKey='srt-cache:'+url;
   try{const text=await fetchText(url);relayMode='direct';try{localStorage.setItem(cacheKey,JSON.stringify({at:Date.now(),text:text.slice(0,400000)}))}catch{}return text;}catch(directError){
     for(const proxy of RELAYS){
@@ -106,8 +110,13 @@ function finishExport(saved){
 }
 $('exportUsers').addEventListener('click',async()=>{try{await shareOrDownload(new Blob([users.join('\n')+'\n'],{type:'text/plain'}),'usernames.txt');}catch(e){if(e.name==='AbortError')alert(t('cancelled'));}});
 
-async function searchReplays(user,format,max=51){const q=new URLSearchParams({user});if(format)q.set('format',format);const rows=JSON.parse(await fetchPublicText('https://replay.pokemonshowdown.com/search.json?'+q));return rows.filter(x=>!x.private).slice(0,max);}
-function replayCard(r){return `<article class="battle"><strong>${esc(r.format||r.id)}</strong><br>${esc((r.players||[]).join(' vs '))}<br><a href="https://replay.pokemonshowdown.com/${encodeURIComponent(r.id)}" target="_blank" rel="noopener">${esc(r.id)}</a> · <a href="https://replay.pokemonshowdown.com/${encodeURIComponent(r.id)}.log" target="_blank" rel="noopener">log</a></article>`;}
+function replayHost(){const id=$('server').value;return (!id||id==='showdown')?'https://replay.pokemonshowdown.com':'https://'+id+'.psim.us';}
+async function searchReplays(user,format,max=51){const q=new URLSearchParams({user});if(format)q.set('format',format);
+  // Honour the chosen server: main uses the official replay host, a side
+  // server is queried on its own host. No silent fallback to main.
+  const rows=JSON.parse(await fetchPublicText(replayHost()+'/search.json?'+q));
+  return (Array.isArray(rows)?rows:[]).filter(x=>!x.private).slice(0,max);}
+function replayCard(r){const host=replayHost();return `<article class="battle"><strong>${esc(r.format||r.id)}</strong><br>${esc((r.players||[]).join(' vs '))}<br><a href="${host}/${encodeURIComponent(r.id)}" target="_blank" rel="noopener">${esc(r.id)}</a> · <a href="${host}/${encodeURIComponent(r.id)}.log" target="_blank" rel="noopener">log</a></article>`;}
 $('findReplays').addEventListener('click',async()=>{const user=$('replayUser').value.trim();if(!user)return;$('replayStatus').textContent=t('loading');try{const rows=await searchReplays(user,$('format').value);$('replayResults').innerHTML=rows.length?rows.map(replayCard).join(''):esc(t('none'));$('replayStatus').textContent=rows.length+' public replays';}catch(e){$('replayStatus').textContent=t('error')+': '+e.message;}});
 $('downloadAll').addEventListener('click',async()=>{
   if(!users.length){$('replayStatus').textContent=t('none');return;}
@@ -115,10 +124,10 @@ $('downloadAll').addEventListener('click',async()=>{
   try{
     for(const user of users.slice(0,100)){for(const r of await searchReplays(user,$('format').value,20))unique.set(r.id,r);await sleep(250);}
     const rows=[...unique.values()].slice(0,200),parts=[];
-    for(const r of rows){const html=await fetchPublicText('https://replay.pokemonshowdown.com/'+encodeURIComponent(r.id));parts.push(`<!-- ${r.id} -->\n`+html);await sleep(200);}
+    for(const r of rows){const html=await fetchPublicText(replayHost()+'/'+encodeURIComponent(r.id));parts.push(`<!-- ${r.id} -->\n`+html);await sleep(200);}
     const bundle='<!doctype html><meta charset="utf-8"><title>Public Showdown replays</title><h1>Public Showdown replays ('+rows.length+')</h1>'+parts.join('\n<hr>\n');
     await shareOrDownload(new Blob([bundle],{type:'text/html'}),'showdown-replays-'+new Date().toISOString().slice(0,10)+'.html');
-    $('replayStatus').textContent=t('done')+': '+rows.length;
+    $('replayStatus').textContent=t('done')+': '+rows.length+' (1 grouped HTML file, bounded: 100 users / 20 each / 200 total; desktop app = ZIP per battle)';
   }catch(e){$('replayStatus').textContent=e.name==='AbortError'?t('cancelled'):t('error')+': '+e.message;}
 });
 
@@ -231,9 +240,12 @@ if(privBtn)privBtn.addEventListener('click',async()=>{
   $('dashboardResult').textContent=t('loading');
   try{
     const id=raw.split('/').pop().split('?')[0].replace(/\.(log|html)$/,'');
-    // Private replay id carries its own access token; fetch directly, never store it.
-    let text;try{text=await fetchText('https://replay.pokemonshowdown.com/'+encodeURIComponent(id)+'.log');}
-    catch{text=await fetchPublicText('https://replay.pokemonshowdown.com/'+encodeURIComponent(id)+'.log');}
+    // Private replay id carries its own access token: DIRECT fetch only.
+    // Never a CORS relay, never localStorage cache. If the browser blocks
+    // the direct read (CORS), say so honestly instead of leaking the token.
+    let text;
+    try{text=await fetchText('https://replay.pokemonshowdown.com/'+encodeURIComponent(id)+'.log');}
+    catch{throw new Error('Lecture directe bloquée par le navigateur (CORS). Par vie privée, ce replay privé n\'est jamais envoyé à un relais tiers ni mis en cache : ouvrez-le dans l\'application bureau ou collez son log dans l\'analyseur. / Direct read blocked (CORS); for privacy this private replay is never sent to a third-party relay or cached: use the desktop app or paste its log in the analyzer.');}
     $('dashboardResult').textContent=analyzeText(text);
     $('privateReplayUrl').value='';
   }catch(e){$('dashboardResult').textContent=t('error')+': '+e.message;}

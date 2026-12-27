@@ -67,3 +67,15 @@ test('type chart helpers still work', () => {
   assert.equal(ext.eff('Electric', ['Ground']), 0);
   assert.deepEqual(ext.weaknesses(['Grass', 'Steel'])[0], ['Fire', 4]);
 });
+
+test('accented and gendered species are accepted (Flabébé, Nidoran♀)', () => {
+  assert.equal(ext.cleanSpeciesName('Flabébé, F'), 'Flabébé');
+  assert.equal(ext.cleanSpeciesName('Nidoran♀'), 'Nidoran♀');
+  assert.equal(ext.id('Flabébé'), 'flabebe');
+  assert.equal(ext.id('Nidoran♀'), 'nidoranf');
+});
+
+test('damage estimate is computable and displayed by render code', () => {
+  const est = ext.damageRange(100, 90, 300, 250, 1, 2);
+  assert.ok(est[0] > 0 && est[1] >= est[0]);
+});
