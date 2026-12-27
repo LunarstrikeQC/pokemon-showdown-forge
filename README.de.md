@@ -1,4 +1,6 @@
-# Showdown Registry Toolkit — Deutsch
+# Pokemon Showdown Forge — Deutsch
+
+> **Inoffizielles Fan-Tool** (früher Showdown Registry Toolkit). Nicht mit Pokémon, Nintendo, Game Freak, Smogon oder Pokémon Showdown verbunden. Pokémon und Pokémon Showdown sind Marken ihrer jeweiligen Eigentümer; keine geschützten Logos oder Assets enthalten.
 
 Kostenloses Open-Source-Desktop-Toolkit für kompetitive Pokémon-Showdown-Spieler: Spieler, Meta und Replays in einem Fenster, standardmäßig nur mit **öffentlichen Daten**.
 
@@ -35,7 +37,7 @@ Serverauswahl: **Main** als Standard, registrierte Side-Server oder deine eigene
 
 ## Installation
 
-**Native Installer:** Windows `Showdown-Toolkit-Setup.exe`, macOS `Showdown-Toolkit-macOS-arm64.zip`/`-x64.zip` (.app in Programme ziehen), Linux `showdown-toolkit_1.0.0_amd64.deb`, Handy-PWA (Chrome > App installieren / Safari > Zum Home-Bildschirm). Alles eingebettet, nichts weiter zu laden.
+**Native Installer:** Windows `Pokemon-Showdown-Forge-Setup.exe`, macOS `Pokemon-Showdown-Forge-macOS-arm64.zip`/`-x64.zip` (.app in Programme ziehen), Linux `pokemon-showdown-forge_1.0.0_amd64.deb`, Handy-PWA (Chrome > App installieren / Safari > Zum Home-Bildschirm). Alles eingebettet, nichts weiter zu laden.
 
 **Portable Edition (empfohlen): nichts zu installieren.** Portable ZIP für dein System aus den GitHub Releases laden, entpacken, Starter doppelklicken. Python mit Tkinter, Node.js und die Damage-Calc-Abhängigkeit sind **eingebettet**. Deine Liste startet leer.
 

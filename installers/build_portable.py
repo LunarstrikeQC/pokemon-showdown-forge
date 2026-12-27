@@ -38,14 +38,14 @@ TARGETS = {
 COMMON = ["LICENSE", "THIRD_PARTY.md", "package.json"] + \
          [f"README{s}.md" for s in ("", ".fr", ".es", ".de", ".it", ".pt", ".ja", ".zh")]
 LAUNCHERS = {
-    "windows": ("Showdown Registry Toolkit.bat",
+    "windows": ("Pokemon Showdown Forge.bat",
                 "@echo off\r\ncd /d \"%~dp0src\"\r\n"
                 "start \"\" \"%~dp0runtime\\python\\pythonw.exe\" "
                 "showdown_registry_app.py\r\n"),
-    "linux": ("Showdown Registry Toolkit.sh",
+    "linux": ("Pokemon Showdown Forge.sh",
               "#!/usr/bin/env bash\ncd \"$(dirname \"$0\")/src\"\n"
               "exec \"../runtime/python/bin/python3\" showdown_registry_app.py\n"),
-    "macos": ("Showdown Registry Toolkit.command",
+    "macos": ("Pokemon Showdown Forge.command",
               "#!/usr/bin/env bash\ncd \"$(dirname \"$0\")/src\"\n"
               "exec \"../runtime/python/bin/python3\" showdown_registry_app.py\n"),
 }
@@ -96,7 +96,7 @@ def prune(stage):
 def build(target):
     py_url, node_url = TARGETS[target]
     os_name = target.split("-")[0]
-    stage = OUT / f".stage-{target}" / "showdown-registry-toolkit"
+    stage = OUT / f".stage-{target}" / "pokemon-showdown-forge"
     if stage.parent.exists():
         shutil.rmtree(stage.parent)
     (stage / "src").mkdir(parents=True)
@@ -145,11 +145,13 @@ def build(target):
     launcher.write_text(body, newline="")
     launcher.chmod(0o755)
     (stage / "INSTALL.txt").write_text(
+        "Pokemon Showdown Forge (unofficial fan-made tool, not affiliated with\n"
+        "Pokémon, Nintendo, Game Freak, Smogon or Pokémon Showdown).\n"
         "Portable edition: Python (with Tkinter) and Node.js are embedded.\n"
         "Nothing to install. Unzip and double-click the launcher:\n"
         f"  {name}\nYour username list starts empty: build your own in the app.\n")
     OUT.mkdir(exist_ok=True)
-    zpath = OUT / f"showdown-registry-toolkit-portable-{target}.zip"
+    zpath = OUT / f"pokemon-showdown-forge-portable-{target}.zip"
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted(stage.parent.rglob("*")):
             if p.is_file():

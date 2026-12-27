@@ -1,6 +1,6 @@
-# Randbats Overlay — Chrome / Firefox companion
+# Pokemon Showdown Forge — Randbats Overlay (Chrome / Firefox companion)
 
-Home-made (MIT) browser companion for the Showdown Registry Toolkit.
+Home-made (MIT) browser companion for Pokemon Showdown Forge (formerly Showdown Registry Toolkit).
 Unofficial third-party tool; not affiliated with Nintendo, Game Freak,
 Smogon or Pokémon Showdown. No protected assets are bundled.
 

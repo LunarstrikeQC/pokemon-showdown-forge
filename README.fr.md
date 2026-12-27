@@ -1,4 +1,6 @@
-# Showdown Registry Toolkit — Français
+# Pokemon Showdown Forge — Français
+
+> **Outil tiers non officiel** (anciennement Showdown Registry Toolkit). Non affilié à Pokémon, Nintendo, Game Freak, Smogon ou Pokémon Showdown. Pokémon et Pokémon Showdown sont des marques de leurs propriétaires respectifs ; aucun logo ni asset protégé n'est inclus.
 
 Boîte à outils bureau gratuite et open-source pour joueurs compétitifs de Pokémon Showdown : connaître les joueurs, la méta et vos replays dans une seule fenêtre, avec des **données publiques seulement** par défaut.
 
@@ -39,18 +41,18 @@ Sélecteur de serveur : **main** par défaut, side servers enregistrés, ou votr
 votre système depuis GitHub Releases et double-cliquez - rien d'autre à
 télécharger, Python, Tkinter et Node.js sont intégrés :
 
-- **Windows :** `Showdown-Toolkit-Setup.exe` - installation par utilisateur
+- **Windows :** `Pokemon-Showdown-Forge-Setup.exe` - installation par utilisateur
   (sans admin), lanceurs Bureau + menu Démarrer, liste de pseudos préservée.
-- **macOS :** `Showdown-Toolkit-macOS-arm64.zip` (Apple Silicon) ou
-  `-x64.zip` (Intel) - glissez **Showdown Toolkit.app** dans Applications ;
+- **macOS :** `Pokemon-Showdown-Forge-macOS-arm64.zip` (Apple Silicon) ou
+  `-x64.zip` (Intel) - glissez **Pokemon Showdown Forge.app** dans Applications ;
   premier lancement clic droit > Ouvrir (build non signé).
-- **Linux :** `showdown-toolkit_1.0.0_amd64.deb` - double-clic ou
-  `sudo apt install ./showdown-toolkit_1.0.0_amd64.deb`, puis lancez
-  **Showdown Toolkit** depuis le menu (ou `showdown-toolkit`).
+- **Linux :** `pokemon-showdown-forge_1.0.0_amd64.deb` - double-clic ou
+  `sudo apt install ./pokemon-showdown-forge_1.0.0_amd64.deb`, puis lancez
+  **Pokemon Showdown Forge** depuis le menu (ou `pokemon-showdown-forge` ; l'ancienne commande `showdown-toolkit` fonctionne toujours).
 - **Téléphone :** ouvrez le lien PWA ci-dessous - Android Chrome >
   Installer l'application, iOS Safari > Partager > Sur l'écran d'accueil.
 
-**Édition portable (recommandée) : rien à installer.** Téléchargez le ZIP portable de votre système depuis les Releases GitHub, décompressez-le et double-cliquez le lanceur. Python avec Tkinter, Node.js et la dépendance du calculateur sont **intégrés** au paquet. Votre liste de pseudos démarre vide.
+**Édition portable (recommandée) : rien à installer.** Téléchargez le ZIP portable de votre système depuis les Releases GitHub, décompressez-le et double-cliquez le lanceur. Python avec Tkinter, Node.js et la dépendance du calculateur sont **intégrés** au paquet. Votre liste de pseudos démarre vide. Vous venez de Showdown Registry Toolkit ? Les éditions installées gardent leur dossier d'installation existant : liste de pseudos et réglages sont préservés ; pour l'édition portable, copiez votre ancien `data/usernames.txt` dans le `data/` du nouveau dossier.
 
 Les développeurs peuvent lancer depuis les sources (Python 3.10+ avec Tkinter, Node.js 18+) :
 

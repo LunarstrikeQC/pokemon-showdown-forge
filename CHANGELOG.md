@@ -1,6 +1,16 @@
 # Changelog
 
 ## Unreleased
+- **Renamed to Pokemon Showdown Forge** (formerly Showdown Registry
+  Toolkit). Unofficial fan-made tool, not affiliated with Pokémon,
+  Nintendo, Game Freak, Smogon, or Pokémon Showdown; no protected
+  logos/assets. Future installer/portable/PWA/extension artifacts carry
+  the new name. Compatibility kept on purpose: existing install
+  folders, `data/usernames.txt` and settings paths, the Firefox
+  extension ID, the macOS bundle ID, PWA local-storage keys, and the
+  Linux `showdown-toolkit` command (alias of `pokemon-showdown-forge`)
+  are unchanged, so upgrades preserve your username list. Portable
+  users: copy your old `data/usernames.txt` into the new folder.
 - Power phase: deep offline replay analysis (`analyse_replays_profonde`,
   CLI `deep <folder>|<username>`) over downloaded logs — per-format
   trends, losing/favourable species matchups, lead-pair outcomes,

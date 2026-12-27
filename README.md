@@ -1,4 +1,6 @@
-# Showdown Registry Toolkit
+# Pokemon Showdown Forge
+
+> **Unofficial fan-made tool** (formerly Showdown Registry Toolkit). Not affiliated with Pokémon, Nintendo, Game Freak, Smogon, or Pokémon Showdown. Pokémon and Pokémon Showdown are trademarks of their respective owners; no protected logos or assets are bundled.
 
 A free, open-source desktop toolkit for competitive Pokémon Showdown players.
 One window to know the players, the meta, and your replays — using **public
@@ -84,18 +86,18 @@ The interface wears a Showdown-inspired theme (navy gradient banner, blue/green/
 GitHub Releases and double-click it - nothing else to download, Python,
 Tkinter and Node.js are embedded:
 
-- **Windows:** `Showdown-Toolkit-Setup.exe` - per-user install (no admin),
+- **Windows:** `Pokemon-Showdown-Forge-Setup.exe` - per-user install (no admin),
   Desktop + Start Menu launchers, your username list is preserved.
-- **macOS:** `Showdown-Toolkit-macOS-arm64.zip` (Apple Silicon) or
-  `-x64.zip` (Intel) - drag **Showdown Toolkit.app** into Applications;
+- **macOS:** `Pokemon-Showdown-Forge-macOS-arm64.zip` (Apple Silicon) or
+  `-x64.zip` (Intel) - drag **Pokemon Showdown Forge.app** into Applications;
   first launch right-click > Open (unsigned build).
-- **Linux:** `showdown-toolkit_1.0.0_amd64.deb` - double-click or
-  `sudo apt install ./showdown-toolkit_1.0.0_amd64.deb`, then launch
-  **Showdown Toolkit** from your menu (or `showdown-toolkit`).
+- **Linux:** `pokemon-showdown-forge_1.0.0_amd64.deb` - double-click or
+  `sudo apt install ./pokemon-showdown-forge_1.0.0_amd64.deb`, then launch
+  **Pokemon Showdown Forge** from your menu (or `pokemon-showdown-forge`; the old `showdown-toolkit` command still works).
 - **Phone:** open the PWA link below - Android Chrome > Install app,
   iOS Safari > Share > Add to Home Screen. No store build yet.
 
-**Portable edition (recommended): nothing to install.** Download the portable ZIP for your OS from GitHub Releases, unzip it, and double-click the launcher (`Showdown Registry Toolkit.bat` / `.sh` / `.command`). Python with Tkinter, Node.js and the damage-calc dependency are **embedded** in the package. Your username list starts empty.
+**Portable edition (recommended): nothing to install.** Download the portable ZIP for your OS from GitHub Releases, unzip it, and double-click the launcher (`Pokemon Showdown Forge.bat` / `.sh` / `.command`). Python with Tkinter, Node.js and the damage-calc dependency are **embedded** in the package. Your username list starts empty. Upgrading from Showdown Registry Toolkit? Installed editions keep their existing install folder, so your username list and settings are preserved; for the portable edition, copy your old `data/usernames.txt` into the new folder's `data/`.
 
 Developers can still run from source (Python 3.10+ with Tkinter, Node.js 18+):
 
@@ -161,7 +163,7 @@ THIRD_PARTY.md                  third-party projects and their licenses
 
 ## Dependencies
 
-This toolkit has exactly one runtime dependency:
+Pokemon Showdown Forge has exactly one runtime dependency:
 
 - [**@smogon/calc**](https://www.npmjs.com/package/@smogon/calc)
   (`^0.12.0`, MIT) — the damage calculator engine from
@@ -171,12 +173,12 @@ This toolkit has exactly one runtime dependency:
   dependency so end users have nothing extra to install.
 
 Everything else named in `THIRD_PARTY.md` is an optional neighbour project,
-not a dependency of this toolkit.
+not a dependency of Pokemon Showdown Forge.
 
 ## Licenses
 
 MIT for the code in this repository (see `LICENSE`). Third-party tools are
-**not** included; see `THIRD_PARTY.md` for the projects this toolkit can sit
+**not** included; see `THIRD_PARTY.md` for the projects Pokemon Showdown Forge can sit
 next to and their licenses (MIT for most, AGPL for the Showdown client and
 Showdex — those stay out of this repository). `@smogon/calc` is an npm
 dependency, not vendored code.

@@ -18,7 +18,7 @@ const maximum = Math.min(50, Math.max(1, Number(creds.maximum || 30) || 30));
 if (!username || !password) { console.error('username et password requis'); process.exit(2); }
 const toID = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const userid = toID(username);
-const UA = {'User-Agent': 'ShowdownRegistryToolkit/1.2 (account dashboard, user session)'};
+const UA = {'User-Agent': 'PokemonShowdownForge/1.2 (account dashboard, user session)'};
 const cookies = new Map(); // in-memory only, never persisted
 function cookieHeader() { return [...cookies.entries()].map(([k, v]) => `${k}=${v}`).join('; '); }
 function storeCookies(res) {

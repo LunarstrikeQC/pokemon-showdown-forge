@@ -39,7 +39,7 @@ const dataDir = path.join(outDir, '..', 'data');
 const registryPath = path.join(dataDir, 'username-registry.json');
 
 function decodeEntities(x){return x.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');}
-async function fetchText(url){const r=await fetch(url,{headers:{'User-Agent':'ShowdownRegistryToolkit/1.1 (public data only)'}});if(!r.ok)throw new Error(`HTTP ${r.status} ${url}`);return r.text();}
+async function fetchText(url){const r=await fetch(url,{headers:{'User-Agent':'PokemonShowdownForge/1.1 (public data only)'}});if(!r.ok)throw new Error(`HTTP ${r.status} ${url}`);return r.text();}
 async function listRegisteredServers(){
   const html=await fetchText('https://pokemonshowdown.com/servers/');
   const active=html.split(/Inactive servers/i)[0];

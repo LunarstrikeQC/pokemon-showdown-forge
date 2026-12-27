@@ -2,7 +2,7 @@
 """Pre-sync / pre-release privacy audit (stdlib only, offline).
 
 Scans the repository tree for things that must never ship in the public
-toolkit: e-mail addresses, local home paths, private/Tailscale-range IPs,
+Pokemon Showdown Forge: e-mail addresses, local home paths, private/Tailscale-range IPs,
 token-shaped strings, a non-empty bundled username list, and drift between
 ``mobile/`` and its GitHub Pages copy ``docs/``.
 

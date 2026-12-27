@@ -96,7 +96,7 @@ def download_team(url):
     url = url.strip()
     m = re.match(r"^(https://pokepast\.es/[0-9a-f]+)(?:/raw)?$", url)
     if m: url = m.group(1) + "/raw"
-    req = urllib.request.Request(url, headers={"User-Agent": "showdown-registry-toolkit"})
+    req = urllib.request.Request(url, headers={"User-Agent": "pokemon-showdown-forge"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         texte = resp.read().decode("utf-8", "replace")
     return {"url": url, "paste": texte, "pokemon": [s["species"] for s in parse_paste(texte)]}
@@ -105,7 +105,7 @@ def upload_team(texte, title="Team", author=""):
     """Upload a team to Pokepaste; returns the public URL. Explicit user action only."""
     data = urllib.parse.urlencode({"paste": texte, "title": title, "author": author, "notes": ""}).encode()
     req = urllib.request.Request("https://pokepast.es/create", data=data,
-                                 headers={"User-Agent": "showdown-registry-toolkit"})
+                                 headers={"User-Agent": "pokemon-showdown-forge"})
     with urllib.request.urlopen(req, timeout=20) as resp:
         return {"url": resp.geturl()}
 

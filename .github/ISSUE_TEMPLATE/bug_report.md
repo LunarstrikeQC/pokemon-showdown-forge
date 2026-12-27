@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in the toolkit does not work as described
+about: Something in Pokemon Showdown Forge does not work as described
 labels: bug
 ---
 

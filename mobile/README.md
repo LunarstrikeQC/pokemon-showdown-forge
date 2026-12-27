@@ -1,4 +1,4 @@
-# Pokémon Showdown Registry — Android & iOS (PWA)
+# Pokemon Showdown Forge — Android & iOS (PWA)
 
 Unofficial third-party tool. Not affiliated with Nintendo, Game Freak, Smogon
 or Pokémon Showdown. No protected logos or assets are bundled.

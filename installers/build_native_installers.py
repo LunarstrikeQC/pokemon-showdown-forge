@@ -2,14 +2,15 @@
 """Build NATIVE one-click installers - simple for the user, nothing else
 to download (Python/Tkinter/Node.js are embedded via build_portable.py):
 
-  Windows : Showdown-Toolkit-Setup.exe   (double-click, per-user install,
+  Windows : Pokemon-Showdown-Forge-Setup.exe   (double-click, per-user install,
             Desktop + Start Menu launchers, username list preserved)
-  macOS   : Showdown-Toolkit-macOS-arm64.zip / -x64.zip containing
-            "Showdown Toolkit.app" (drag to Applications); a signed .pkg
+  macOS   : Pokemon-Showdown-Forge-macOS-arm64.zip / -x64.zip containing
+            "Pokemon Showdown Forge.app" (drag to Applications); a signed .pkg
             is built by CI on a macOS runner (pkgbuild) when available
-  Linux   : showdown-toolkit_amd64.deb   (double-click / apt install,
-            /opt/showdown-toolkit + menu entry + showdown-toolkit command)
-  Mobile  : Showdown-Toolkit-Mobile-PWA.zip + install instructions
+  Linux   : pokemon-showdown-forge_amd64.deb   (double-click / apt install,
+            /opt/showdown-toolkit kept for existing user data + menu entry
+            + pokemon-showdown-forge command, showdown-toolkit alias kept)
+  Mobile  : Pokemon-Showdown-Forge-Mobile-PWA.zip + install instructions
             (Android Chrome "Install app", iOS Safari "Add to Home Screen";
             no APK/IPA: Play/App Store accounts are the owner's step)
 
@@ -36,7 +37,7 @@ ZIG_URL = f"https://ziglang.org/download/{ZIG_VER}/zig-x86_64-linux-{ZIG_VER}.ta
 
 
 def stage_of(target):
-    return DIST / f".stage-{target}" / "showdown-registry-toolkit"
+    return DIST / f".stage-{target}" / "pokemon-showdown-forge"
 
 
 def portable_zip(target):
@@ -75,7 +76,7 @@ def build_windows():
         "-o", str(stub)]
     print("+", " ".join(cmd))
     subprocess.run(cmd, check=True)
-    out = DIST / "Showdown-Toolkit-Setup.exe"
+    out = DIST / "Pokemon-Showdown-Forge-Setup.exe"
     stub_bytes, payload_bytes = stub.read_bytes(), payload.read_bytes()
     with open(out, "wb") as f:
         f.write(stub_bytes)
@@ -111,16 +112,20 @@ def build_linux():
         if p.is_file():
             data_files.append((f"./opt/showdown-toolkit/{p.relative_to(stage)}",
                                p, 0o755 if os.access(p, os.X_OK) else 0o644))
-    desktop = ("[Desktop Entry]\nType=Application\nName=Showdown Toolkit\n"
-               "Comment=Pokémon Showdown toolkit (unofficial)\n"
+    desktop = ("[Desktop Entry]\nType=Application\nName=Pokemon Showdown Forge\n"
+               "Comment=Unofficial Pokémon Showdown toolkit (not affiliated with Pokémon, Nintendo, Game Freak, Smogon or Pokémon Showdown)\n"
                "Exec=/opt/showdown-toolkit/runtime/python/bin/python3 "
                "/opt/showdown-toolkit/src/showdown_registry_app.py\n"
                "Terminal=false\nCategories=Game;Utility;\n")
     wrapper = ("#!/bin/sh\ncd /opt/showdown-toolkit/src\n"
                "exec /opt/showdown-toolkit/runtime/python/bin/python3 "
                "showdown_registry_app.py \"$@\"\n")
-    data_files += [("./usr/share/applications/showdown-toolkit.desktop",
+    # /opt/showdown-toolkit is kept on purpose: existing installs keep
+    # their data/usernames.txt and settings across the rename. The old
+    # showdown-toolkit command stays as an alias.
+    data_files += [("./usr/share/applications/pokemon-showdown-forge.desktop",
                     desktop, 0o644),
+                   ("./usr/bin/pokemon-showdown-forge", wrapper, 0o755),
                    ("./usr/bin/showdown-toolkit", wrapper, 0o755)]
     # Preserve exec bits inside the payload tree.
     buf = io.BytesIO()
@@ -136,14 +141,17 @@ def build_linux():
                 info.mode = 0o755 if os.access(src, os.X_OK) else 0o644
                 with open(src, "rb") as fh:
                     t.addfile(info, fh)
-    control = (f"Package: showdown-toolkit\nVersion: {VERSION}\n"
+    control = (f"Package: pokemon-showdown-forge\n"
+               "Conflicts: showdown-toolkit\nReplaces: showdown-toolkit\nVersion: {VERSION}\n"
                "Section: games\nPriority: optional\nArchitecture: amd64\n"
                "Maintainer: LunarStrikeQC <https://github.com/LunarstrikeQC>\n"
-               "Description: Showdown Toolkit (unofficial Pokémon Showdown toolkit)\n"
+               "Description: Pokemon Showdown Forge (unofficial Pokémon Showdown toolkit,\n"
+               " not affiliated with Pokémon, Nintendo, Game Freak, Smogon or\n"
+               " Pokémon Showdown)\n"
                " Python, Tkinter and Node.js are embedded: nothing else to install.\n"
                " Your username list starts empty.\n")
     control_tar = _tar_gz([("./control", control, 0o644)])
-    out = DIST / f"showdown-toolkit_{VERSION}_amd64.deb"
+    out = DIST / f"pokemon-showdown-forge_{VERSION}_amd64.deb"
     # ar archive: debian-binary, control.tar.gz, data.tar.gz
     with open(out, "wb") as f:
         f.write(b"!<arch>\n")
@@ -164,13 +172,13 @@ INFO_PLIST = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>Showdown Toolkit</string>
-<key>CFBundleDisplayName</key><string>Showdown Toolkit</string>
+<key>CFBundleName</key><string>Pokemon Showdown Forge</string>
+<key>CFBundleDisplayName</key><string>Pokemon Showdown Forge</string>
 <key>CFBundleIdentifier</key><string>io.github.lunarstrikeqc.showdown-toolkit</string>
 <key>CFBundleVersion</key><string>{v}</string>
 <key>CFBundleShortVersionString</key><string>{v}</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleExecutable</key><string>Showdown Toolkit</string>
+<key>CFBundleExecutable</key><string>Pokemon Showdown Forge</string>
 <key>LSMinimumSystemVersion</key><string>11.0</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
@@ -181,7 +189,7 @@ def build_macos(arch="arm64"):
     target = f"macos-{arch}"
     portable_zip(target)
     stage = stage_of(target)
-    app_root = DIST / f".app-{arch}" / "Showdown Toolkit.app"
+    app_root = DIST / f".app-{arch}" / "Pokemon Showdown Forge.app"
     if app_root.parent.exists():
         shutil.rmtree(app_root.parent)
     macos_dir = app_root / "Contents" / "MacOS"
@@ -193,14 +201,14 @@ def build_macos(arch="arm64"):
                         and not (pathlib.Path(d) / n).exists()])
     (app_root / "Contents" / "Info.plist").write_text(
         INFO_PLIST.format(v=VERSION))
-    launcher = macos_dir / "Showdown Toolkit"
+    launcher = macos_dir / "Pokemon Showdown Forge"
     launcher.write_text(
         "#!/bin/bash\n"
         'HERE="$(cd "$(dirname "$0")/../Resources/app" && pwd)"\n'
         'cd "$HERE/src"\n'
         'exec "$HERE/runtime/python/bin/python3" showdown_registry_app.py\n')
     launcher.chmod(0o755)
-    out = DIST / f"Showdown-Toolkit-macOS-{arch}.zip"
+    out = DIST / f"Pokemon-Showdown-Forge-macOS-{arch}.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted(app_root.parent.rglob("*")):
             if p.is_file():
@@ -210,7 +218,7 @@ def build_macos(arch="arm64"):
                 info.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(info, p.read_bytes())
         z.writestr("INSTALL.txt",
-                   "Drag 'Showdown Toolkit.app' into Applications, then open it.\n"
+                   "Drag 'Pokemon Showdown Forge.app' into Applications, then open it.\n"
                    "First launch: right-click the app > Open (unsigned build).\n"
                    "Python, Tkinter and Node.js are embedded: nothing to install.\n")
     # .pkg when building on a Mac (CI): pkgbuild + productbuild.
@@ -221,7 +229,7 @@ def build_macos(arch="arm64"):
                         "--identifier",
                         "io.github.lunarstrikeqc.showdown-toolkit",
                         "--version", VERSION, str(comp)], check=True)
-        pkg = DIST / f"Showdown-Toolkit-macOS-{arch}.pkg"
+        pkg = DIST / f"Pokemon-Showdown-Forge-macOS-{arch}.pkg"
         subprocess.run(["productbuild", "--package", str(comp), str(pkg)],
                        check=True)
         print(pkg, pkg.stat().st_size)
@@ -231,13 +239,13 @@ def build_macos(arch="arm64"):
 
 # ----------------------------------------------------------------- Mobile
 def build_mobile():
-    out = DIST / "Showdown-Toolkit-Mobile-PWA.zip"
+    out = DIST / "Pokemon-Showdown-Forge-Mobile-PWA.zip"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted((ROOT / "mobile").rglob("*")):
             if p.is_file():
                 z.write(p, f"mobile/{p.relative_to(ROOT / 'mobile')}")
         z.writestr("INSTALL-MOBILE.txt",
-                   "Showdown Toolkit on your phone (installable web app, PWA)\n"
+                   "Pokemon Showdown Forge on your phone (installable web app, PWA)\n"
                    "==========================================================\n"
                    "1. Open https://lunarstrikeqc.github.io/showdown-registry-toolkit/\n"
                    "   on your phone.\n"

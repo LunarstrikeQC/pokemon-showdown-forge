@@ -203,7 +203,7 @@ if(notifyBtn)notifyBtn.addEventListener('click',async()=>{
   if(!('Notification' in window)){$('liveStatus').textContent='Notifications not supported here (install the PWA first on iOS 16.4+).';return;}
   const perm=await Notification.requestPermission();
   $('liveStatus').textContent='Notifications: '+perm;
-  if(perm==='granted')notifyLocal('Showdown Registry','Alerts on for followed players.');
+  if(perm==='granted')notifyLocal('Pokemon Showdown Forge','Alerts on for followed players.');
 });
 // hook live start: wake lock + alert on followed battles (poll DOM additions)
 const liveObserver=new MutationObserver(muts=>{

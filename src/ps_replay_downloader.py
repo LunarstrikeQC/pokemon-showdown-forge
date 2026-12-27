@@ -12,7 +12,7 @@ def replay_matches_format(row):
 def replay_matches_server(rid):
     if not SERVER_FILTER or SERVER_FILTER in ("main","showdown"): return True
     return str(rid).startswith(SERVER_FILTER+"-")
-UA="ShowdownRegistryToolkit/1.0 (public replays read-only)"
+UA="PokemonShowdownForge/1.0 (public replays read-only)"
 MAX_RATE=10.0  # responsible ceiling: more downloaders must not raise the total
 _RID_RE=re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 def safe_replay_id(rid):

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Showdown Registry — Randbats Overlay",
+  "name": "Pokemon Showdown Forge — Randbats Overlay",
   "version": "1.0.0",
-  "description": "Unofficial Randbats sets, stats, damage, type chart, auto /timer and /weak. 8 languages, main + side + custom servers.",
+  "description": "Unofficial, not affiliated with Pokémon, Nintendo, Game Freak, Smogon or Pokémon Showdown. Randbats sets/stats/damage, 8 languages.",
   "permissions": [
     "storage"
   ],
@@ -24,6 +24,6 @@
     }
   ],
   "action": {
-    "default_title": "Randbats Overlay"
+    "default_title": "Pokemon Showdown Forge — Randbats Overlay"
   }
 }

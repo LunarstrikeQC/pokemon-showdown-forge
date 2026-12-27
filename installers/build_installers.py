@@ -21,19 +21,21 @@ def build():
     OUT.mkdir(exist_ok=True)
     made = []
     for os_name, installer in TARGETS.items():
-        zpath = OUT / f"showdown-registry-toolkit-{os_name}.zip"
+        zpath = OUT / f"pokemon-showdown-forge-{os_name}.zip"
         with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
             for f in sorted((ROOT / "src").iterdir()):
                 if f.is_file() and f.suffix in (".py", ".mjs"):
-                    z.write(f, f"showdown-registry-toolkit/src/{f.name}")
+                    z.write(f, f"pokemon-showdown-forge/src/{f.name}")
             for name in COMMON:
                 f = ROOT / name
                 if f.exists():
-                    z.write(f, f"showdown-registry-toolkit/{name}")
+                    z.write(f, f"pokemon-showdown-forge/{name}")
             z.write(ROOT / installer,
-                    f"showdown-registry-toolkit/{pathlib.Path(installer).name}")
-            z.writestr("showdown-registry-toolkit/data/usernames.txt", "")
-            z.writestr("showdown-registry-toolkit/INSTALL.txt",
+                    f"pokemon-showdown-forge/{pathlib.Path(installer).name}")
+            z.writestr("pokemon-showdown-forge/data/usernames.txt", "")
+            z.writestr("pokemon-showdown-forge/INSTALL.txt",
+                       "Pokemon Showdown Forge (unofficial, not affiliated with Pokémon, "
+                       "Nintendo, Game Freak, Smogon or Pokémon Showdown).\n"
                        "One-click install: double-click the installer for your OS "
                        f"({pathlib.Path(installer).name}).\n"
                        "Portable edition embeds Python (Tkinter) and Node.js: nothing to install.\n"

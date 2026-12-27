@@ -1,6 +1,6 @@
 # Third-party projects — licence audit
 
-This toolkit ships only its own MIT-licensed code plus one runtime
+Pokemon Showdown Forge ships only its own MIT-licensed code plus one runtime
 dependency installed via npm (`@smogon/calc`, MIT, not vendored).
 Nothing below is vendored, copied, or redistributed here unless the
 verdict column says so. Audit performed 2026-12-26 against the

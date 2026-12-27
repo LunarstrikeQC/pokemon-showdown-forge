@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Showdown Registry Toolkit — coeur commun. Donnees publiques seulement, plafonds partout.
+"""Pokemon Showdown Forge — coeur commun. Donnees publiques seulement, plafonds partout.
 Aucun compte officiel, aucun replay prive, aucun contournement."""
 import json, os, re, subprocess, time, urllib.request, urllib.parse
 from collections import Counter
 from pathlib import Path
 
-UA = "ShowdownRegistryToolkit/1.0 (public data only)"
+UA = "PokemonShowdownForge/1.0 (public data only)"
 BASE = Path(os.environ.get("REGISTRE_BASE", "./data"))
 OUTILS = BASE / "tools"
 BANQUE = BASE / "username-bank" / "usernames.txt"
@@ -341,7 +341,7 @@ def telecharger_outil(nom):
     for branche in ("master", "main"):
         url = f"https://codeload.github.com/{nom}/zip/refs/heads/{branche}"
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "ShowdownRegistryToolkit"})
+            req = urllib.request.Request(url, headers={"User-Agent": "PokemonShowdownForge"})
             with urllib.request.urlopen(req, timeout=120) as r:
                 data = r.read()
             break

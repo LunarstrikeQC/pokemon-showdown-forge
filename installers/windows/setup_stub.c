@@ -1,8 +1,10 @@
-/* Showdown Toolkit - Windows Setup stub (home-made, MIT).
+/* Pokemon Showdown Forge - Windows Setup stub (home-made, MIT).
  *
  * A real double-click Setup.exe: the portable payload ZIP is appended to
  * this executable with a footer (magic + offset + size). On run it:
  *   1. extracts the payload to %LOCALAPPDATA%\Programs\Showdown Toolkit
+ *      (folder name kept from the former Showdown Toolkit so an
+ *      existing data\\usernames.txt and settings are preserved)
  *      using the tar.exe shipped with Windows 10 1803+ / Windows 11,
  *   2. creates Desktop + Start Menu launchers,
  *   3. offers to launch the app.
@@ -50,7 +52,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR args, int show) {
     char self[MAX_PATH], local[MAX_PATH], dest[MAX_PATH * 2];
     GetModuleFileNameA(NULL, self, MAX_PATH);
     if (!GetEnvironmentVariableA("LOCALAPPDATA", local, MAX_PATH)) {
-        MessageBoxA(NULL, "LOCALAPPDATA not found.", "Showdown Toolkit Setup", MB_ICONERROR);
+        MessageBoxA(NULL, "LOCALAPPDATA not found.", "Pokemon Showdown Forge Setup", MB_ICONERROR);
         return 1;
     }
     snprintf(dest, sizeof(dest), "%s\\Programs\\Showdown Toolkit", local);
@@ -66,18 +68,20 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR args, int show) {
     ReadFile(h, footer, 24, &got, NULL);
     if (got != 24 || memcmp(footer, MAGIC, 8) != 0) {
         MessageBoxA(NULL, "Installer payload missing (corrupt download?).",
-                    "Showdown Toolkit Setup", MB_ICONERROR);
+                    "Pokemon Showdown Forge Setup", MB_ICONERROR);
         CloseHandle(h); return 1;
     }
     uint64_t off, size;
     memcpy(&off, footer + 8, 8); memcpy(&size, footer + 16, 8);
 
     if (MessageBoxA(NULL,
-            "Install Showdown Toolkit?\n\n"
+            "Install Pokemon Showdown Forge?\n\n"
             "It installs for your user only (no admin), with Python and "
             "Node.js embedded - nothing else to download.\n\n"
+            "Unofficial fan-made tool, not affiliated with Pokemon, Nintendo, "
+            "Game Freak, Smogon or Pokemon Showdown.\n\n"
             "Your username list is preserved on upgrade.",
-            "Showdown Toolkit Setup", MB_OKCANCEL | MB_ICONINFORMATION) != IDOK) {
+            "Pokemon Showdown Forge Setup", MB_OKCANCEL | MB_ICONINFORMATION) != IDOK) {
         CloseHandle(h); return 0;
     }
 
@@ -90,7 +94,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR args, int show) {
     /* Write payload ZIP to temp, extract with Windows tar.exe. */
     char temp[MAX_PATH], payload[MAX_PATH * 2];
     GetTempPathA(MAX_PATH, temp);
-    snprintf(payload, sizeof(payload), "%sshowdown-toolkit-payload.zip", temp);
+    snprintf(payload, sizeof(payload), "%spokemon-showdown-forge-payload.zip", temp);
     HANDLE out = CreateFileA(payload, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
                              FILE_ATTRIBUTE_TEMPORARY, NULL);
     if (out == INVALID_HANDLE_VALUE) { CloseHandle(h); return 1; }
@@ -106,7 +110,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR args, int show) {
     CloseHandle(h); CloseHandle(out);
     if (!ok || !mkdirs(dest)) {
         MessageBoxA(NULL, "Could not write the installer payload.",
-                    "Showdown Toolkit Setup", MB_ICONERROR);
+                    "Pokemon Showdown Forge Setup", MB_ICONERROR);
         return 1;
     }
     char cmd[MAX_PATH * 4];
@@ -118,7 +122,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR args, int show) {
     if (rc != 0) {
         MessageBoxA(NULL,
             "Extraction failed. Windows 10 (1803+) or Windows 11 is required "
-            "(built-in tar.exe).", "Showdown Toolkit Setup", MB_ICONERROR);
+            "(built-in tar.exe).", "Pokemon Showdown Forge Setup", MB_ICONERROR);
         return 1;
     }
     /* Restore preserved username list if the payload shipped an empty one. */
@@ -138,7 +142,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR args, int show) {
              "showdown_registry_app.py\r\n", dest, dest);
     char profile[MAX_PATH], link[MAX_PATH * 2];
     if (GetEnvironmentVariableA("USERPROFILE", profile, MAX_PATH)) {
-        snprintf(link, sizeof(link), "%s\\Desktop\\Showdown Toolkit.bat", profile);
+        snprintf(link, sizeof(link), "%s\\Desktop\\Pokemon Showdown Forge.bat", profile);
         write_file(link, bat, (DWORD)strlen(bat));
     }
     char appdata[MAX_PATH];
@@ -147,12 +151,12 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR args, int show) {
         snprintf(menu, sizeof(menu),
                  "%s\\Microsoft\\Windows\\Start Menu\\Programs", appdata);
         mkdirs(menu);
-        snprintf(link, sizeof(link), "%s\\Showdown Toolkit.bat", menu);
+        snprintf(link, sizeof(link), "%s\\Pokemon Showdown Forge.bat", menu);
         write_file(link, bat, (DWORD)strlen(bat));
     }
 
-    if (MessageBoxA(NULL, "Showdown Toolkit installed.\n\nLaunch it now?",
-                    "Showdown Toolkit Setup",
+    if (MessageBoxA(NULL, "Pokemon Showdown Forge installed.\n\nLaunch it now?",
+                    "Pokemon Showdown Forge Setup",
                     MB_YESNO | MB_ICONINFORMATION) == IDYES) {
         char launch[MAX_PATH * 4];
         snprintf(launch, sizeof(launch),

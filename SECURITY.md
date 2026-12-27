@@ -1,6 +1,6 @@
 # Security & privacy
 
-## What this toolkit does with data
+## What Pokemon Showdown Forge does with data
 
 - **Public data only**: public replays, public ladders, public usage stats,
   public rooms. Private replays are filtered out.
@@ -17,7 +17,7 @@
 ## Reporting a problem
 
 If you find a privacy leak (personal data in the repository or in a release
-package), a way the toolkit could hammer a server, or any other security
+package), a way Pokemon Showdown Forge could hammer a server, or any other security
 issue, please open a GitHub issue **without** pasting the sensitive data
 itself — describe where it is and what kind of data it is. For anything you
 would rather not post publicly, use GitHub's private vulnerability reporting

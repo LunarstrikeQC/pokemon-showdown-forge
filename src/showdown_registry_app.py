@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Showdown Registry Toolkit — interface Showdown ultime (usage prive, donnees publiques).
+"""Pokemon Showdown Forge — interface Showdown ultime (usage prive, donnees publiques).
 Reunit : banque de pseudos, profil joueur, replays locaux, ladders, usage Smogon,
 analyse de paste, outils telecharges, lanceurs PsReplayDownloader / calc."""
 import json, subprocess, sys, threading, tkinter as tk
@@ -157,7 +157,7 @@ def appliquer_theme_showdown(root):
             bandeau.create_line(0, y, w, y, fill="#%02x%02x%02x" % (r, g, b))
         bandeau.create_rectangle(0, h - 7, w, h - 3, fill=RED, outline="")
         bandeau.create_rectangle(0, h - 3, w, h, fill=GOLD, outline="")
-        bandeau.create_text(w // 2, 34, text="\u2694  POK\u00c9MON SHOWDOWN REGISTRY  \u2694",
+        bandeau.create_text(w // 2, 34, text="\u2694  POKEMON SHOWDOWN FORGE  \u2694",
                             fill="white", font=("Verdana", 19, "bold"))
         bandeau.create_text(w // 2, 62,
                             text=_banner_text(root,"banner_subtitle"),
@@ -177,7 +177,7 @@ def appliquer_theme_showdown(root):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Showdown Registry Toolkit")
+        self.title("Pokemon Showdown Forge")
         self.geometry("1280x800")
         appliquer_theme_showdown(self)
         barre_serveur = ttk.Frame(self); barre_serveur.pack(fill="x")

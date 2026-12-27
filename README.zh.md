@@ -1,4 +1,6 @@
-# Showdown Registry Toolkit — 中文
+# Pokemon Showdown Forge — 中文
+
+> **非官方粉丝工具**（原名 Showdown Registry Toolkit）。与 Pokémon、Nintendo、Game Freak、Smogon 或 Pokémon Showdown 无关联。Pokémon 和 Pokémon Showdown 是其各自所有者的商标；不包含任何受保护的标志或素材。
 
 面向竞技 Pokémon Showdown 玩家的免费开源桌面工具：在一个窗口里了解玩家、环境和录像，默认只使用**公开数据**。
 
@@ -35,7 +37,7 @@
 
 ## 安装
 
-**原生安装包：** Windows `Showdown-Toolkit-Setup.exe`、macOS `Showdown-Toolkit-macOS-arm64.zip`/`-x64.zip`（将 .app 拖到应用程序）、Linux `showdown-toolkit_1.0.0_amd64.deb`、手机 PWA（Chrome > 安装应用 / Safari > 添加到主屏幕）。全部内置，无需再下载其他东西。
+**原生安装包：** Windows `Pokemon-Showdown-Forge-Setup.exe`、macOS `Pokemon-Showdown-Forge-macOS-arm64.zip`/`-x64.zip`（将 .app 拖到应用程序）、Linux `pokemon-showdown-forge_1.0.0_amd64.deb`、手机 PWA（Chrome > 安装应用 / Safari > 添加到主屏幕）。全部内置，无需再下载其他东西。
 
 **便携版（推荐）：无需安装任何东西。** 从 GitHub Releases 下载适用于您系统的便携 ZIP，解压后双击启动器。带 Tkinter 的 Python、Node.js 和伤害计算依赖均已**内置**。您的名单从空开始。
 
