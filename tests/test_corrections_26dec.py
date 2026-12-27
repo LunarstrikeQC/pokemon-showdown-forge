@@ -89,15 +89,15 @@ class MetaTest(unittest.TestCase):
 
 class MobilePrivacyTest(unittest.TestCase):
     def test_replay_prive_jamais_relais_ni_cache(self):
-        app = (ROOT / "mobile" / "app.js").read_text()
+        app = (ROOT / "mobile" / "app.js").read_text(encoding="utf-8")
         self.assertNotIn("catch{text=await fetchPublicText", app)
         self.assertIn("looksPrivateReplayUrl", app)
         self.assertIn("never a relay or cache", app)
         # docs/ Pages copy must stay in sync with mobile/
-        self.assertEqual(app, (ROOT / "docs" / "app.js").read_text())
+        self.assertEqual(app, (ROOT / "docs" / "app.js").read_text(encoding="utf-8"))
 
     def test_serveur_choisi_honore(self):
-        app = (ROOT / "mobile" / "app.js").read_text()
+        app = (ROOT / "mobile" / "app.js").read_text(encoding="utf-8")
         self.assertIn("replayHost()", app)
 
 
@@ -105,7 +105,7 @@ class ExtensionTest(unittest.TestCase):
     def test_manifests_domaine_protocole_x(self):
         for browser in ("chrome", "firefox"):
             manifest = json.loads(
-                (ROOT / "extension" / browser / "manifest.json").read_text())
+                (ROOT / "extension" / browser / "manifest.json").read_text(encoding="utf-8"))
             matches = manifest["content_scripts"][0]["matches"]
             self.assertTrue(any("protocolex.taila98621.ts.net" in m
                                 for m in matches), browser)

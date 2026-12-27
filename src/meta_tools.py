@@ -26,7 +26,7 @@ def _chaos(mois, formatid, cutoff=0):
     cache.mkdir(parents=True, exist_ok=True)
     f = cache / f"{mois}-{formatid}-{cutoff}.json"
     if f.exists() and time.time() - f.stat().st_mtime < 7 * 86400:
-        return json.loads(f.read_text())
+        return json.loads(f.read_text(encoding="utf-8"))
     data = core.fetch_json(f"https://www.smogon.com/stats/{mois}/chaos/{formatid}-{cutoff}.json", timeout=60)
     f.write_text(json.dumps(data))
     return data
@@ -113,7 +113,7 @@ NOTES_FILE = DATA / "journal-notes.json"
 
 def journal_notes(action="list", pokemon=None, note=None):
     NOTES_FILE.parent.mkdir(parents=True, exist_ok=True)
-    notes = json.loads(NOTES_FILE.read_text()) if NOTES_FILE.exists() else {}
+    notes = json.loads(NOTES_FILE.read_text(encoding="utf-8")) if NOTES_FILE.exists() else {}
     if action == "save":
         if not pokemon or note is None:
             raise ValueError("pokemon and note required")

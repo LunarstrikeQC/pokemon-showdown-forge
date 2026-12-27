@@ -159,19 +159,19 @@ class LockedConfig(unittest.TestCase):
             server = base / "server"
             (server / "config" / "chat-plugins").mkdir(parents=True)
             (server / "config" / "config-example.js").write_text(
-                "exports.port = 8000;\n")
-            (server / "config" / "chat-plugins" / "evil.js").write_text("x")
-            (server / "config" / "chat-plugins" / "README.md").write_text("r")
+                "exports.port = 8000;\n", encoding="utf-8")
+            (server / "config" / "chat-plugins" / "evil.js").write_text("x", encoding="utf-8")
+            (server / "config" / "chat-plugins" / "README.md").write_text("r", encoding="utf-8")
             (server / "logs").mkdir()
-            (server / "logs" / "old.log").write_text("secret")
+            (server / "logs" / "old.log").write_text("secret", encoding="utf-8")
             runtime = ts.prepare_runtime(server, base / "runtime", 18098)
             self.assertFalse(
                 (runtime / "config" / "chat-plugins" / "evil.js").exists())
             self.assertFalse((runtime / "logs" / "old.log").exists())
-            config = (runtime / "config" / "config.js").read_text()
+            config = (runtime / "config" / "config.js").read_text(encoding="utf-8")
             self.assertIn("exports.backdoor = false", config)
             self.assertEqual(
-                (runtime / "config" / "usergroups.csv").read_text(), "")
+                (runtime / "config" / "usergroups.csv").read_text(encoding="utf-8"), "")
 
 
 class ClassifyMessage(unittest.TestCase):
@@ -288,6 +288,20 @@ def _socket_disponible():
     try:
         with socket.socket() as probe:
             probe.bind(("127.0.0.1", 0))
+            probe.listen(1)
+            port = probe.getsockname()[1]
+            with socket.create_connection(("127.0.0.1", port), timeout=5):
+                conn, _ = probe.accept()
+                conn.close()
+        # The fake upstream is a subprocess: prove sockets work there too.
+        import subprocess
+        out = subprocess.run(
+            [sys.executable, "-c",
+             "import socket; s=socket.socket(); s.bind(('127.0.0.1',0)); print('ok')"],
+            capture_output=True, text=True, timeout=15)
+        if out.returncode != 0 or "ok" not in out.stdout:
+            return False, ("socket provider unavailable in subprocess: "
+                           + (out.stderr or out.stdout).strip()[-200:])
         return True, ""
     except OSError as e:
         return False, f"socket provider unavailable in this environment: {e}"
@@ -302,7 +316,7 @@ class GatewayEndToEnd(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         base = Path(self.tmp.name)
         fake = base / "fake_upstream.py"
-        fake.write_text(FAKE_UPSTREAM)
+        fake.write_text(FAKE_UPSTREAM, encoding="utf-8")
         self.server = ts.TemporaryServer(
             base_dir=base, host_name="Hôte", invite_code="invite-test",
             host_code="host-test", duration_s=600,
@@ -394,7 +408,7 @@ class AutoStop(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             base = Path(d)
             fake = base / "fake_upstream.py"
-            fake.write_text(FAKE_UPSTREAM)
+            fake.write_text(FAKE_UPSTREAM, encoding="utf-8")
             server = ts.TemporaryServer(
                 base_dir=base, duration_s=1,
                 server_command=[sys.executable, str(fake), "{port}"])
@@ -426,7 +440,7 @@ class DeepAnalysisHelper(unittest.TestCase):
 
     def test_real_folder_analysis(self):
         with tempfile.TemporaryDirectory() as d:
-            (Path(d) / "replay1.log").write_text(self.LOG)
+            (Path(d) / "replay1.log").write_text(self.LOG, encoding="utf-8")
             result = meta_tools.analyse_profonde_interface("Alice", d)
             self.assertEqual(result["parties_analysees"], 1)
             self.assertEqual(result["victoires"], 1)

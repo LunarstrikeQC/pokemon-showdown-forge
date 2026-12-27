@@ -60,7 +60,7 @@ class ResumeAfterCut(unittest.TestCase):
             self.assertEqual(m1["stopped"], "HTTP 429")  # immediate stop kept
             ckpt = Path(tmp) / "replays" / "download-resume-state.json"
             self.assertTrue(ckpt.exists())               # visible checkpoint
-            state = json.loads(ckpt.read_text())
+            state = json.loads(ckpt.read_text(encoding="utf-8"))
             self.assertEqual(state["status"], "stopped")
             self.assertEqual(sorted(state["checked_users"]), sorted(ROWS))
             self.assertEqual(sorted(state["seen"]), sorted(BODIES))
@@ -90,7 +90,7 @@ class ResumeAfterCut(unittest.TestCase):
             self.assertIn("replays/gen9ou-444.log", names)
             self.assertNotIn("replays/gen9ou-555.log", names)
             self.assertNotIn("download-resume-state.json", names)
-            state2 = json.loads(ckpt.read_text())
+            state2 = json.loads(ckpt.read_text(encoding="utf-8"))
             self.assertEqual(state2["status"], "complete")
 
             # A completed job re-run starts fresh (new replays can appear)
@@ -112,7 +112,7 @@ class ResumeAfterCut(unittest.TestCase):
     def test_batch_state_survives_cut(self):
         with tempfile.TemporaryDirectory() as tmp:
             users_file = Path(tmp) / "users.txt"
-            users_file.write_text("aliceexample\nbobexample\n")
+            users_file.write_text("aliceexample\nbobexample\n", encoding="utf-8")
             args = argparse.Namespace(
                 users_file=str(users_file), state=str(Path(tmp) / "state.json"),
                 out=str(Path(tmp) / "replays"), per_user=5, global_cap=0,
@@ -131,7 +131,7 @@ class ResumeAfterCut(unittest.TestCase):
             with mock.patch.object(dl, "search", search_cut), \
                     mock.patch.object(dl, "fetch", fetch_ok):
                 dl.batch(args)
-            state = json.loads((Path(tmp) / "state.json").read_text())
+            state = json.loads((Path(tmp) / "state.json").read_text(encoding="utf-8"))
             self.assertEqual(state["resume"]["status"], "stopped")
             self.assertEqual(state["seen_ids"], ["gen9ou-111"])
 
@@ -194,7 +194,7 @@ class UpdateCheck(unittest.TestCase):
 
     def test_current_version_matches_package(self):
         pkg = json.loads((Path(__file__).resolve().parent.parent
-                          / "package.json").read_text())
+                          / "package.json").read_text(encoding="utf-8"))
         self.assertEqual(uc.current_version(), pkg["version"])
 
 
@@ -204,7 +204,7 @@ class InstallerMetadata(unittest.TestCase):
         # in the .deb control file (missing f-string prefix), caught by a
         # local dpkg-deb smoke build.
         src = (Path(__file__).resolve().parent.parent
-               / "installers" / "build_native_installers.py").read_text()
+               / "installers" / "build_native_installers.py").read_text(encoding="utf-8")
         self.assertNotIn('"Conflicts:', src.replace('f"Conflicts:', ""))
         self.assertIn('f"Conflicts: showdown-toolkit', src)
 

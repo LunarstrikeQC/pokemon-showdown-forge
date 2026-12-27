@@ -24,24 +24,24 @@ class CoreOffline(unittest.TestCase):
         self.assertEqual(r["invalides"], ["!!!"])
     def test_add_usernames_atomic_and_deduped(self):
         with tempfile.TemporaryDirectory() as d:
-            p = Path(d) / "usernames.txt"; p.write_text("Alice\n")
+            p = Path(d) / "usernames.txt"; p.write_text("Alice\n", encoding="utf-8")
             r = core.ajouter_pseudos("alice, Bob, bob", p)
             self.assertEqual((r["nombre_ajoutes"], r["total"]), (1, 2))
-            self.assertEqual(p.read_text(), "Alice\nBob\n")
+            self.assertEqual(p.read_text(encoding="utf-8"), "Alice\nBob\n")
     def test_paste_nickname_and_gender(self):
         r = core.analyser_paste("Tank (Great Tusk) (M) @ Leftovers\nAbility: Protosynthesis\n- Stealth Rock\n- Rapid Spin")
         self.assertEqual(r["sets"][0]["espece"], "Great Tusk")
         self.assertEqual(r["sets"][0]["moves"], ["Stealth Rock", "Rapid Spin"])
     def test_local_replay_analysis_counts_both_leads(self):
         with tempfile.TemporaryDirectory() as d:
-            Path(d, "a.log").write_text(LOG)
+            Path(d, "a.log").write_text(LOG, encoding="utf-8")
             r = core.analyser_replays_locaux(Path(d))
             self.assertEqual(r["replays_analyses"], 1)
             self.assertEqual(dict(r["leads_top"]), {"Great Tusk": 1, "Kingambit": 1})
             self.assertEqual(r["vainqueurs_top"], [("Alice", 1)])
     def test_manual_purge_only_logs(self):
         with tempfile.TemporaryDirectory() as d:
-            Path(d, "a.log").write_text("x"); Path(d, "keep.txt").write_text("y")
+            Path(d, "a.log").write_text("x", encoding="utf-8"); Path(d, "keep.txt").write_text("y", encoding="utf-8")
             r = core.purger_tous_replays(Path(d))
             self.assertEqual(r["replays_supprimes"], 1)
             self.assertTrue(Path(d, "keep.txt").exists())

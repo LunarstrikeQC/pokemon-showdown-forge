@@ -91,7 +91,7 @@ def usage_top(mois, formatid, top=20, cutoff=0):
     cache.mkdir(parents=True, exist_ok=True)
     f = cache / f"{mois}-{formatid}-{cutoff}.json"
     if f.exists() and time.time() - f.stat().st_mtime < 7 * 86400:
-        data = json.loads(f.read_text())
+        data = json.loads(f.read_text(encoding="utf-8"))
     else:
         data = fetch_json(f"https://www.smogon.com/stats/{mois}/chaos/{formatid}-{cutoff}.json", timeout=60)
         f.write_text(json.dumps(data))
@@ -131,7 +131,7 @@ def analyser_replays_locaux(racine=None, maximum=500):
         if n >= maximum:
             break
         try:
-            txt = f.read_text(errors="replace")
+            txt = f.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
         if "|player|" not in txt:
@@ -401,7 +401,7 @@ def speed_tiers(maximum=30):
     f = OUTILS / "smogon_pokemon-showdown" / "data" / "pokedex.ts"
     rows = []
     if f.exists():
-        txt = f.read_text(errors="replace")
+        txt = f.read_text(encoding="utf-8", errors="replace")
         for m in re.finditer(r"^\t(\w+): \{.*?name: \"([^\"]+)\".*?baseStats: \{[^}]*spe: (\d+)", txt, re.S | re.M):
             rows.append((m.group(2), int(m.group(3))))
     if not rows:
@@ -409,7 +409,7 @@ def speed_tiers(maximum=30):
         cache = DATA_DIR / "pokedex-cache.json"
         try:
             if cache.exists() and time.time() - cache.stat().st_mtime < 7 * 86400:
-                dex = json.loads(cache.read_text())
+                dex = json.loads(cache.read_text(encoding="utf-8"))
             else:
                 dex = fetch_json("https://play.pokemonshowdown.com/data/pokedex.json", timeout=60)
                 cache.parent.mkdir(parents=True, exist_ok=True)
@@ -449,7 +449,7 @@ SERVER_LIST_CACHE = DATA_DIR / "server-list-cache.json"
 SERVER_LIST_REFRESH_SECONDS = 900  # auto-refresh every 15 minutes
 
 def _read_server_cache():
-    try: return json.loads(SERVER_LIST_CACHE.read_text())
+    try: return json.loads(SERVER_LIST_CACHE.read_text(encoding="utf-8"))
     except Exception: return None
 
 def lister_serveurs(force=False, max_age=SERVER_LIST_REFRESH_SECONDS):
@@ -521,7 +521,7 @@ def lister_formats(force=False, max_age=FORMAT_LIST_REFRESH_SECONDS):
     a fresh cache is served instantly, added/removed formats are reported,
     and on network failure the stale cache is served instead of failing."""
     cache = None
-    try: cache = json.loads(FORMAT_LIST_CACHE.read_text())
+    try: cache = json.loads(FORMAT_LIST_CACHE.read_text(encoding="utf-8"))
     except Exception: pass
     now = int(time.time())
     if cache and not force and now - int(cache.get("updated_at", 0)) < max_age:
@@ -672,7 +672,7 @@ def coffre_equipes(action="list", name=None, paste=None):
         return {"saved":str(f),"analysis":analyser_paste(paste)}
     teams=[]
     for f in sorted(TEAM_VAULT.glob("*.txt")):
-        txt=f.read_text(errors="replace"); a=analyser_paste(txt)
+        txt=f.read_text(encoding="utf-8", errors="replace"); a=analyser_paste(txt)
         teams.append({"name":f.stem,"file":str(f),"pokemon":[s["espece"] for s in a["sets"]],"sets":a["pokemon"]})
     return {"vault":str(TEAM_VAULT),"teams":teams,"count":len(teams)}
 
@@ -691,7 +691,7 @@ def usage_details(mois, formatid, pokemon):
     """Full public chaos usage for one Pokémon: moves/items/spreads/teammates/checks."""
     cache=BASE/"."/"donnees"/"usage-cache"; cache.mkdir(parents=True,exist_ok=True)
     f=cache/f"{mois}-{formatid}-0.json"
-    if f.exists() and time.time()-f.stat().st_mtime<7*86400:data=json.loads(f.read_text())
+    if f.exists() and time.time()-f.stat().st_mtime<7*86400:data=json.loads(f.read_text(encoding="utf-8"))
     else:
         data=fetch_json(f"https://www.smogon.com/stats/{mois}/chaos/{formatid}-0.json",timeout=60);f.write_text(json.dumps(data))
     mons=data.get("data",{}); key=next((k for k in mons if to_id(k)==to_id(pokemon)),None)

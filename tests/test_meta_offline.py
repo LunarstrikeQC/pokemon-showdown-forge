@@ -74,7 +74,7 @@ class MetaOffline(unittest.TestCase):
                     title="<script>alert(1)</script>")
             finally:
                 meta_tools.DATA = old
-            page = Path(r["file"]).read_text()
+            page = Path(r["file"]).read_text(encoding="utf-8")
             self.assertNotIn("<script>alert(1)</script>", page)
             self.assertIn("&lt;script&gt;", page)
 
@@ -92,7 +92,7 @@ class PrivacyAudit(unittest.TestCase):
     def _tree(self, d, files):
         for rel, content in files.items():
             p = Path(d, rel); p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(content)
+            p.write_text(content, encoding="utf-8")
 
     def test_clean_tree(self):
         with tempfile.TemporaryDirectory() as d:

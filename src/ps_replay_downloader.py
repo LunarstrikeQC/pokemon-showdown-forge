@@ -128,9 +128,9 @@ def batch(a):
     """Weekly batch : parcourt la banque de pseudos en rotation
     (moins recemment verifies d'abord), replays publics seulement, dedup,
     pause entre requetes, arret immediat sur 403/429, etat persistant."""
-    users=[l.strip() for l in pathlib.Path(a.users_file).read_text(errors="ignore").splitlines() if l.strip()]
+    users=[l.strip() for l in pathlib.Path(a.users_file).read_text(encoding="utf-8", errors="ignore").splitlines() if l.strip()]
     state_path=pathlib.Path(a.state) if a.state else pathlib.Path(a.out).parent/"etat-replays-samedi.json"
-    state=json.loads(state_path.read_text()) if state_path.exists() else {"seen_ids":[],"last_checked":{},"runs":[]}
+    state=json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {"seen_ids":[],"last_checked":{},"runs":[]}
     seen=set(state.get("seen_ids",[])); last=state.get("last_checked",{})
     _persisted_seen=set(seen)  # a dry run must never mark replays as done
     users.sort(key=lambda u:(last.get(u,""),u.lower()))
@@ -453,7 +453,7 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
     manifest["zip_octets"] = zip_path.stat().st_size
     if state_path:
         sp = pathlib.Path(state_path)
-        state = json.loads(sp.read_text()) if sp.exists() else {"seen_ids":[],"last_checked":{},"runs":[]}
+        state = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {"seen_ids":[],"last_checked":{},"runs":[]}
         state["seen_ids"] = sorted(set(state.get("seen_ids",[])) | set(seen))
         now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         for u in checked_users: state.setdefault("last_checked",{})[u] = now
@@ -488,7 +488,7 @@ def main():
     FORMAT_FILTER=a.format
     if a.replay_base: BASE=a.replay_base.rstrip("/")
     if a.verify_all:
-        raw=[l.strip() for l in pathlib.Path(a.users_file).read_text(errors="ignore").splitlines() if l.strip()]
+        raw=[l.strip() for l in pathlib.Path(a.users_file).read_text(encoding="utf-8", errors="ignore").splitlines() if l.strip()]
         users=[]; _seen_u=set()
         for u in raw:  # pseudos dedoublonnes (normalisation Showdown)
             k=re.sub(r"[^a-z0-9]","",u.lower())
@@ -509,7 +509,7 @@ def main():
     results=[]
     if a.local_html:
         for f in a.local_html:
-            text=pathlib.Path(f).read_text(errors="ignore"); r=analyse_html(text); r["source"]=str(f); results.append(r)
+            text=pathlib.Path(f).read_text(encoding="utf-8", errors="ignore"); r=analyse_html(text); r["source"]=str(f); results.append(r)
     if a.user:
         rows=search(a.user,cap)
         seen=set()
@@ -521,7 +521,7 @@ def main():
                 status,data=fetch(f"{BASE}/{urllib.parse.quote(rid)}.log")
                 if status!=200: raise RuntimeError(f"HTTP {status} {rid}")
                 _atomic_write_bytes(dest,data); time.sleep(1.0)
-            r=analyse_log(dest.read_text(errors="ignore")); r.update({"id":rid,"source":str(dest),"sha256":hashlib.sha256(dest.read_bytes()).hexdigest()})
+            r=analyse_log(dest.read_text(encoding="utf-8", errors="ignore")); r.update({"id":rid,"source":str(dest),"sha256":hashlib.sha256(dest.read_bytes()).hexdigest()})
             results.append(r)
     payload={"generated":"25-12-2026","count":len(results),"cap":cap,"public_only":True,"results":results}
     if a.analyse_dir:

@@ -11,7 +11,7 @@ class FirstLaunchOffline(unittest.TestCase):
             p = Path(d) / "settings.json"
             self.assertEqual(first_launch.load_settings(p), {})
             self.assertTrue(first_launch.needs_wizard({}))
-            p.write_text("{not json")
+            p.write_text("{not json", encoding="utf-8")
             self.assertEqual(first_launch.load_settings(p), {})
 
     def test_done_once_and_choices_persist(self):
