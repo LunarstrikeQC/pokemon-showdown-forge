@@ -1,6 +1,25 @@
 # Changelog
 
 ## Unreleased
+- Power phase: deep offline replay analysis (`analyse_replays_profonde`,
+  CLI `deep <folder>|<username>`) over downloaded logs — per-format
+  trends, losing/favourable species matchups, lead-pair outcomes,
+  recurring-error indicators (early faints, hazard damage, missed
+  moves, lost turns) and chronological trend, all transparent counts.
+- Bo3 journal grouping is now reliable instead of heuristic-only:
+  deduplicated, chronological, keyed by opponent+format (interleaved
+  opponents keep their series), split when a series is decided
+  (2 wins, winners read from the logs), with a confidence label.
+- Companion extension: opponent detection now reads battle-log
+  protocol lines first (revealed species, active Pokémon, revealed
+  moves/item/ability), labels only as fallback; possible sets are
+  ranked by compatibility with revealed info. Pure logic unit-tested
+  offline (`node --test tests/test_extension_offline.mjs`); real-browser
+  validation still pending.
+- `THIRD_PARTY.md` is now the full licence audit (21 tools: verdict,
+  flagship feature, licence, link) including why permissive tools are
+  not integrated and the server-MIT vs client-AGPL asymmetry.
+- Offline tests: 30 Python + 6 Node, all passing; privacy audit CLEAN.
 - Replay downloader hardening: replay IDs from the server are validated
   before they become file/ZIP paths, gzip responses are decompressed
   (less bandwidth at the same polite request rate), `--global-cap 0`

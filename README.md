@@ -290,7 +290,8 @@ Development is occasional and feedback-driven (see `DEVELOPMENT.md` and
 `CONTRIBUTING.md`). Before any sync or release:
 
 ```bash
-python3 -m unittest discover -s tests -v   # offline tests (17)
+python3 -m unittest discover -s tests -v   # offline tests (30)
+node --test tests/test_extension_offline.mjs  # extension logic (6)
 python3 tools/privacy_audit.py             # must print CLEAN
 ```
 
