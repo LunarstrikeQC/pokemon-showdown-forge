@@ -19,6 +19,22 @@
   Linux `showdown-toolkit` command (alias of `pokemon-showdown-forge`)
   are unchanged, so upgrades preserve your username list. Portable
   users: copy your old `data/usernames.txt` into the new folder.
+- Reliability: replay downloads now resume after a cut. A visible,
+  atomically-written checkpoint (`download-resume-state.json`) tracks
+  checked usernames, known replays and content hashes; re-running skips
+  finished usernames and never re-downloads files already on disk.
+  Half-written downloads stay visible `.part` files, never counted as
+  complete. Polite rate and immediate 403/429 stop unchanged; resuming
+  after such a stop is a manual re-run. Proven by an offline test that
+  simulates a 429 cut mid-download and counts requests on resume.
+- Reliability: read-only update check (Tools tab + `src/update_check.py`)
+  against the latest GitHub release — version comparison and a link to
+  the release page, never an automatic download/install, honest
+  "could not check" on network failure.
+- Reliability: GitHub Actions CI (`.github/workflows/ci.yml`) — full
+  offline tests + privacy audit on Windows/macOS/Linux on every push,
+  PR and version tag; portable build smoke on tags/dispatch. CI never
+  publishes a release.
 - Power phase: deep offline replay analysis (`analyse_replays_profonde`,
   CLI `deep <folder>|<username>`) over downloaded logs — per-format
   trends, losing/favourable species matchups, lead-pair outcomes,

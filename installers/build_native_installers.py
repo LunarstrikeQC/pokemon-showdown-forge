@@ -142,7 +142,7 @@ def build_linux():
                 with open(src, "rb") as fh:
                     t.addfile(info, fh)
     control = (f"Package: pokemon-showdown-forge\n"
-               "Conflicts: showdown-toolkit\nReplaces: showdown-toolkit\nVersion: {VERSION}\n"
+               f"Conflicts: showdown-toolkit\nReplaces: showdown-toolkit\nVersion: {VERSION}\n"
                "Section: games\nPriority: optional\nArchitecture: amd64\n"
                "Maintainer: LunarStrikeQC <https://github.com/LunarstrikeQC>\n"
                "Description: Pokemon Showdown Forge (unofficial Pokémon Showdown toolkit,\n"

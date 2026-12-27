@@ -26,5 +26,17 @@ bugs, pas d'une feuille de route fixe.
 - Privacy audit before every sync (must print `CLEAN`):
   `python3 tools/privacy_audit.py` — no personal usernames, addresses, or
   private lists in tracked files; also checks `mobile/` vs `docs/` drift.
-- Release packages are built locally (`installers/`); a GitHub Actions
-  release workflow is planned but not active yet.
+- CI (`.github/workflows/ci.yml`) runs the full offline test suite and
+  the privacy audit on real Windows, macOS and Linux runners on every
+  push to `main`, every pull request and every version tag; a portable
+  package smoke build runs on version tags / manual dispatch. CI never
+  publishes a release — releasing stays manual.
+- Replay downloads are resumable: a visible checkpoint
+  (`download-resume-state.json` in the output folder) is rewritten
+  atomically while downloading; re-running resumes without re-checking
+  finished usernames or re-downloading files already on disk
+  (`--no-resume` ignores the checkpoint, `--checkpoint PATH` moves it).
+- The update check (`src/update_check.py`, Tools tab) is read-only: it
+  compares the running version with the latest GitHub release and links
+  to the release page. It never downloads or installs anything, and a
+  network failure is reported honestly instead of pretending.

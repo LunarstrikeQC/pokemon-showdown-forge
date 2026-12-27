@@ -525,7 +525,7 @@ class App(tk.Tk):
                     try:
                         evt = json.loads(ligne); total = evt.get("pseudos_total") or 1
                         self.after(0, lambda e=evt, t=total: prog.configure(maximum=t, value=e.get("checked", 0)))
-                        if evt.get("phase") == "termine":
+                        if evt.get("phase") in ("termine", "reprise"):
                             self.after(0, lambda e=evt: self.afficher(z, e))
                     except Exception: pass
                 proc.wait()
@@ -553,6 +553,7 @@ class App(tk.Tk):
             self.afficher(z, i18n.t("purge_all_replays_done", lang).format(
                 count=res["replays_supprimes"],
                 size=f"{res['octets_supprimes'] / 1048576:.1f} MiB"))
+        ttk.Label(f, text="Téléchargement interrompu ? Relancez-le : un point de reprise visible (download-resume-state.json) reprend où ça s’était arrêté — pseudos déjà vérifiés sautés, replays déjà sur le disque jamais re-téléchargés.").pack(anchor="w", pady=(6, 0))
         ttk.Button(f, text="⚠ Purger TOUS les replays locaux…", style="Danger.TButton",
                    command=purger_tous).pack(anchor="w", pady=(8, 0))
 
@@ -695,6 +696,32 @@ class App(tk.Tk):
                    command=connecter).pack(side="left", padx=(6, 0))
         ttk.Label(f, text="Télécharger installe l’outil localement (jamais lancé automatiquement). Se connecter ouvre sa page officielle en ligne. Les licences restent celles de chaque projet.").pack(anchor="w", pady=(2, 6))
         ttk.Button(f, text="Inventaire + licences", command=lambda: self.lancer(z, core.catalogue_outils)).pack(anchor="w")
+        maj = ttk.Frame(f); maj.pack(fill="x", pady=(8, 0), before=z)
+        self._update_result = {}
+        self.update_status = ttk.Label(maj, text="")
+        def verifier_maj(manuel=True):
+            def run():
+                try:
+                    import update_check
+                    res = update_check.check_for_update()
+                except Exception:
+                    return  # silent: never bother the user for a failed check
+                self._update_result = res
+                if manuel or res.get("update_available"):
+                    self.after(0, lambda: self.update_status.configure(
+                        text=update_check.describe(res)))
+            threading.Thread(target=run, daemon=True).start()
+        ttk.Button(maj, text="Vérifier les mises à jour (lecture seule, aucun téléchargement automatique)",
+                   style="Primary.TButton", command=lambda: verifier_maj(True)).pack(side="left")
+        def ouvrir_release():
+            import webbrowser, update_check
+            webbrowser.open(self._update_result.get("release_url")
+                            or update_check.RELEASES_PAGE)
+        ttk.Button(maj, text="Ouvrir la page de la release",
+                   command=ouvrir_release).pack(side="left", padx=(6, 0))
+        self.update_status.pack(side="left", padx=(6, 0))
+        ttk.Label(f, text="La vérification lit seulement la dernière release GitHub et compare les versions. Télécharger et installer reste toujours votre décision.").pack(anchor="w", pady=(2, 6), before=z)
+        verifier_maj(manuel=False)
         ttk.Button(f, text="Ouvrir PsReplayDownloader couteau suisse",
                    command=lambda: subprocess.Popen([sys.executable, str(core.BASE / "ps-replay-downloader" / "PsReplayDownloader.py")])).pack(anchor="w")
         ttk.Button(f, text="Ouvrir le dossier des outils téléchargés",
