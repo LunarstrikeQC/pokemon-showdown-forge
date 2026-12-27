@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- Adoption: README screenshots + animated tour from the real interface
+  (neutral example data, empty list); first-launch guided setup
+  (language, server, first username, first download — 8 languages,
+  skippable, shown once, choices saved to local `data/settings.json`);
+  GitHub Pages PWA documented for the `docs/` copy (Deploy from a
+  branch, `main` + `/docs`), verified by a real local load of `docs/`.
+  Also fixed: the "all battle formats" label now follows the interface
+  language instead of staying in the previous one.
 - **Renamed to Pokemon Showdown Forge** (formerly Showdown Registry
   Toolkit). Unofficial fan-made tool, not affiliated with Pokémon,
   Nintendo, Game Freak, Smogon, or Pokémon Showdown; no protected

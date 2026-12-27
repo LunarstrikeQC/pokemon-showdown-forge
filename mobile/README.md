@@ -84,11 +84,15 @@ for bulk collection/downloads.
 
 ## Workarounds for the honest limits (added 2026-12-25)
 
-- **HTTPS hosting**: `.github/workflows/pages.yml` deploys this `mobile/`
-  folder to GitHub Pages on every push to `main`. One-time setup by the repo
-  owner: GitHub repo → Settings → Pages → Source: **GitHub Actions**. The PWA
-  then lives at `https://<owner>.github.io/showdown-registry-toolkit/` and
-  installs on real Android/iOS phones.
+- **HTTPS hosting**: GitHub Pages serves the `docs/` folder, which is a
+  byte-for-byte copy of this `mobile/` folder (the privacy audit fails on
+  any drift between them, and `docs/.nojekyll` keeps Pages from processing
+  the files). One-time setup by the repo owner: GitHub repo → Settings →
+  Pages → Source: **Deploy from a branch**, branch `main`, folder `/docs`.
+  The PWA then lives at
+  `https://lunarstrikeqc.github.io/showdown-registry-toolkit/` and
+  installs on real Android/iOS phones. Every push to `main` that keeps
+  `mobile/` and `docs/` in sync updates the published PWA automatically.
 - **CORS relay, hardened**: public data only, never credentials. Direct fetch
   first, then three read-only relays with timeouts, then a 24 h local cache of
   the last good public response, so the app still answers offline/stale

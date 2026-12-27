@@ -12,6 +12,21 @@ The desktop interface ships in the same 8 languages (EN default, FR, ES, DE, IT,
 
 The interface wears a Showdown-inspired theme (navy gradient banner, blue/green/red differentiated buttons, room-style tabs), 100% home-made with no protected assets: an unofficial fan tool.
 
+## Screenshots
+
+![Animated tour: first-launch guide, then the Players / Bank and Local replays tabs](assets/demo.svg)
+
+![First launch: a four-screen guided setup (language, server, first username, first download), shown once and skippable](assets/screenshot-wizard-language.svg)
+
+![Players / Bank tab: username profile, Replay Finder, public-room collector and manual username entry, with an empty list](assets/screenshot-players-bank.svg)
+
+![Local replays tab: analyse local replays, or verify every username and download all their public replays into one ZIP](assets/screenshot-local-replays.svg)
+
+![Damage Calc / Speed tab: damage calculation powered by @smogon/calc, plus speed tiers](assets/screenshot-damage-calc.svg)
+
+Screenshots use neutral example data (`ExamplePlayer`) and an empty
+username list — the toolkit ships with no usernames.
+
 ## What it does
 
 - **Randbats Overlay (Chrome/Firefox companion)** — `extension/` adds an in-battle panel: possible Random Battle sets, stats, weaknesses/type chart, damage estimate, optional auto `/timer` and auto `/weak`, 8 languages, main + side (`*.psim.us`) + custom servers (optional host permission). Home-made, unofficial, no protected assets.
@@ -113,6 +128,11 @@ Linux is the reference platform; the code is plain Python + Node and should
 run anywhere Tkinter is available.
 
 ## Usage
+
+On first launch, a short guided setup walks you through language,
+server, your first username and your first download — four simple
+screens, skippable at any time, shown only once. Your language and
+server choices are remembered (`data/settings.json`, local only).
 
 Desktop interface tabs: Players / Bank, Local replays, Ladders / Smogon
 usage, Team / Paste, Damage Calc / Speed, Downloaded tools. The
@@ -280,7 +300,10 @@ new public battles automatically. CLI:
 
 ## Android & iOS (PWA)
 
-`mobile/` is an installable phone web app: Android Chrome → Install app; iOS Safari → Share → Add to Home Screen. Servers/formats auto-refresh at startup and every 15 minutes, empty username bank on the phone, public Replay Finder, battle analyzer, public dashboard and tournament live, in 8 languages. See `mobile/README.md` for hosting and honest iOS/CORS limits.
+`mobile/` is an installable phone web app, published with GitHub Pages
+from the `docs/` copy at
+<https://lunarstrikeqc.github.io/showdown-registry-toolkit/>:
+Android Chrome → Install app; iOS Safari → Share → Add to Home Screen. Servers/formats auto-refresh at startup and every 15 minutes, empty username bank on the phone, public Replay Finder, battle analyzer, public dashboard and tournament live, in 8 languages. See `mobile/README.md` for hosting and honest iOS/CORS limits.
 
 ## Meta / Bo3 / MultiCalc
 
@@ -292,7 +315,7 @@ Development is occasional and feedback-driven (see `DEVELOPMENT.md` and
 `CONTRIBUTING.md`). Before any sync or release:
 
 ```bash
-python3 -m unittest discover -s tests -v   # offline tests (30)
+python3 -m unittest discover -s tests -v   # offline tests (36)
 node --test tests/test_extension_offline.mjs  # extension logic (6)
 python3 tools/privacy_audit.py             # must print CLEAN
 ```

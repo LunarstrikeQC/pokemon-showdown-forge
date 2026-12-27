@@ -56,6 +56,8 @@ def appliquer_theme_showdown(root):
     st.configure("Panel.TFrame", background=PANEL, relief="solid", borderwidth=1)
     st.configure("TLabel", background=BG, foreground=TXT)
     st.configure("Muted.TLabel", background=BG, foreground=MUTED, font=("Verdana", 9, "italic"))
+    st.configure("Panel.TLabel", background=PANEL, foreground=TXT)
+    st.configure("PanelMuted.TLabel", background=PANEL, foreground=MUTED, font=("Verdana", 9, "italic"))
     st.configure("Status.TLabel", background=BG, foreground=GOLD, font=("Verdana", 9, "bold"))
     # Onglets type salons Showdown
     st.configure("TNotebook", background=BG, borderwidth=0, tabmargins=(6, 6, 6, 0))
@@ -251,6 +253,14 @@ class App(tk.Tk):
         self.onglet_joueurs(nb); self.onglet_tableau_bord(nb); self.onglet_tournoi(nb); self.onglet_replays(nb); self.onglet_meta(nb)
         self.onglet_paste(nb); self.onglet_analyseur(nb); self.onglet_calc(nb); self.onglet_meta_tools(nb); self.onglet_outils(nb)
         self.installer_selecteur_langue(nb)
+        # First launch: guided setup (language, server, first username,
+        # first download), shown once and skippable; saved language/server
+        # are re-applied on later launches. See first_launch.py.
+        try:
+            import first_launch
+            self.after(400, lambda: first_launch.maybe_show(self, core))
+        except Exception:
+            pass
 
 
     # --- i18n : 8 langues, anglais par defaut, selecteur ---
@@ -291,6 +301,15 @@ class App(tk.Tk):
             try: self._nb.tab(i, text=self.i18n.t(k, lang))
             except Exception: pass
         self.lang_label.configure(text=self.i18n.t("language", lang))
+        # The "all formats" entry is a translated label, not a format id:
+        # follow the language instead of staying in the previous one.
+        try:
+            if self.format_box.get() in [self.i18n.t("all_formats", c)
+                                          for c in self.i18n.LANGS] + \
+                    ["Tous les formats de combat"]:
+                self.format_box.set(self.i18n.t("all_formats", lang))
+        except Exception:
+            pass
         if hasattr(self, "_maj_valeurs_collecte"):
             self._maj_valeurs_collecte(lang)
 
