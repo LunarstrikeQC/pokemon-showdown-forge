@@ -7,7 +7,7 @@ their licenses. Nothing below is vendored, copied, or redistributed here.
 | Project | What it is | License (check upstream) |
 |---|---|---|
 | smogon/pokemon-showdown | Simulator, data, team validator | MIT |
-| smogon/damage-calc (`@smogon/calc`) | Damage calculator engine (npm dependency) | MIT |
+| [smogon/damage-calc](https://github.com/smogon/damage-calc) ([@smogon/calc](https://www.npmjs.com/package/@smogon/calc)) | Damage calculator engine — the toolkit's only runtime dependency, installed via npm, not vendored | MIT |
 | smogon/pokemon-showdown-client | Web client | AGPL-3.0 |
 | doshidak/showdex | In-battle calc browser extension | AGPL-3.0 |
 | hsahovic/poke-env | Python bot/agent interface | MIT |

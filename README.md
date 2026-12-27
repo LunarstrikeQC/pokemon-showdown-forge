@@ -159,6 +159,20 @@ data/usernames.txt.example      empty list — build your own
 THIRD_PARTY.md                  third-party projects and their licenses
 ```
 
+## Dependencies
+
+This toolkit has exactly one runtime dependency:
+
+- [**@smogon/calc**](https://www.npmjs.com/package/@smogon/calc)
+  (`^0.12.0`, MIT) — the damage calculator engine from
+  [smogon/damage-calc](https://github.com/smogon/damage-calc), installed
+  via npm and pinned in `package-lock.json`. Its code is **not** copied or
+  vendored into this repository; the desktop packages embed the installed
+  dependency so end users have nothing extra to install.
+
+Everything else named in `THIRD_PARTY.md` is an optional neighbour project,
+not a dependency of this toolkit.
+
 ## Licenses
 
 MIT for the code in this repository (see `LICENSE`). Third-party tools are
