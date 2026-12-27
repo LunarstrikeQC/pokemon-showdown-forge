@@ -26,11 +26,18 @@ bugs, pas d'une feuille de route fixe.
 - Privacy audit before every sync (must print `CLEAN`):
   `python3 tools/privacy_audit.py` — no personal usernames, addresses, or
   private lists in tracked files; also checks `mobile/` vs `docs/` drift.
-- CI (`.github/workflows/ci.yml`) runs the full offline test suite and
-  the privacy audit on real Windows, macOS and Linux runners on every
-  push to `main`, every pull request and every version tag; a portable
-  package smoke build runs on version tags / manual dispatch. CI never
-  publishes a release — releasing stays manual.
+- CI is READY BUT NOT ACTIVE YET: `ci/github-actions-ci.yml` is a
+  complete GitHub Actions workflow (full offline tests + privacy audit
+  on real Windows/macOS/Linux runners on every push, PR and version
+  tag; portable build smoke on tags/dispatch; never publishes a
+  release). It could not be pushed into `.github/workflows/` from
+  here — GitHub answered 403, the maintaining GitHub App lacks the
+  Workflows permission. Activation (owner, ~1 min): create
+  `.github/workflows/ci.yml` in the GitHub web UI and paste that file,
+  or `cp ci/github-actions-ci.yml .github/workflows/ci.yml` and push
+  with a token that has the `workflow` scope; the Actions tab then
+  shows the first run. Until activated, tests run locally before
+  every sync — no CI result should be claimed.
 - Replay downloads are resumable: a visible checkpoint
   (`download-resume-state.json` in the output folder) is rewritten
   atomically while downloading; re-running resumes without re-checking

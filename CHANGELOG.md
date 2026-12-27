@@ -31,10 +31,13 @@
   against the latest GitHub release — version comparison and a link to
   the release page, never an automatic download/install, honest
   "could not check" on network failure.
-- Reliability: GitHub Actions CI (`.github/workflows/ci.yml`) — full
-  offline tests + privacy audit on Windows/macOS/Linux on every push,
-  PR and version tag; portable build smoke on tags/dispatch. CI never
-  publishes a release.
+- Reliability: GitHub Actions CI workflow ready to activate
+  (`ci/github-actions-ci.yml`) — full offline tests + privacy audit on
+  Windows/macOS/Linux on every push, PR and version tag; portable
+  build smoke on tags/dispatch; never publishes a release. NOT active
+  yet: pushing into `.github/workflows/` was refused (403, GitHub App
+  lacks the Workflows permission); activation steps are in the file
+  header and DEVELOPMENT.md.
 - Power phase: deep offline replay analysis (`analyse_replays_profonde`,
   CLI `deep <folder>|<username>`) over downloaded logs — per-format
   trends, losing/favourable species matchups, lead-pair outcomes,

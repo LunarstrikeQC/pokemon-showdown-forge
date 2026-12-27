@@ -1,0 +1,99 @@
+# STATUS: READY TO ACTIVATE -- NOT ACTIVE YET.
+# This file does nothing where it sits. The automation that maintains
+# this repo could not push into .github/workflows/ (GitHub answered
+# 403 "Resource not accessible by integration": the GitHub App lacks
+# the Workflows permission), so the workflow ships here instead.
+#
+# To activate (repo owner, ~1 minute, either way):
+#   A) GitHub web UI: repo > Add file > Create new file, name it
+#      .github/workflows/ci.yml, paste this whole file, commit.
+#   B) Local git with a token that has the "workflow" scope:
+#        mkdir -p .github/workflows
+#        cp ci/github-actions-ci.yml .github/workflows/ci.yml
+#        git add .github/workflows/ci.yml
+#        git commit -m "CI: Windows/macOS/Linux tests"
+#        git push
+# Then open the repo's Actions tab: the first CI run starts on that
+# push. Until then, no CI is running -- tests are run locally before
+# every sync (see DEVELOPMENT.md).
+#
+name: CI
+
+# Automatic tests on real Windows / macOS / Linux machines.
+# Runs on every push to main, every pull request, every version tag
+# (v*) and on demand. The portable-package smoke build runs on version
+# tags and manual dispatch only (it downloads pinned runtimes).
+# Nothing here publishes a release: releasing stays a manual decision.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Python offline tests (incl. resume-after-cut, update check)
+        run: python -m unittest discover -s tests -v
+      - name: Node offline tests (companion extension)
+        run: node --test tests/test_extension_offline.mjs
+      - name: Privacy audit (must print CLEAN)
+        run: python tools/privacy_audit.py
+      - name: Byte-compile every shipped Python file
+        run: python -m compileall -q src tests tools installers
+      - name: Smoke imports (no display, no network)
+        shell: bash
+        run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, "src")
+          import ps_replay_downloader, translations, update_check
+          assert update_check.current_version()
+          assert ps_replay_downloader.MAX_RATE <= 10.0
+          print("smoke imports OK, version", update_check.current_version())
+          PY
+      - name: Downloader CLI smoke
+        run: python src/ps_replay_downloader.py --help
+
+  portable-smoke:
+    name: Portable build smoke (${{ matrix.os }})
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the one runtime dependency (@smogon/calc)
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Build the portable package for this OS
+        run: python installers/build_portable.py
+      - name: Show what was built
+        shell: bash
+        run: ls -lh dist/
