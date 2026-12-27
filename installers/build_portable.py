@@ -65,7 +65,12 @@ def download(url):
 def extract(archive, dest):
     dest.mkdir(parents=True, exist_ok=True)
     if archive.suffix == ".zip":
+        dest_resolved = dest.resolve()
         with zipfile.ZipFile(archive) as z:
+            for member in z.infolist():
+                target = (dest / member.filename).resolve()
+                if dest_resolved not in target.parents and target != dest_resolved:
+                    raise ValueError(f"unsafe path in archive: {member.filename}")
             z.extractall(dest)
     else:
         with tarfile.open(archive) as t:
@@ -130,6 +135,10 @@ def build(target):
                                 "node_modules" / "npm" / "bin" / "npm-cli.js"),
                             "install", "--ignore-scripts", "--no-audit", "--no-fund"],
                            cwd=stage, check=False)
+    if not (stage / "node_modules" / "@smogon" / "calc").exists():
+        raise SystemExit("ERROR: @smogon/calc missing from the package; "
+                         "run `npm install` in the repo root first. "
+                         "Refusing to ship a silently broken build.")
     prune(stage)
     name, body = LAUNCHERS[os_name]
     launcher = stage / name

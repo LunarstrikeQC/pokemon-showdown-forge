@@ -2,7 +2,7 @@
 """Adaptation serveur privee inspiree de PsReplayDownloader (extension Chrome).
 Replays publics seulement, lecture seule, plafond et pauses. Aucun compte officiel.
 """
-import argparse, collections, concurrent.futures, csv, hashlib, io, json, re, threading, time, urllib.parse, urllib.request, urllib.error, pathlib, sys, zipfile
+import argparse, collections, gzip, concurrent.futures, csv, hashlib, io, json, re, threading, time, urllib.parse, urllib.request, urllib.error, pathlib, sys, zipfile
 BASE="https://replay.pokemonshowdown.com"
 SERVER_FILTER=None
 FORMAT_FILTER=None
@@ -13,6 +13,21 @@ def replay_matches_server(rid):
     if not SERVER_FILTER or SERVER_FILTER in ("main","showdown"): return True
     return str(rid).startswith(SERVER_FILTER+"-")
 UA="ShowdownRegistryToolkit/1.0 (public replays read-only)"
+MAX_RATE=10.0  # responsible ceiling: more downloaders must not raise the total
+_RID_RE=re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+def safe_replay_id(rid):
+    """Replay IDs come from the network and become file/ZIP paths:
+    only accept the plain Showdown shape (letters, digits, hyphens)."""
+    rid=str(rid or "")
+    return rid if _RID_RE.match(rid) else None
+def _maybe_gunzip(headers, data):
+    enc=""
+    try: enc=(headers.get("Content-Encoding") or "").lower()
+    except Exception: pass
+    if "gzip" in enc and data[:2]==b"\x1f\x8b":
+        try: return gzip.decompress(data)
+        except Exception: return data
+    return data
 import http.client, ssl
 _tls = threading.local()
 def fetch(url, timeout=20):
@@ -33,8 +48,8 @@ def fetch(url, timeout=20):
                 path = u.path or "/"
                 if u.query: path += "?" + u.query
                 conn.request("GET", path, headers={"User-Agent": UA,
-                    "Accept": "application/json,text/plain,*/*", "Accept-Encoding": "identity"})
-                r = conn.getresponse(); data = r.read()
+                    "Accept": "application/json,text/plain,*/*", "Accept-Encoding": "gzip"})
+                r = conn.getresponse(); data = _maybe_gunzip(r.headers, r.read())
                 if r.status in (403, 429):
                     raise urllib.error.HTTPError(url, r.status, "blocked", r.headers, None)
                 return r.status, data
@@ -45,9 +60,9 @@ def fetch(url, timeout=20):
                 except Exception: pass
                 if attempt == 2: break
     try:
-        req=urllib.request.Request(url, headers={"User-Agent":UA,"Accept":"application/json,text/plain,*/*"})
+        req=urllib.request.Request(url, headers={"User-Agent":UA,"Accept":"application/json,text/plain,*/*","Accept-Encoding":"gzip"})
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, r.read()
+            return r.status, _maybe_gunzip(r.headers, r.read())
     except urllib.error.HTTPError:
         raise
     except Exception:
@@ -104,7 +119,7 @@ def batch(a):
     out=pathlib.Path(a.out); out.mkdir(parents=True,exist_ok=True)
     checked=downloaded=0; stopped=None; results=[]
     for user in todo:
-        if downloaded>=a.global_cap: break
+        if a.global_cap>0 and downloaded>=a.global_cap: break
         checked+=1
         try:
             rows=search(user,a.per_user)
@@ -114,8 +129,8 @@ def batch(a):
             last[user]=time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime()); time.sleep(a.pause); continue
         time.sleep(a.pause)
         for row in rows:
-            rid=row.get("id")
-            if not rid or rid in seen or downloaded>=a.global_cap: continue
+            rid=safe_replay_id(row.get("id"))
+            if not rid or rid in seen or (a.global_cap>0 and downloaded>=a.global_cap): continue
             if a.dry_run:
                 seen.add(rid); downloaded+=1; continue
             try:
@@ -172,7 +187,7 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
     zip_path = pathlib.Path(zip_path).expanduser()
     if not zip_path.is_absolute(): zip_path = pathlib.Path.cwd() / zip_path
     zip_path.parent.mkdir(parents=True, exist_ok=True)
-    limiter = RateLimiter(rate); stop = threading.Event(); stopped = [None]
+    limiter = RateLimiter(min(rate, MAX_RATE)); stop = threading.Event(); stopped = [None]
     seen = {}; hashes = {}; lock = threading.Lock()
     stats = {"checked":0,"found":0,"downloaded":0,"reused":0,"errors":0,"duplicates":0}
     def fetch_limited(url):
@@ -202,10 +217,10 @@ def verify_all_zip(users, zip_path, out_dir, per_user=0, global_cap=20000, worke
             stats["checked"] += 1; stats["found"] += len(rows)
             todo = []
             for r in rows:
-                rid = r.get("id")
+                rid = safe_replay_id(r.get("id"))
                 if rid and rid in seen:
                     stats["duplicates"] += 1  # meme combat vu via un autre pseudo
-                elif rid and len(seen) < global_cap:
+                elif rid and (global_cap<=0 or len(seen) < global_cap):
                     seen[rid] = {"id":rid,"pseudo":user,"format":r.get("format"),
                                  "players":r.get("players"),"rating":r.get("rating")}
                     todo.append(rid)
@@ -334,7 +349,7 @@ def main():
         rows=search(a.user,cap)
         seen=set()
         for row in rows:
-            rid=row.get("id")
+            rid=safe_replay_id(row.get("id"))
             if not rid or rid in seen: continue
             seen.add(rid); dest=out/(rid+".log")
             if not dest.exists():

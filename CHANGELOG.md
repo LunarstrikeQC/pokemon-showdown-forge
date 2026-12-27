@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- Replay downloader hardening: replay IDs from the server are validated
+  before they become file/ZIP paths, gzip responses are decompressed
+  (less bandwidth at the same polite request rate), `--global-cap 0`
+  now means unlimited as documented, and the request rate is clamped
+  to a responsible maximum.
+- Portable builder: safe ZIP extraction (no path traversal) and a loud
+  failure instead of a silently broken package when @smogon/calc is
+  missing. Version aligned on 1.0.0 everywhere.
 - Privacy audit tool (`tools/privacy_audit.py`): scans for e-mail
   addresses, local home paths, private IPs, token-shaped strings, a
   non-empty bundled username list, and `mobile/` vs `docs/` drift.
@@ -17,7 +25,7 @@
 - Project moved to occasional, feedback-driven development
   (see `DEVELOPMENT.md`).
 
-## 1.1.0
+## 1.0.0
 - Native installers: Windows Setup.exe, macOS .app, Linux .deb, mobile PWA.
 - Team download/upload and direct Showdown team validation.
 - Meta explorer, Bo3 journal, MultiCalc, team share/generator, probabilities.
