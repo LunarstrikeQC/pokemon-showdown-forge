@@ -20,7 +20,7 @@ except ImportError:
         try:
             v=_json.loads((_pl.Path(__file__).resolve().parent.parent/"package.json").read_text())["version"]
         except Exception:
-            v="1.1.0"
+            v="1.2.0"
         return f"PokemonShowdownForge/{v} ({detail})"
 UA=_ua("public replays read-only")
 MAX_RATE=10.0  # responsible ceiling: more downloaders must not raise the total

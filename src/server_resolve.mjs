@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-let FORGE_VERSION = '1.1.0';
+let FORGE_VERSION = '1.2.0';
 try {
   FORGE_VERSION = JSON.parse(fs.readFileSync(
     path.join(path.dirname(new URL(import.meta.url).pathname),

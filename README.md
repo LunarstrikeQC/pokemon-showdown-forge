@@ -161,8 +161,8 @@ Tkinter and Node.js are embedded:
 - **macOS:** `Pokemon-Showdown-Forge-macOS-arm64.zip` (Apple Silicon) or
   `-x64.zip` (Intel) - drag **Pokemon Showdown Forge.app** into Applications;
   first launch right-click > Open (unsigned build).
-- **Linux:** `pokemon-showdown-forge_1.1.0_amd64.deb` - double-click or
-  `sudo apt install ./pokemon-showdown-forge_1.1.0_amd64.deb`, then launch
+- **Linux:** `pokemon-showdown-forge_1.2.0_amd64.deb` - double-click or
+  `sudo apt install ./pokemon-showdown-forge_1.2.0_amd64.deb`, then launch
   **Pokemon Showdown Forge** from your menu (or `pokemon-showdown-forge`; the old `showdown-toolkit` command still works).
 - **Phone:** open the PWA link below - Android Chrome > Install app,
   iOS Safari > Share > Add to Home Screen. No store build yet.

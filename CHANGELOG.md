@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — 2026-12-27
+## 1.2.0 — 2026-12-27
 - **Audit bugs fixed** (27 Dec 2026, full audit in the project notes):
   the home-grown Showdown **password field is gone** — quick-connect now
   opens the chosen server's official page and the password is typed

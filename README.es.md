@@ -37,7 +37,7 @@ Selector de servidor: **principal** por defecto, servidores laterales registrado
 
 ## Instalación
 
-**Instaladores nativos:** Windows `Pokemon-Showdown-Forge-Setup.exe`, macOS `Pokemon-Showdown-Forge-macOS-arm64.zip`/`-x64.zip` (arrastra la .app a Aplicaciones), Linux `pokemon-showdown-forge_1.1.0_amd64.deb`, teléfono PWA (Chrome > Instalar app / Safari > Añadir a pantalla de inicio). Todo integrado, nada más que descargar.
+**Instaladores nativos:** Windows `Pokemon-Showdown-Forge-Setup.exe`, macOS `Pokemon-Showdown-Forge-macOS-arm64.zip`/`-x64.zip` (arrastra la .app a Aplicaciones), Linux `pokemon-showdown-forge_1.2.0_amd64.deb`, teléfono PWA (Chrome > Instalar app / Safari > Añadir a pantalla de inicio). Todo integrado, nada más que descargar.
 
 **Edición portable (recomendada): nada que instalar.** Descarga el ZIP portable de tu sistema desde GitHub Releases, descomprímelo y haz doble clic en el lanzador. Python con Tkinter, Node.js y la dependencia de la calculadora van **integrados**. Tu lista empieza vacía.
 
