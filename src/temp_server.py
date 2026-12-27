@@ -1129,6 +1129,16 @@ class TemporaryServer:
                "TMPDIR": str(self.runtime_dir / "tmp"),
                "NODE_ENV": "production",
                "LANG": os.environ.get("LANG", "C.UTF-8")}
+        if os.name == "nt":
+            # Windows: Winsock fails with WinError 10106
+            # (WSAEPROVIDERFAILEDINIT) when SYSTEMROOT is missing from
+            # the child environment. Keep the system variables Windows
+            # itself needs; still no user secrets are passed through.
+            for key in ("SYSTEMROOT", "WINDIR", "PATHEXT", "COMSPEC",
+                        "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE"):
+                if os.environ.get(key):
+                    env[key] = os.environ[key]
+            env["TEMP"] = env["TMP"] = str(self.runtime_dir / "tmp")
         (self.runtime_dir / "tmp").mkdir(parents=True, exist_ok=True)
         kwargs = {}
         if os.name == "posix":
