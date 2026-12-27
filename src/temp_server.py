@@ -83,6 +83,22 @@ BLOCKED_COMMANDS = {
 }
 
 
+
+def _env_enfant(extra=None):
+    """Minimal child environment. On Windows SYSTEMROOT must survive:
+    without it Winsock dies with WinError 10106 in the child."""
+    env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "LANG")
+           if k in os.environ}
+    if os.name == "nt":
+        for key in ("SYSTEMROOT", "WINDIR", "PATHEXT", "COMSPEC",
+                    "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE",
+                    "TEMP", "TMP"):
+            if os.environ.get(key):
+                env[key] = os.environ[key]
+    if extra:
+        env.update(extra)
+    return env
+
 def to_id(name):
     return re.sub(r"[^a-z0-9]", "", str(name or "").lower())
 
@@ -349,8 +365,7 @@ def ensure_server_downloaded(base_dir=None, consent=False, node="node",
             raise RuntimeError(
                 "npm introuvable: impossible d'installer les dépendances du "
                 "serveur. Installez Node.js (avec npm) puis réessayez.")
-        env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "LANG")
-               if k in os.environ}
+        env = _env_enfant()
         # --ignore-scripts: no dependency install scripts run on the host.
         subprocess.run([npm, "ci", "--ignore-scripts", "--omit=dev"],
                        cwd=server_dir, env=env, check=True, timeout=900,
@@ -983,8 +998,7 @@ class Tunnel:
                 "Installez-le vous-même (votre compte, vos conditions) ou "
                 "restez en local seulement. Aucun tunnel n'est téléchargé "
                 "ni activé par défaut.")
-        env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "LANG")
-               if k in os.environ}
+        env = _env_enfant()
         kwargs = {}
         if os.name == "posix":
             kwargs["start_new_session"] = True
@@ -1124,21 +1138,12 @@ class TemporaryServer:
                     "pokemon-showdown", "start", "--skip-build",
                     str(self.server_port)]
             cwd = self.runtime_dir
-        env = {"PATH": os.environ.get("PATH", ""),
-               "HOME": str(self.runtime_dir),
-               "TMPDIR": str(self.runtime_dir / "tmp"),
-               "NODE_ENV": "production",
-               "LANG": os.environ.get("LANG", "C.UTF-8")}
-        if os.name == "nt":
-            # Windows: Winsock fails with WinError 10106
-            # (WSAEPROVIDERFAILEDINIT) when SYSTEMROOT is missing from
-            # the child environment. Keep the system variables Windows
-            # itself needs; still no user secrets are passed through.
-            for key in ("SYSTEMROOT", "WINDIR", "PATHEXT", "COMSPEC",
-                        "NUMBER_OF_PROCESSORS", "PROCESSOR_ARCHITECTURE"):
-                if os.environ.get(key):
-                    env[key] = os.environ[key]
-            env["TEMP"] = env["TMP"] = str(self.runtime_dir / "tmp")
+        env = _env_enfant({
+            "HOME": str(self.runtime_dir),
+            "TMPDIR": str(self.runtime_dir / "tmp"),
+            "TEMP": str(self.runtime_dir / "tmp"),
+            "TMP": str(self.runtime_dir / "tmp"),
+            "NODE_ENV": "production"})
         (self.runtime_dir / "tmp").mkdir(parents=True, exist_ok=True)
         kwargs = {}
         if os.name == "posix":
