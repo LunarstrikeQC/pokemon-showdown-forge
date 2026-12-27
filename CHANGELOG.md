@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 — 2026-12-27
 - **Team generator rebuilt — every main-server format, legality proven**
   (27 Dec 2026, after a generated Gen 9 OU team was rejected by
   Showdown: Alakazam does not exist in Gen 9, Volcarona is Uber,

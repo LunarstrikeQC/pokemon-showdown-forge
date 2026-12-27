@@ -95,8 +95,8 @@ télécharger, Python, Tkinter et Node.js sont intégrés :
 - **macOS :** `Pokemon-Showdown-Forge-macOS-arm64.zip` (Apple Silicon) ou
   `-x64.zip` (Intel) - glissez **Pokemon Showdown Forge.app** dans Applications ;
   premier lancement clic droit > Ouvrir (build non signé).
-- **Linux :** `pokemon-showdown-forge_1.2.0_amd64.deb` - double-clic ou
-  `sudo apt install ./pokemon-showdown-forge_1.2.0_amd64.deb`, puis lancez
+- **Linux :** `pokemon-showdown-forge_1.3.0_amd64.deb` - double-clic ou
+  `sudo apt install ./pokemon-showdown-forge_1.3.0_amd64.deb`, puis lancez
   **Pokemon Showdown Forge** depuis le menu (ou `pokemon-showdown-forge` ; l'ancienne commande `showdown-toolkit` fonctionne toujours).
 - **Téléphone :** ouvrez le lien PWA ci-dessous - Android Chrome >
   Installer l'application, iOS Safari > Partager > Sur l'écran d'accueil.

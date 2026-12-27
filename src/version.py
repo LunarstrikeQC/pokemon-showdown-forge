@@ -5,7 +5,7 @@ Every User-Agent, update check and installer reads VERSION from here
 Bump the version HERE and in package.json together.
 """
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 
 def user_agent(detail="public data only"):
