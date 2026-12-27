@@ -2,11 +2,38 @@
 
 > **Outil tiers non officiel** (anciennement Showdown Registry Toolkit). Non affilié à Pokémon, Nintendo, Game Freak, Smogon ou Pokémon Showdown. Pokémon et Pokémon Showdown sont des marques de leurs propriétaires respectifs ; aucun logo ni asset protégé n'est inclus.
 
+[![CI](https://github.com/LunarstrikeQC/pokemon-showdown-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/LunarstrikeQC/pokemon-showdown-forge/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/LunarstrikeQC/pokemon-showdown-forge)](https://github.com/LunarstrikeQC/pokemon-showdown-forge/releases)
+
 Boîte à outils bureau gratuite et open-source pour joueurs compétitifs de Pokémon Showdown : connaître les joueurs, la méta et vos replays dans une seule fenêtre, avec des **données publiques seulement** par défaut.
 
 **Langues :** English (default) · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Italiano](README.it.md) · [Português](README.pt.md) · [日本語](README.ja.md) · [中文](README.zh.md)
 
 Interface en 8 langues (anglais par défaut), sélecteur en haut, thème inspiré de Showdown 100 % maison, aucun asset protégé : outil tiers indépendant non officiel.
+
+## 🏠 Votre serveur temporaire, en un clic
+
+La fonction que les joueurs demandent en premier : ouvrez l'onglet
+**Serveur**, cliquez **« Ouvrir mon serveur »**, et vous hébergez
+votre serveur Showdown temporaire sur votre machine — pour vos amis,
+une soirée de ligue ou tester des formats.
+
+- **Aucun port sur le routeur, aucune IP maison montrée aux invités**,
+  aucun hébergement central : le serveur écoute en local et les
+  invités n'y accèdent que par *votre propre* tunnel sortant
+  (ngrok / Tailscale / personnalisé), ou pas du tout.
+- **Code d'invitation** pour vos amis (discussion + combats) ; sans
+  lui, les invités sont en lecture seule. Le code hôte est pour vous
+  seul. **Arrêt automatique** après la durée choisie, arrêt propre,
+  aucun processus orphelin.
+- Le serveur MIT `smogon/pokemon-showdown` est téléchargé depuis
+  l'amont au premier clic seulement, avec votre accord explicite —
+  jamais inclus dans Forge. Limites honnêtes et détails :
+  [`TEMP_SERVER.md`](TEMP_SERVER.md).
+
+Nouveau ici ? Le guide de premier lancement (5 écrans simples, qu'on
+peut passer, affiché une fois) vous fait choisir la langue, le
+serveur, **votre serveur temporaire**, votre premier pseudo et votre
+premier téléchargement.
 
 ## Ce que ça fait
 
@@ -34,6 +61,26 @@ Interface en 8 langues (anglais par défaut), sélecteur en haut, thème inspir�
 ## Serveurs et formats, mis à jour automatiquement
 
 Sélecteur de serveur : **main** par défaut, side servers enregistrés, ou votre adresse personnalisée/non enregistrée (`https://hôte:port`, locale seulement, jamais publiée). La liste officielle des serveurs actifs est **vérifiée à l'ouverture et toutes les 15 minutes**, cache local jamais publié, choix préservé, bouton d'actualisation immédiate. Même principe pour **tous les formats de combat officiels** : liste vérifiée à l'ouverture et toutes les 15 minutes, filtre appliqué aux téléchargements de replays et au Replay Finder (défaut : tous les formats).
+
+## Limites honnêtes et vie privée locale d'abord
+
+- **Local d'abord** : aucun compte, aucune télémétrie, banque de
+  pseudos livrée **vide** et qui ne quitte jamais votre machine. Ce
+  qui sort, quand et vers qui : tableau dans
+  [`SECURITY.md`](SECURITY.md).
+- **Données publiques seulement** par défaut ; requêtes bornées et
+  polies, arrêt immédiat sur HTTP 403/429. Aucune suppression
+  automatique.
+- **Compatibilité** : export Showdown/pokepaste, équipes packed,
+  sauvegarde JSON du teambuilder, replays HTML/JSON/log — voir
+  [`COMPATIBILITY.md`](COMPATIBILITY.md). Pas de codes de location
+  cartouche, pas de sauvegardes de jeu, pas de formats propriétaires
+  fermés.
+- La PWA téléphone ne peut pas héberger le serveur temporaire
+  (limite du navigateur) ; l'hébergement demande l'application
+  bureau. Les builds ne sont pas signés (votre système peut avertir
+  au premier lancement). Développement occasionnel, guidé par les
+  retours — voir [`ROADMAP.md`](ROADMAP.md) et les gabarits d'issues.
 
 ## Installation
 

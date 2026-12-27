@@ -33,3 +33,31 @@ python3 tools/privacy_audit.py
 The audit scans for e-mail addresses, local home paths, private IPs,
 token-shaped strings, a non-empty bundled username list, and `mobile/` vs
 `docs/` drift.
+
+## Local-first: what leaves your machine, and when
+
+Nothing leaves your machine by default. There is no account, no
+telemetry, no analytics, and the shipped username list is empty.
+Network traffic happens only for the feature you are using:
+
+| Action | What is sent | To whom |
+|---|---|---|
+| Collect usernames / list rooms | Guest (read-only) connection, no chat messages | The Showdown server you selected |
+| Verify usernames → replay ZIP | Public replay searches for *your* list | `replay.pokemonshowdown.com` |
+| Ladders / usage stats / formats / server list | Public page requests, cached locally | Showdown / Smogon public pages |
+| Team validation | Your packed team, as a guest | The Showdown server you selected |
+| Publish to pokepaste | Your team text | `pokepast.es` — only on your explicit click |
+| Update check | Read-only version comparison | GitHub Releases |
+| Temporary server, first click | Download of the MIT server from upstream, with your consent | GitHub (`smogon/pokemon-showdown`) |
+| Temporary server with a tunnel | Guest traffic through *your own* outbound tunnel | Your tunnel provider (ngrok / Tailscale / custom) |
+
+Your username list, team vault, replay ZIPs, caches and settings live
+in git-ignored local `data/` and are never uploaded. The temporary
+server listens on `127.0.0.1` only: no router port is opened, no home
+IP is shown to guests, guests without the invite code are read-only,
+and the host code must never be shared. See `TEMP_SERVER.md`.
+
+## Supported versions
+
+Only the latest release is supported. Please update before reporting,
+and include your version, OS and install type in the report.

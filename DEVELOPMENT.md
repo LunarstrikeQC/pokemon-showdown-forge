@@ -26,18 +26,10 @@ bugs, pas d'une feuille de route fixe.
 - Privacy audit before every sync (must print `CLEAN`):
   `python3 tools/privacy_audit.py` — no personal usernames, addresses, or
   private lists in tracked files; also checks `mobile/` vs `docs/` drift.
-- CI is READY BUT NOT ACTIVE YET: `ci/github-actions-ci.yml` is a
-  complete GitHub Actions workflow (full offline tests + privacy audit
-  on real Windows/macOS/Linux runners on every push, PR and version
-  tag; portable build smoke on tags/dispatch; never publishes a
-  release). It could not be pushed into `.github/workflows/` from
-  here — GitHub answered 403, the maintaining GitHub App lacks the
-  Workflows permission. Activation (owner, ~1 min): create
-  `.github/workflows/ci.yml` in the GitHub web UI and paste that file,
-  or `cp ci/github-actions-ci.yml .github/workflows/ci.yml` and push
-  with a token that has the `workflow` scope; the Actions tab then
-  shows the first run. Until activated, tests run locally before
-  every sync — no CI result should be claimed.
+- CI: `.github/workflows/ci.yml` runs the full offline tests, the
+  privacy audit and smoke imports on real Windows/macOS/Linux runners
+  on every push, PR and version tag; a portable-build smoke runs on
+  tags/dispatch. CI never publishes a release by itself.
 - Replay downloads are resumable: a visible checkpoint
   (`download-resume-state.json` in the output folder) is rewritten
   atomically while downloading; re-running resumes without re-checking
@@ -47,3 +39,24 @@ bugs, pas d'une feuille de route fixe.
   compares the running version with the latest GitHub release and links
   to the release page. It never downloads or installs anything, and a
   network failure is reported honestly instead of pretending.
+
+## Release process / Processus de release
+
+Frequent, small, honest releases — feedback-driven, never rushed:
+
+1. Offline tests green (`python3 -m unittest discover -s tests -v`
+   and `node --test tests/test_extension_offline.mjs`), privacy audit
+   `CLEAN`, `mobile/` and `docs/` in sync.
+2. `CHANGELOG.md` updated under a dated version heading; version
+   bumped consistently (`package.json`, update check).
+3. CI green on Windows, macOS and Linux for the release commit.
+4. Build installers/portables locally with `installers/` scripts,
+   smoke-test at least one artifact per OS family available.
+5. Publish the GitHub release with the changelog excerpt, the honest
+   limits, and checksums. No release is published without the
+   maintainer's explicit go.
+
+Releases fréquentes, petites et honnêtes : tests et audit verts, CI
+verte sur les trois systèmes, journal de versions à jour, limites
+honnêtes dans les notes, et aucune publication sans le go explicite
+du mainteneur.

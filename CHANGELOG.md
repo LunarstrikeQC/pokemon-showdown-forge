@@ -1,6 +1,23 @@
 # Changelog
 
 ## Unreleased
+- **Reference-tool plan (approved 26 Dec 2026)**: the temporary server
+  is now the front door — hero section in the English and French
+  READMEs, a bilingual card on the GitHub Pages/PWA page (with the
+  honest "a phone cannot host it" limit), and a dedicated
+  "Your own temporary server" screen in the 5-screen first-launch
+  guide (8 languages) opening the Server tab. Trust: CI/license/
+  release badges, `SECURITY.md` local-first table (what leaves your
+  machine, when, to whom), honest-limits sections in both READMEs.
+  Compatibility (`COMPATIBILITY.md`): packed teams and teambuilder
+  backup JSON import/export, replay HTML/JSON/log extraction,
+  Dynamax/Gigantamax paste fields, old and new packed Tera slots —
+  `team_tools.py` CLI `unpack` / `import-any` / `export-json` /
+  `replay-log`, with tests. Public bilingual `ROADMAP.md`, a
+  "Retour utilisateur / User feedback" issue template, and a
+  documented frequent-release process in `DEVELOPMENT.md` (CI status
+  corrected: active on Windows/macOS/Linux). 103 Python + 8 Node
+  offline tests, privacy audit CLEAN.
 - **Complete damage calculator + explained team analysis** (defects
   reported 26 Dec 2026: the calc had no way to set the Guts ability,
   and team analysis only returned the team): `calc-bridge.mjs` now

@@ -2,6 +2,8 @@
 
 > **Unofficial fan-made tool** (formerly Showdown Registry Toolkit). Not affiliated with Pokémon, Nintendo, Game Freak, Smogon, or Pokémon Showdown. Pokémon and Pokémon Showdown are trademarks of their respective owners; no protected logos or assets are bundled.
 
+[![CI](https://github.com/LunarstrikeQC/pokemon-showdown-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/LunarstrikeQC/pokemon-showdown-forge/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/LunarstrikeQC/pokemon-showdown-forge)](https://github.com/LunarstrikeQC/pokemon-showdown-forge/releases)
+
 A free, open-source desktop toolkit for competitive Pokémon Showdown players.
 One window to know the players, the meta, and your replays — using **public
 data only**. No account, no private replays, no bypassing anything.
@@ -12,11 +14,31 @@ The desktop interface ships in the same 8 languages (EN default, FR, ES, DE, IT,
 
 The interface wears a Showdown-inspired theme (navy gradient banner, blue/green/red differentiated buttons, room-style tabs), 100% home-made with no protected assets: an unofficial fan tool.
 
+## 🏠 Your own temporary server, in one click
+
+The feature players ask for first: open the **Server** tab, click
+**“Open my server”**, and you host your own temporary Showdown server
+on your machine — for friends, a league night, or testing formats.
+
+- **No router port, no home IP shown to guests**, no central hosting:
+  the server listens locally and guests reach it only through *your
+  own* outbound tunnel (ngrok / Tailscale / custom), or not at all.
+- **Invite code** for friends (chat + battles); without it, guests are
+  read-only. The host code is yours alone. **Auto-stop** after the
+  duration you choose, clean stop, no orphan process.
+- The MIT `smogon/pokemon-showdown` server is downloaded from upstream
+  on first click only, with your explicit consent — never bundled.
+  Honest limits and details: [`TEMP_SERVER.md`](TEMP_SERVER.md).
+
+New here? The first-launch guide (5 simple screens, skippable, shown
+once) walks you through language, server, **your temporary server**,
+your first username and your first download.
+
 ## Screenshots
 
 ![Animated tour: first-launch guide, then the Players / Bank and Local replays tabs](assets/demo.svg)
 
-![First launch: a four-screen guided setup (language, server, first username, first download), shown once and skippable](assets/screenshot-wizard-language.svg)
+![First launch: a five-screen guided setup (language, server, your temporary server, first username, first download), shown once and skippable](assets/screenshot-wizard-language.svg)
 
 ![Players / Bank tab: username profile, Replay Finder, public-room collector and manual username entry, with an empty list](assets/screenshot-players-bank.svg)
 
@@ -102,6 +124,22 @@ username list — the toolkit ships with no usernames.
   them manually; it shows a clear irreversible-deletion warning and asks for
   explicit confirmation first (usernames and saved ZIPs are not deleted).
 
+## Honest limits & local-first privacy
+
+- **Local first**: no account, no telemetry, username list ships
+  **empty** and never leaves your machine. What leaves, when, and to
+  whom is tabled in [`SECURITY.md`](SECURITY.md).
+- **Public data only** by default; bounded, polite requests with an
+  immediate stop on HTTP 403/429. Nothing is auto-deleted.
+- **Compatibility**: Showdown export/pokepaste, packed teams,
+  teambuilder backup JSON, replay HTML/JSON/log — see
+  [`COMPATIBILITY.md`](COMPATIBILITY.md). No cartridge rental codes,
+  no game save files, no closed proprietary formats.
+- The phone PWA cannot host the temporary server (browser limit);
+  hosting needs the desktop app. Builds are unsigned (your OS may warn
+  on first launch). Development is occasional and feedback-driven —
+  see [`ROADMAP.md`](ROADMAP.md) and the issue templates.
+
 ## Installation
 
 **Native installers (simplest):** download ONE file for your system from
@@ -141,7 +179,8 @@ run anywhere Tkinter is available.
 ## Usage
 
 On first launch, a short guided setup walks you through language,
-server, your first username and your first download — four simple
+server, your own temporary server, your first username and your
+first download — five simple
 screens, skippable at any time, shown only once. Your language and
 server choices are remembered (`data/settings.json`, local only).
 
@@ -329,7 +368,7 @@ Development is occasional and feedback-driven (see `DEVELOPMENT.md` and
 `CONTRIBUTING.md`). Before any sync or release:
 
 ```bash
-python3 -m unittest discover -s tests -v   # offline tests (81)
+python3 -m unittest discover -s tests -v   # offline tests (103)
 node --test tests/test_extension_offline.mjs  # extension logic (8)
 python3 tools/privacy_audit.py             # must print CLEAN
 ```

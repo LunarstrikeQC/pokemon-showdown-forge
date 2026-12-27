@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """First-launch guided setup (shown once, skippable).
 
-Four simple screens: language, server, first username, first download.
+Five simple screens: language, server, your own temporary server,
+first username, first download.
 Choices persist in ``data/settings.json`` (git-ignored local data, next to
 ``usernames.txt``); the wizard never shows again once finished or skipped,
 and the saved language/server are re-applied on later launches.
@@ -14,8 +15,9 @@ import os
 from pathlib import Path
 
 DEFAULT_SETTINGS = Path(__file__).resolve().parent.parent / "data" / "settings.json"
-STEPS = ("language", "server", "username", "download")
+STEPS = ("language", "server", "myserver", "username", "download")
 REPLAYS_TAB_INDEX = 3  # Players, Dashboard, Tournament, Local replays, ...
+SERVER_TAB_INDEX = 9  # ..., Meta, Mon serveur temporaire, Outils
 
 
 def settings_path(path=None):
@@ -87,7 +89,7 @@ def maybe_show(app, core, path=None):
 
 
 def show_wizard(app, core, settings=None, path=None):
-    """The 4-screen guided setup. Every screen can be skipped."""
+    """The 5-screen guided setup. Every screen can be skipped."""
     import tkinter as tk
     from tkinter import ttk
     import translations as i18n
@@ -109,7 +111,7 @@ def show_wizard(app, core, settings=None, path=None):
     footer = ttk.Frame(win, padding=(16, 0, 16, 16), style="Panel.TFrame")
     footer.pack(fill="x")
 
-    def finish(open_downloads=False):
+    def finish(open_tab=None):
         username = state["username"].strip()
         if username:
             try:
@@ -126,9 +128,9 @@ def show_wizard(app, core, settings=None, path=None):
         save_settings(mark_done(settings, language=app.lang,
                                 server=app.serveur_choisi()), path)
         win.destroy()
-        if open_downloads:
+        if open_tab is not None:
             try:
-                app._nb.select(REPLAYS_TAB_INDEX)
+                app._nb.select(open_tab)
             except Exception:
                 pass
 
@@ -145,6 +147,7 @@ def show_wizard(app, core, settings=None, path=None):
             style="PanelMuted.TLabel").pack(anchor="w")
         title_key = {"language": "wizard_title",
                      "server": "wizard_server_title",
+                     "myserver": "wizard_myserver_title",
                      "username": "wizard_username_title",
                      "download": "wizard_download_title"}[step]
         ttk.Label(body, text=i18n.t(title_key, lang),
@@ -152,6 +155,7 @@ def show_wizard(app, core, settings=None, path=None):
                   style="Panel.TLabel").pack(anchor="w", pady=(4, 8))
         hint_key = {"language": "wizard_welcome",
                     "server": "wizard_server_hint",
+                    "myserver": "wizard_myserver_hint",
                     "username": "wizard_username_hint",
                     "download": "wizard_download_hint"}[step]
         ttk.Label(body, text=i18n.t(hint_key, lang), wraplength=500,
@@ -180,6 +184,11 @@ def show_wizard(app, core, settings=None, path=None):
             box.set(app.serveur_choisi())
             box.pack(anchor="w")
             state["server_box"] = box
+        elif step == "myserver":
+            ttk.Button(body, text=i18n.t("wizard_open_myserver", lang),
+                       style="Battle.TButton",
+                       command=lambda: finish(open_tab=SERVER_TAB_INDEX)
+                       ).pack(anchor="w")
         elif step == "username":
             entry = ttk.Entry(body, width=36)
             entry.insert(0, state["username"])
@@ -189,7 +198,7 @@ def show_wizard(app, core, settings=None, path=None):
         elif step == "download":
             ttk.Button(body, text=i18n.t("wizard_open_downloads", lang),
                        style="Battle.TButton",
-                       command=lambda: finish(open_downloads=True)
+                       command=lambda: finish(open_tab=REPLAYS_TAB_INDEX)
                        ).pack(anchor="w")
 
         def advance():

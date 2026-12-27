@@ -32,12 +32,13 @@ class FirstLaunchOffline(unittest.TestCase):
 
     def test_steps_and_replays_tab(self):
         self.assertEqual(first_launch.STEPS,
-                         ("language", "server", "username", "download"))
+                         ("language", "server", "myserver", "username", "download"))
         self.assertEqual(first_launch.REPLAYS_TAB_INDEX, 3)
+        self.assertEqual(first_launch.SERVER_TAB_INDEX, 9)
 
     def test_wizard_strings_in_all_8_languages(self):
         keys = [k for k in i18n.STRINGS if k.startswith("wizard_")]
-        self.assertEqual(len(keys), 14)
+        self.assertEqual(len(keys), 17)
         for key in keys:
             self.assertEqual(set(i18n.STRINGS[key]), set(i18n.LANGS), key)
             for lang in i18n.LANGS:
