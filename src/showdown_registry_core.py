@@ -5,17 +5,22 @@ import datetime, json, os, re, subprocess, time, urllib.request, urllib.parse
 from collections import Counter
 from pathlib import Path
 
-UA = "PokemonShowdownForge/1.0 (public data only)"
-BASE = Path(os.environ.get("REGISTRE_BASE", "./data"))
+try:
+    from version import VERSION, user_agent
+except ImportError:  # imported as a package/module from elsewhere
+    import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from version import VERSION, user_agent
+UA = user_agent("public data only")
+_DATA_DEFAUT = Path(__file__).resolve().parent.parent / "data"
+BASE = Path(os.environ["REGISTRE_BASE"]) if os.environ.get("REGISTRE_BASE") else _DATA_DEFAUT
 OUTILS = BASE / "tools"
 BANQUE = BASE / "username-bank" / "usernames.txt"
 PSEUDOS_TXT = BASE / "ps-replay-downloader" / "donnees" / "pseudos.txt"
 BACKUP = BASE / "ps-replay-downloader" / "donnees" / "pseudos-backup.txt"
-# Public toolkit list: data/usernames.txt next to src/, regardless of cwd.
-# When REGISTRE_BASE is set it wins, so every local store (list, team vault,
-# replays, caches) lives under the chosen base instead of the clone.
-_DATA_DEFAUT = Path(__file__).resolve().parent.parent / "data"
-DATA_DIR = BASE if os.environ.get("REGISTRE_BASE") else _DATA_DEFAUT
+# Every local store (list, team vault, replays, caches) lives under
+# DATA_DIR: data/ next to src/ by default, or $REGISTRE_BASE when set.
+# Never relative to the current working directory.
+DATA_DIR = BASE
 LISTE_PSEUDOS = DATA_DIR / "usernames.txt"
 REPLAYS_DIR = DATA_DIR / "replays"
 COLLECTEUR = Path(__file__).resolve().parent / "collect_usernames.mjs"
@@ -78,7 +83,7 @@ def profil_joueur(user, maximum=50):
                 adversaires[p] += 1
         if r.get("rating"):
             ratings.append(r["rating"])
-    return {"pseudo": user, "replays_publics": len(rows),
+    return {"pseudo": user, "serveur": "main (archives officielles replay.pokemonshowdown.com)", "replays_publics": len(rows),
             "formats": formats.most_common(10),
             "adversaires_frequents": adversaires.most_common(10),
             "rating_moyen_replays": round(sum(ratings) / len(ratings), 1) if ratings else None,
@@ -95,7 +100,7 @@ def ladder(formatid, top=25):
 
 def usage_top(mois, formatid, top=20, cutoff=0):
     """Stats d'usage Smogon publiques (chaos), cache local."""
-    cache = BASE / "." / "donnees" / "usage-cache"
+    cache = DATA_DIR / "donnees" / "usage-cache"
     cache.mkdir(parents=True, exist_ok=True)
     f = cache / f"{mois}-{formatid}-{cutoff}.json"
     if f.exists() and time.time() - f.stat().st_mtime < 7 * 86400:
@@ -131,11 +136,17 @@ def purger_tous_replays(dossier=None):
     return {"dossier": str(d), "replays_supprimes": len(fichiers), "octets_supprimes": octets}
 
 def analyser_replays_locaux(racine=None, maximum=500):
-    """Especes, moves, leads, vainqueurs depuis les .log locaux deja telecharges."""
-    racine = Path(racine) if racine else BASE
+    """Especes, moves, leads, vainqueurs depuis les .log locaux deja telecharges.
+
+    Default folder is DATA_DIR (stable, shown in the result), never the
+    cwd. The cap is explicit: the result says how many files exist, how
+    many were read, and how to read more (raise `maximum`)."""
+    racine = Path(racine) if racine else DATA_DIR
+    maximum = max(1, int(maximum))
+    tous = sorted(racine.rglob("*.log")) if racine.exists() else []
     especes, moves, leads, vainqueurs, formats = Counter(), Counter(), Counter(), Counter(), Counter()
     n = 0
-    for f in sorted(racine.rglob("*.log")):
+    for f in tous:
         if n >= maximum:
             break
         try:
@@ -163,7 +174,13 @@ def analyser_replays_locaux(racine=None, maximum=500):
         t = re.search(r"\|tier\|(.+)", txt)
         if t:
             formats[t.group(1).strip()] += 1
-    return {"replays_analyses": n, "formats": formats.most_common(10),
+    return {"dossier": str(racine), "fichiers_total": len(tous),
+            "plafond": maximum, "tronque": len(tous) > n,
+            "note_plafond": (f"{len(tous)} fichier(s) .log dans le dossier, "
+                             f"{n} analysé(s) (plafond {maximum}). Augmentez "
+                             "le plafond pour tout analyser."
+                             if len(tous) > n else None),
+            "replays_analyses": n, "formats": formats.most_common(10),
             "especes_top": especes.most_common(15), "moves_top": moves.most_common(15),
             "leads_top": leads.most_common(10), "vainqueurs_top": vainqueurs.most_common(10)}
 
@@ -689,7 +706,11 @@ def _fetch_replay_log(rid):
     raise last
 
 def _parse_replay_log(txt):
-    players={}; species={"p1":[],"p2":[]}; moves=Counter(); winner=None; fmt=None; turns=0; items=set(); abilities=set()
+    """Parse a replay log WITH side attribution: moves/items/abilities are
+    credited to the side (p1/p2) that actually used/revealed them, never
+    pooled across both players. Aggregate keys stay for compatibility."""
+    players={}; species={"p1":[],"p2":[]}; winner=None; fmt=None; turns=0
+    par_camp={c:{"moves":Counter(),"items":set(),"abilities":set()} for c in ("p1","p2")}
     for line in txt.splitlines():
         p=line.split("|")
         if len(p)>3 and p[1]=="player":players[p[2]]=p[3]
@@ -701,10 +722,25 @@ def _parse_replay_log(txt):
         elif len(p)>3 and p[1] in ("poke","switch","drag","replace"):
             side=p[2][:2]; name=p[3].split(",")[0].strip()
             if side in species and name and name not in species[side]:species[side].append(name)
-        elif len(p)>3 and p[1]=="move":moves[p[3].strip()]+=1
-        elif len(p)>3 and p[1] in ("-item","-enditem"):items.add(p[3].strip())
-        elif len(p)>3 and p[1] in ("-ability","ability"):abilities.add(p[3].strip())
-    return {"players":players,"species":species,"moves":moves,"winner":winner,"format":fmt,"turns":turns,"items":sorted(items),"abilities":sorted(abilities)}
+        elif len(p)>3 and p[1]=="move":
+            side=p[2][:2]
+            if side in par_camp:par_camp[side]["moves"][p[3].strip()]+=1
+        elif len(p)>3 and p[1] in ("-item","-enditem"):
+            side=p[2][:2]
+            if side in par_camp:par_camp[side]["items"].add(p[3].strip())
+        elif len(p)>3 and p[1] in ("-ability","ability"):
+            side=p[2][:2]
+            if side in par_camp:par_camp[side]["abilities"].add(p[3].strip())
+    moves=par_camp["p1"]["moves"]+par_camp["p2"]["moves"]
+    items=par_camp["p1"]["items"]|par_camp["p2"]["items"]
+    abilities=par_camp["p1"]["abilities"]|par_camp["p2"]["abilities"]
+    return {"players":players,"species":species,"moves":moves,"winner":winner,
+            "format":fmt,"turns":turns,"items":sorted(items),
+            "abilities":sorted(abilities),
+            "par_camp":{c:{"moves":par_camp[c]["moves"],
+                           "items":sorted(par_camp[c]["items"]),
+                           "abilities":sorted(par_camp[c]["abilities"])}
+                        for c in ("p1","p2")}}
 
 def rechercher_replays(user=None, opponent=None, formatid=None, pokemon=None, move=None,
                        winner=None, min_rating=None, maximum=50, download_logs=True):
@@ -729,7 +765,8 @@ def rechercher_replays(user=None, opponent=None, formatid=None, pokemon=None, mo
         out.append(item)
         if len(out)>=maximum:break
     return {"filters":{"user":user,"opponent":opponent,"format":formatid,"pokemon":pokemon,"move":move,"winner":winner,"min_rating":min_rating},
-            "replays":out,"count":len(out),"public_only":True}
+            "replays":out,"count":len(out),"public_only":True,
+            "serveur":"main (archives officielles replay.pokemonshowdown.com)"}
 
 def scout_joueur(user, maximum=30):
     """Aggregate revealed teams/sets from a player's public replays (scouting)."""
@@ -745,23 +782,47 @@ def scout_joueur(user, maximum=30):
         team=parsed["species"].get(side,[])
         species.update(team)
         if team:leads[team[0]]+=1
-        moves.update(parsed["moves"]); items.update(parsed["items"]); abilities.update(parsed["abilities"])
+        camp=parsed["par_camp"][side]
+        moves.update(camp["moves"]); items.update(camp["items"]); abilities.update(camp["abilities"])
         time.sleep(0.25)
     return {"pseudo":user,"replays_analyses":wins+losses,"victoires":wins,"defaites":losses,
             "winrate_pct":round(100*wins/(wins+losses),1) if wins+losses else None,
             "formats":formats.most_common(10),"especes":species.most_common(20),"leads":leads.most_common(10),
             "moves":moves.most_common(20),"items_reveles":items.most_common(15),"abilities_revelees":abilities.most_common(15),
-            "note":"Revealed information from public replays only; teams are partial."}
+            "serveur":"main (archives officielles replay.pokemonshowdown.com)",
+            "note":"Revealed information from public replays only, credited to the scouted player's side only; teams are partial."}
 
 # --- Team Vault: local backup/organization (no upload) ---
 TEAM_VAULT = DATA_DIR / "team-vault"
-def coffre_equipes(action="list", name=None, paste=None):
+def coffre_equipes(action="list", name=None, paste=None, confirmer=False):
+    """Team vault. Saving over an existing team NEVER overwrites silently:
+    without confirmer=True it returns a conflict describing what would be
+    replaced (this also catches sanitized-name collisions, e.g.
+    "Mon équipe!" vs "Mon équipe?"); with confirmer=True the previous
+    version is kept as a timestamped .bak file before writing."""
     TEAM_VAULT.mkdir(parents=True,exist_ok=True)
     if action=="save":
         if not name or not paste:raise ValueError("name and paste required")
         safe=re.sub(r"[^A-Za-z0-9._-]+","-",name).strip("-") or "team"
-        f=TEAM_VAULT/(safe+".txt"); f.write_text(paste,encoding="utf-8")
-        return {"saved":str(f),"analysis":analyser_paste(paste)}
+        f=TEAM_VAULT/(safe+".txt")
+        sauvegarde=None
+        if f.exists():
+            ancien=f.read_text(encoding="utf-8",errors="replace")
+            if ancien==paste:
+                return {"saved":str(f),"inchange":True,"analysis":analyser_paste(paste)}
+            if not confirmer:
+                return {"conflit":True,"saved":None,"fichier":str(f),
+                        "nom_sanitise":safe,
+                        "message":(f"Une équipe « {safe} » existe déjà dans le "
+                                   "coffre. Rien n'a été écrasé. Confirmez "
+                                   "pour la remplacer (l'ancienne version "
+                                   "sera conservée en .bak).")}
+            sauvegarde=str(f.with_suffix(
+                ".bak-"+time.strftime("%Y%m%d-%H%M%S")))
+            Path(sauvegarde).write_text(ancien,encoding="utf-8")
+        f.write_text(paste,encoding="utf-8")
+        return {"saved":str(f),"sauvegarde_ancienne":sauvegarde,
+                "analysis":analyser_paste(paste)}
     teams=[]
     for f in sorted(TEAM_VAULT.glob("*.txt")):
         txt=f.read_text(encoding="utf-8", errors="replace"); a=analyser_paste(txt)
@@ -781,7 +842,7 @@ def journal_ladder(formatid="gen9ou", user=None):
 
 def usage_details(mois, formatid, pokemon):
     """Full public chaos usage for one Pokémon: moves/items/spreads/teammates/checks."""
-    cache=BASE/"."/"donnees"/"usage-cache"; cache.mkdir(parents=True,exist_ok=True)
+    cache=DATA_DIR/"donnees"/"usage-cache"; cache.mkdir(parents=True,exist_ok=True)
     f=cache/f"{mois}-{formatid}-0.json"
     if f.exists() and time.time()-f.stat().st_mtime<7*86400:data=json.loads(f.read_text(encoding="utf-8"))
     else:
@@ -1277,33 +1338,21 @@ def tableau_de_bord_personnel(user, maximum=30):
             "note": "Données publiques seulement; équipes révélées partielles; rating = rating du replay, pas un Elo ladder officiel en direct."}
 
 
-def tableau_de_bord_compte(username, password, maximum=30):
-    """Connect to the user's own Showdown account and collect dashboard
-    essentials: Elo/ratings, account teams, public + own private replays.
-    Credentials are passed to the Node helper ONLY via stdin, never argv,
-    never written to disk or logs; the session lives in memory and is
-    discarded when the helper exits."""
-    if not username or not password:
-        return {"obstacle": "pseudo et mot de passe requis"}
-    script = Path(__file__).resolve().parent / "account_dashboard.mjs"
-    payload = json.dumps({"username": str(username).strip(),
-                          "password": password, "maximum": maximum})
-    password = None
-    proc = subprocess.run([trouver_node(), str(script)], input=payload,
-                          capture_output=True, text=True, timeout=90)
-    payload = None
-    try:
-        result = json.loads(proc.stdout)
-    except Exception:
-        return {"status": "error", "error": (proc.stderr or proc.stdout or "échec connexion")[:300]}
-    if result.get("status") == "ok":
-        # Merge the public-replay coach dashboard for the same account.
-        try:
-            result["tableau_de_bord_public"] = tableau_de_bord_personnel(
-                result.get("connected_as") or username, maximum=maximum)
-        except Exception as e:
-            result["tableau_de_bord_public"] = {"obstacle": str(e)}
-    return result
+def url_serveur(server="main"):
+    """Official page of the chosen server, for quick-connect.
+
+    Doctrine (ROADMAP): Forge NEVER asks for, stores or relays a Showdown
+    password. Quick-connect only opens the chosen server's own page in
+    the browser; the password is typed there, on the official page."""
+    srv = str(server or "main").strip()
+    if srv in ("main", "showdown", ""):
+        return "https://play.pokemonshowdown.com/"
+    if srv.startswith(("http://", "https://")):
+        return srv
+    if re.fullmatch(r"[a-z0-9-]+", srv):
+        return f"https://{srv}.psim.us/"
+    return "https://play.pokemonshowdown.com/"
+
 
 # --- Mode tournoi en direct : plusieurs combats publics, alertes, resumes ---
 class GestionnaireTournoi:

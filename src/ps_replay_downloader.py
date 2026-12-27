@@ -12,7 +12,17 @@ def replay_matches_format(row):
 def replay_matches_server(rid):
     if not SERVER_FILTER or SERVER_FILTER in ("main","showdown"): return True
     return str(rid).startswith(SERVER_FILTER+"-")
-UA="PokemonShowdownForge/1.0 (public replays read-only)"
+try:
+    from version import user_agent as _ua
+except ImportError:
+    def _ua(detail):
+        import json as _json, pathlib as _pl
+        try:
+            v=_json.loads((_pl.Path(__file__).resolve().parent.parent/"package.json").read_text())["version"]
+        except Exception:
+            v="1.1.0"
+        return f"PokemonShowdownForge/{v} ({detail})"
+UA=_ua("public replays read-only")
 MAX_RATE=10.0  # responsible ceiling: more downloaders must not raise the total
 _RID_RE=re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 def safe_replay_id(rid):
@@ -523,7 +533,7 @@ def main():
                 _atomic_write_bytes(dest,data); time.sleep(1.0)
             r=analyse_log(dest.read_text(encoding="utf-8", errors="ignore")); r.update({"id":rid,"source":str(dest),"sha256":hashlib.sha256(dest.read_bytes()).hexdigest()})
             results.append(r)
-    payload={"generated":"25-12-2026","count":len(results),"cap":cap,"public_only":True,"results":results}
+    payload={"generated":time.strftime("%Y-%m-%d"),"count":len(results),"cap":cap,"public_only":True,"results":results}
     if a.analyse_dir:
         d=pathlib.Path(a.analyse_dir); d.mkdir(parents=True,exist_ok=True)
         (d/"replay-analysis.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2))

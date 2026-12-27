@@ -21,13 +21,13 @@ Oberfläche in 8 Sprachen (Englisch als Standard), Auswahl oben, Showdown-inspir
 - **Schadensrechner und Geschwindigkeitsstufen**: offizielle `@smogon/calc`-Engine als npm-Abhängigkeit, nicht im Repo enthalten.
 - **Kampf-Analysator**: Replay-ID/URL, Log, HTML oder Paste; geschätztes Niveau, besser gebautes Team (transparente Punktzahl), Stärken, Schwächen und konkrete Verbesserungen, nur aus enthüllten Informationen.
 - **Echtzeitanalyse**: öffentlichen Live-Kampf verfolgen (nur lesender Zuschauer, kein Konto), klare Zusammenfassung pro Zug, wer führt, geschätzte Wahrscheinlichkeit, K.O.s, KP, Hazards, Boosts, Schlüsselmomente; jedes Replay Zug für Zug wiederholbar.
-- **Mein Dashboard**: Bilanz, Winrate, Rating pro Format, häufige Gegner, beste Pokémon, wiederkehrende Fehler und Coaching. Optionale Verbindung zu deinem Showdown-Konto in der App: Passwort wird nie gespeichert, Sitzung nur im Speicher, sammelt Elo pro Format, Konto-Teams und deine öffentlichen **und privaten** Replays.
+- **Mein Dashboard**: Bilanz, Winrate, Rating pro Format, häufige Gegner, beste Pokémon, wiederkehrende Fehler und Coaching. Schnellverbindung: ein Knopf öffnet die offizielle Seite des gewählten Servers im Browser — Forge fragt nie nach deinem Passwort, gib es nur dort ein.
 - **Live-Turnier**: mehrere öffentliche Kämpfe gleichzeitig, Alarm wenn ein verfolgter Spieler kämpft, automatische Zusammenfassung am Ende jedes Kampfes.
 - **Unabhängige Tools**: freie Tools (damage-calc, poke-env, pkmn-Tools, pokepaste…) aus ihren eigenen Repositories herunterladen, nie automatisch gestartet, oder offizielle Seite öffnen; Lizenzen werden angezeigt.
 
 ## Eingebaute Regeln (Fair Play)
 
-- Standardmäßig nur öffentliche Daten; private Replays nur von deinem eigenen, von dir verbundenen Konto. Keine Umgehungen.
+- Nur öffentliche Daten; kein Passwort wird von Forge gefragt, gespeichert oder weitergeleitet. Keine Umgehungen.
 - Begrenzt und höflich: begrenzte Parallelität, Anfrage-Obergrenze, Deduplizierung, Wiederverwendung lokaler Logs und **sofortiger Stopp bei HTTP 403/429**.
 - Kein automatisches Löschen: Replays und ZIPs bleiben, bis du sie selbst löschst. Manueller Knopf **⚠ ALLE lokalen Replays löschen…** mit sehr klarer irreversibler Warnung und ausdrücklicher Bestätigung (Benutzernamen und ZIPs bleiben).
 

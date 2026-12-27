@@ -22,6 +22,29 @@ def _banner_text(root, key):
     except Exception:
         return key
 
+def ouvrir_chemin(chemin):
+    """Open a file/folder with the OS handler, on every platform.
+
+    Returns None on success, or a plain-language obstacle string when the
+    path does not exist or no handler is available — never a silent
+    callback crash (the old xdg-open buttons died on Windows/macOS)."""
+    import os, pathlib, platform
+    cible = pathlib.Path(chemin)
+    if not cible.exists():
+        return f"Introuvable sur cette machine : {cible}"
+    try:
+        systeme = platform.system()
+        if systeme == "Windows":
+            os.startfile(str(cible))  # noqa: S606 - user-clicked local path
+        elif systeme == "Darwin":
+            subprocess.Popen(["open", str(cible)])
+        else:
+            subprocess.Popen(["xdg-open", str(cible)])
+    except Exception as e:
+        return f"Ouverture impossible ({platform.system()}) : {e}"
+    return None
+
+
 def appliquer_theme_showdown(root):
     """Theme tres inspire de l'ambiance Pokemon Showdown, 100% maison :
     aucune image, aucun asset protege, seulement couleurs/formes/police.
@@ -480,19 +503,17 @@ class App(tk.Tk):
                    command=lambda: self.lancer(z, lambda: core.tableau_de_bord_personnel(self.dashboard_pseudo.get().strip()))).pack(side="left", padx=(6, 0))
         ttk.Label(f, text="Vos replays, rating par format, adversaires fréquents, Pokémon qui performent et erreurs récurrentes — un coach, pas juste une archive.").pack(anchor="w", before=z)
         compte = ttk.Frame(f); compte.pack(fill="x", pady=(6, 0), before=z)
-        ttk.Label(compte, text="Mot de passe Showdown :").pack(side="left")
-        self.dashboard_password = ttk.Entry(compte, width=28, show="*")
-        self.dashboard_password.pack(side="left")
-        def connecter_compte():
-            # Read + clear the password field immediately; it is passed via
-            # stdin only and never stored anywhere.
-            pseudo = self.dashboard_pseudo.get().strip()
-            mot_de_passe = self.dashboard_password.get()
-            self.dashboard_password.delete(0, "end")
-            self.lancer(z, lambda: core.tableau_de_bord_compte(pseudo, mot_de_passe))
-        ttk.Button(compte, text="🔐 Connecter mon compte et collecter (Elo, équipes, replays privés)",
-                   style="Battle.TButton", command=connecter_compte).pack(side="left", padx=(6, 0))
-        ttk.Label(f, text="Votre mot de passe n’est jamais stocké : session en mémoire seulement, jetée après la collecte. Collecte Elo par format, équipes du compte, replays publics et privés.").pack(anchor="w", before=z)
+        def connexion_rapide():
+            # Doctrine ROADMAP: Forge never asks for, stores or relays a
+            # Showdown password. Quick-connect opens the chosen server's
+            # own official page; the password is typed there only.
+            import webbrowser
+            url = core.url_serveur(self.serveur_choisi())
+            webbrowser.open(url)
+            self.afficher(z, _tr(self, "quick_connect_opened", url=url))
+        ttk.Button(compte, text=_tr(self, "quick_connect_button"),
+                   style="Battle.TButton", command=connexion_rapide).pack(side="left")
+        ttk.Label(f, text=_tr(self, "quick_connect_hint")).pack(anchor="w", before=z)
 
     def onglet_tournoi(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Tournoi en direct")
@@ -507,7 +528,7 @@ class App(tk.Tk):
             followed = self.followed_players.get().strip()
             gestionnaire = core.GestionnaireTournoi([x.strip() for x in followed.split(",") if x.strip()])
             self._tournament_proc = subprocess.Popen(
-                [core.trouver_node(), str(script), "--followed", followed, "--max-battles", "6", "--seconds", "3600"],
+                [core.trouver_node(), str(script), "--followed", followed, "--max-battles", "6", "--seconds", "3600", "--server", self.serveur_choisi()],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             self.afficher(z, _tr(self,"tournament_searching"))
             def reader():
@@ -543,8 +564,16 @@ class App(tk.Tk):
     def onglet_replays(self, nb):
         f = ttk.Frame(nb); nb.add(f, text="Replays locaux / Entraînement")
         z = self.zone(f)
+        barre_plafond = ttk.Frame(f); barre_plafond.pack(fill="x")
+        ttk.Label(barre_plafond, text="Plafond de fichiers analysés :").pack(side="left")
+        self.replay_cap = ttk.Entry(barre_plafond, width=8)
+        self.replay_cap.insert(0, "500"); self.replay_cap.pack(side="left", padx=(4, 8))
+        ttk.Label(barre_plafond, text=f"Dossier de données (stable) : {core.DATA_DIR}").pack(side="left")
+        def _plafond():
+            try: return max(1, int(self.replay_cap.get()))
+            except Exception: return 500
         ttk.Button(f, text="Analyser les replays locaux (espèces, moves, leads, vainqueurs)",
-                   command=lambda: self.lancer(z, core.analyser_replays_locaux)).pack(anchor="w")
+                   command=lambda: self.lancer(z, lambda: core.analyser_replays_locaux(maximum=_plafond()))).pack(anchor="w")
         ttk.Label(f, text="Votre liste (vide au départ) : data/usernames.txt — collectez-la avec le collecteur ci-dessus.").pack(anchor="w")
         prog = ttk.Progressbar(f, mode="determinate"); prog.pack(fill="x", pady=4)
         def verifier_tous(file_format="log"):
@@ -604,9 +633,9 @@ class App(tk.Tk):
         profond = ttk.Frame(f); profond.pack(fill="x", pady=(6, 0))
         ttk.Label(profond, text="Pseudo :").pack(side="left")
         self.deep_pseudo = ttk.Entry(profond, width=24); self.deep_pseudo.pack(side="left")
-        ttk.Button(profond, text="Analyse profonde de mes replays locaux",
+        ttk.Button(profond, text="Analyse profonde des replays locaux",
                    command=lambda: self.lancer(z, lambda: __import__("meta_tools").analyse_profonde_interface(
-                       self.deep_pseudo.get().strip(), None))).pack(side="left", padx=(6, 0))
+                       self.deep_pseudo.get().strip(), None, maximum=_plafond()))).pack(side="left", padx=(6, 0))
         ttk.Label(f, text="Téléchargement interrompu ? Relancez-le : un point de reprise visible (download-resume-state.json) reprend où ça s’était arrêté — pseudos déjà vérifiés sautés, replays déjà sur le disque jamais re-téléchargés.").pack(anchor="w", pady=(6, 0))
         ttk.Button(f, text="⚠ Purger TOUS les replays locaux…", style="Danger.TButton",
                    command=purger_tous).pack(anchor="w", pady=(8, 0))
@@ -693,8 +722,33 @@ class App(tk.Tk):
         vault = ttk.Frame(f); vault.pack(fill="x")
         ttk.Label(vault, text="Coffre d’équipes (sauvegarde locale) :").pack(side="left")
         self.vault_name = ttk.Entry(vault, width=24); self.vault_name.pack(side="left")
+        def enregistrer_equipe():
+            nom = self.vault_name.get().strip()
+            paste = entree.get("1.0", "end")
+            def travail():
+                res = core.coffre_equipes("save", nom, paste)
+                if res.get("conflit"):
+                    # Never overwrite silently: ask on the UI thread, and
+                    # only then retry with confirmation (old version kept
+                    # as a timestamped .bak by the core).
+                    reponse = {}
+                    def demander():
+                        reponse["ok"] = messagebox.askyesno(
+                            "Équipe déjà au coffre",
+                            res["message"] + "\n\nRemplacer ?",
+                            icon="warning", default="no")
+                    self.after(0, demander)
+                    import time as _t
+                    for _ in range(600):
+                        if "ok" in reponse: break
+                        _t.sleep(0.1)
+                    if not reponse.get("ok"):
+                        return "Enregistrement annulé : rien n'a été écrasé."
+                    res = core.coffre_equipes("save", nom, paste, confirmer=True)
+                return res
+            self.lancer(z, travail)
         ttk.Button(vault, text="Enregistrer l'équipe",
-                   command=lambda: self.lancer(z, lambda: core.coffre_equipes("save", self.vault_name.get().strip(), entree.get("1.0", "end")))).pack(side="left")
+                   command=enregistrer_equipe).pack(side="left")
         ttk.Button(vault, text="Lister mes équipes", command=lambda: self.lancer(z, lambda: core.coffre_equipes())).pack(side="left")
         ttk.Button(vault, text="Page de partage d'équipe (HTML)",
                    command=lambda: self.lancer(z, lambda: __import__("meta_tools").team_share_html(entree.get("1.0", "end")))).pack(side="left", padx=(6, 0))
@@ -730,7 +784,7 @@ class App(tk.Tk):
                 self.afficher(z, _tr(self,"live_invalid")); return
             import pathlib as _pl
             script = _pl.Path(__file__).resolve().parent / "live_battle.mjs"
-            self._live_proc = subprocess.Popen([core.trouver_node(), str(script), room, "1800"],
+            self._live_proc = subprocess.Popen([core.trouver_node(), str(script), room, "1800", "--server", self.serveur_choisi()],
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             rt = core.AnalyseurTempsReel()
             self.afficher(z, _tr(self,"live_waiting",room=room))
@@ -769,10 +823,14 @@ class App(tk.Tk):
         def panneau(parent, titre, defauts):
             cadre = ttk.LabelFrame(parent, text=titre); cadre.pack(side="left", fill="both", expand=True, padx=4)
             champs = {}
-            lignes = [("Espèce", "species", None), ("Talent", "ability", None),
-                      ("Objet", "item", None), ("Nature", "nature", natures),
-                      ("Niveau", "level", None), ("Statut", "status", statuts),
-                      ("Tera", "teraType", teras), ("PV actuels %", "curHPPercent", None)]
+            lignes = [(_tr(self, "calc_species"), "species", None),
+                      (_tr(self, "calc_ability"), "ability", None),
+                      (_tr(self, "calc_item"), "item", None),
+                      (_tr(self, "calc_nature"), "nature", natures),
+                      (_tr(self, "calc_level"), "level", None),
+                      (_tr(self, "calc_status"), "status", statuts),
+                      (_tr(self, "calc_tera"), "teraType", teras),
+                      (_tr(self, "calc_curhp"), "curHPPercent", None)]
             for i, (label, cle, valeurs) in enumerate(lignes):
                 ttk.Label(cadre, text=label + " :").grid(row=i, column=0, sticky="e", padx=2, pady=1)
                 if valeurs is not None:
@@ -798,34 +856,34 @@ class App(tk.Tk):
                 e.pack(side="left", padx=1); champs["boosts"][stat] = e
             return champs
         haut = ttk.Frame(f); haut.pack(fill="x", before=z)
-        self.calc_atk = panneau(haut, "Attaquant", {
+        self.calc_atk = panneau(haut, _tr(self, "calc_attacker"), {
             "species": "Conkeldurr", "ability": "Guts", "item": "Flame Orb",
             "nature": "Adamant", "level": 100, "status": "brn",
             "curHPPercent": 100, "evs": {"atk": 252}})
-        self.calc_def = panneau(haut, "Défenseur", {
+        self.calc_def = panneau(haut, _tr(self, "calc_defender"), {
             "species": "Toxapex", "ability": "Regenerator",
             "item": "Black Sludge", "nature": "Bold", "level": 100,
             "curHPPercent": 100, "evs": {"hp": 252, "def": 252}})
         # Compatibilité anciens attributs (tests / autres onglets).
         self.atk = self.calc_atk["species"]; self.defn = self.calc_def["species"]
         milieu = ttk.Frame(f); milieu.pack(fill="x", before=z, pady=4)
-        ttk.Label(milieu, text="Attaque :").pack(side="left")
+        ttk.Label(milieu, text=_tr(self, "calc_move") + " :").pack(side="left")
         self.move = ttk.Entry(milieu, width=18); self.move.insert(0, "Drain Punch"); self.move.pack(side="left")
         ttk.Label(milieu, text="Gen :").pack(side="left", padx=(8, 0))
         self.calc_gen = ttk.Combobox(milieu, values=[str(g) for g in range(1, 10)], width=4, state="readonly")
         self.calc_gen.set("9"); self.calc_gen.pack(side="left")
-        ttk.Label(milieu, text="Combat :").pack(side="left", padx=(8, 0))
+        ttk.Label(milieu, text=_tr(self, "calc_battle") + " :").pack(side="left", padx=(8, 0))
         self.calc_game = ttk.Combobox(milieu, values=["Singles", "Doubles"], width=9, state="readonly")
         self.calc_game.set("Singles"); self.calc_game.pack(side="left")
-        ttk.Label(milieu, text="Météo :").pack(side="left", padx=(8, 0))
+        ttk.Label(milieu, text=_tr(self, "calc_weather") + " :").pack(side="left", padx=(8, 0))
         self.calc_weather = ttk.Combobox(milieu, values=["", "Sun", "Rain", "Sand", "Snow", "Hail", "Harsh Sunshine", "Heavy Rain", "Strong Winds"], width=15)
         self.calc_weather.pack(side="left")
-        ttk.Label(milieu, text="Terrain :").pack(side="left", padx=(8, 0))
+        ttk.Label(milieu, text=_tr(self, "calc_terrain") + " :").pack(side="left", padx=(8, 0))
         self.calc_terrain = ttk.Combobox(milieu, values=["", "Electric", "Grassy", "Psychic", "Misty"], width=11)
         self.calc_terrain.pack(side="left")
         self.calc_crit = tk.BooleanVar(value=False)
-        ttk.Checkbutton(milieu, text="Critique", variable=self.calc_crit).pack(side="left", padx=6)
-        ttk.Label(milieu, text="Coups :").pack(side="left")
+        ttk.Checkbutton(milieu, text=_tr(self, "calc_crit"), variable=self.calc_crit).pack(side="left", padx=6)
+        ttk.Label(milieu, text=_tr(self, "calc_hits") + " :").pack(side="left")
         self.calc_hits = ttk.Entry(milieu, width=4); self.calc_hits.pack(side="left")
         bas = ttk.Frame(f); bas.pack(fill="x", before=z)
         self.calc_flags = {}
@@ -872,7 +930,7 @@ class App(tk.Tk):
         ttk.Button(bas, text="Calculer (@smogon/calc)", style="Primary.TButton",
                    command=lambda: self.lancer(z, calculer)).pack(side="left", padx=6)
         ttk.Button(bas, text="Paliers de vitesse", command=lambda: self.lancer(z, core.speed_tiers)).pack(side="left")
-        ttk.Label(f, text="Exemple par défaut : Conkeldurr Guts (Cran) brûlé — le talent annule la baisse d'Attaque de la brûlure et booste de 50 %. Talent vide = talent par défaut de l'espèce.",
+        ttk.Label(f, text=_tr(self, "calc_example"),
                   wraplength=900).pack(anchor="w", before=z)
 
     def onglet_meta_tools(self, nb):
@@ -905,22 +963,9 @@ class App(tk.Tk):
         barre2 = ttk.Frame(f); barre2.pack(fill="x", before=z)
         ttk.Button(barre2, text="Générer une équipe pondérée par usage",
                    command=lambda: self.lancer(z, lambda: meta_tools.generate_team_usage(self.mt_mois.get().strip(), self.mt_fmt.get().strip() or "gen9ou"))).pack(side="left")
-        ttk.Button(barre2, text="Probabilités / hax (ID de replay ci-dessus)",
-                   command=lambda: self.lancer(z, lambda: meta_tools.probabilites(replay_id=self.mt_replay.get().strip() or None))).pack(side="left", padx=(6,0))
-        ttk.Button(barre2, text="Page visuelle de partage d’équipe (HTML)",
-                   command=lambda: self.lancer(z, lambda: meta_tools.team_share_html(entree.get("1.0","end")))).pack(side="left", padx=(6,0))
-        barre3 = ttk.Frame(f); barre3.pack(fill="x", before=z)
-        ttk.Label(barre3, text="Dossier replays (analyse profonde) :").pack(side="left")
-        self.mt_replay_folder = ttk.Entry(barre3, width=52)
-        self.mt_replay_folder.insert(0, str(core.REPLAYS_DIR))
-        self.mt_replay_folder.pack(side="left")
-        ttk.Button(barre3, text="Analyse profonde des replays locaux (pseudo ci-dessus)",
-                   style="Primary.TButton",
-                   command=lambda: self.lancer(z, lambda: meta_tools.analyse_profonde_interface(
-                       self.mt_pseudo.get().strip(),
-                       self.mt_replay_folder.get().strip() or None))).pack(side="left", padx=(6,0))
-        ttk.Label(f, text="Analyse profonde : tendances par format, matchups gagnants/perdants, leads, erreurs récurrentes — comptages transparents sur vos replays locaux déjà téléchargés, aucun envoi réseau.").pack(anchor="w", before=z)
-
+        # Probabilités/hax : onglet Analyseur de combat. Page de partage :
+        # onglet Équipe/Paste. Analyse profonde : onglet Replays locaux.
+        # (Doublons retirés le 27 déc. 2026 — une fonction, un endroit.)
 
     def onglet_serveur(self, nb):
         """Temporary self-hosted server: the MIT server is downloaded only
@@ -1112,12 +1157,25 @@ class App(tk.Tk):
         self.update_status.pack(side="left", padx=(6, 0))
         ttk.Label(f, text="La vérification lit seulement la dernière release GitHub et compare les versions. Télécharger et installer reste toujours votre décision.").pack(anchor="w", pady=(2, 6), before=z)
         verifier_maj(manuel=False)
+        def ouvrir_local(chemin, lancer_python=False):
+            import pathlib
+            cible = pathlib.Path(chemin)
+            if not cible.exists():
+                self.afficher(z, f"Introuvable sur cette machine : {cible}\n"
+                                 "Téléchargez d'abord l'outil ci-dessus.")
+                return
+            if lancer_python:
+                subprocess.Popen([sys.executable, str(cible)])
+                return
+            obstacle = ouvrir_chemin(cible)
+            if obstacle:
+                self.afficher(z, obstacle)
         ttk.Button(f, text="Ouvrir PsReplayDownloader couteau suisse",
-                   command=lambda: subprocess.Popen([sys.executable, str(core.BASE / "ps-replay-downloader" / "PsReplayDownloader.py")])).pack(anchor="w")
+                   command=lambda: ouvrir_local(core.BASE / "ps-replay-downloader" / "PsReplayDownloader.py", lancer_python=True)).pack(anchor="w")
         ttk.Button(f, text="Ouvrir le dossier des outils téléchargés",
-                   command=lambda: subprocess.Popen(["xdg-open", str(core.OUTILS)])).pack(anchor="w")
+                   command=lambda: ouvrir_local(core.OUTILS)).pack(anchor="w")
         ttk.Button(f, text="Ouvrir le damage-calc téléchargé (local)",
-                   command=lambda: subprocess.Popen(["xdg-open", str(core.OUTILS / "smogon_damage-calc" / "index.html")])).pack(anchor="w")
+                   command=lambda: ouvrir_local(core.OUTILS / "smogon_damage-calc" / "index.html")).pack(anchor="w")
         self.lancer(z, core.catalogue_outils)
 
 if __name__ == "__main__":

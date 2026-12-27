@@ -6,6 +6,7 @@
 // arrêt sur blocage/déconnexion. Les salles de combat (battle-*) sont exclues.
 import fs from 'node:fs';
 import path from 'node:path';
+import {resolveServer as _resolveServer, fetchText, toID} from './server_resolve.mjs';
 
 const argv = process.argv.slice(2);
 let mode = 'all';                 // all | rooms | list-rooms | list-servers
@@ -38,8 +39,6 @@ const outDir = path.dirname(new URL(import.meta.url).pathname);
 const dataDir = path.join(outDir, '..', 'data');
 const registryPath = path.join(dataDir, 'username-registry.json');
 
-function decodeEntities(x){return x.replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');}
-async function fetchText(url){const r=await fetch(url,{headers:{'User-Agent':'PokemonShowdownForge/1.1 (public data only)'}});if(!r.ok)throw new Error(`HTTP ${r.status} ${url}`);return r.text();}
 async function listRegisteredServers(){
   const html=await fetchText('https://pokemonshowdown.com/servers/');
   const active=html.split(/Inactive servers/i)[0];
@@ -48,38 +47,7 @@ async function listRegisteredServers(){
   if(!rows.some(r=>r.id==='showdown'))rows.unshift({id:'showdown',name:'Smogon University (Main)',users:null,registered:true,url:'https://play.pokemonshowdown.com/'});
   return rows;
 }
-function customWebSocket(input){
-  let x=String(input).trim();
-  if(!x) throw new Error('empty server address');
-  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(x)) x='https://'+x;
-  const u=new URL(x);
-  if(u.protocol==='http:')u.protocol='ws:'; else if(u.protocol==='https:')u.protocol='wss:';
-  if(!['ws:','wss:'].includes(u.protocol))throw new Error('server address must be http(s):// or ws(s)://');
-  if(!u.pathname||u.pathname==='/')u.pathname='/showdown/websocket';
-  return u.toString();
-}
-async function resolveServer(input){
-  const raw=String(input||'main').trim();
-  const id=raw.toLowerCase();
-  if(['main','showdown','play.pokemonshowdown.com','https://play.pokemonshowdown.com','https://play.pokemonshowdown.com/'].includes(id))
-    return {id:'showdown',name:serverNameArg||'Smogon University (Main)',registered:true,websocket:'wss://sim3.psim.us/showdown/websocket',url:'https://play.pokemonshowdown.com/'};
-  if(/^[a-z0-9-]+$/.test(id)){
-    // Registered side server: official crossdomain config resolves its real host/port.
-    const html=await fetchText(`https://play.pokemonshowdown.com/crossdomain.php?host=${id}.psim.us`);
-    const m=html.match(/data-config="([^"]+)"/);
-    if(!m)throw new Error(`registered server not found: ${id}`);
-    const cfg=JSON.parse(decodeEntities(m[1]));
-    if(cfg.banned)throw new Error(`registered server is banned: ${id}`);
-    const port=Number(cfg.port||8000);
-    const scheme=port===443?'wss':'ws';
-    const host=String(cfg.host);
-    const websocket=`${scheme}://${host}${port===443?'':':'+port}/showdown/websocket`;
-    return {id:cfg.id||id,name:serverNameArg||id,registered:!!cfg.registered,host,port,altport:cfg.altport||null,websocket,url:`https://${id}.psim.us/`};
-  }
-  const websocket=customWebSocket(raw);
-  const u=new URL(websocket);
-  return {id:toID(serverNameArg||u.hostname)||'custom',name:serverNameArg||u.hostname,registered:false,custom:true,host:u.hostname,port:u.port?Number(u.port):(u.protocol==='wss:'?443:80),websocket,url:raw};
-}
+const resolveServer = input => _resolveServer(input, serverNameArg);
 let serverInfo=null;
 let url=null;
 const found = new Map(); // userid -> {pseudo, rank, rooms:Set}
@@ -89,7 +57,6 @@ let battleCount = null;
 let battleUsers = 0;
 let stopped = null;
 
-function toID(name){ return String(name).toLowerCase().replace(/[^a-z0-9]/g,''); }
 function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 
 function parseUsers(room, payload){

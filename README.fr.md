@@ -49,13 +49,13 @@ premier téléchargement.
 - **Damage Calc et paliers de vitesse** : moteur officiel `@smogon/calc` en dépendance npm, non vendorisé.
 - **Analyseur de combat** : ID/URL de replay, log, HTML ou paste ; niveau estimé, équipe mieux bâtie (score transparent), forces, faiblesses et améliorations concrètes, sur informations révélées seulement.
 - **Analyse en temps réel** : suivi d'un combat public en direct (spectateur lecture seule, aucun compte), résumé en langage clair à chaque tour, qui mène, probabilité estimée, K.O., PV, hazards, boosts, moments clés ; tout replay peut être rejoué tour par tour.
-- **Mon tableau de bord** : record, winrate, rating par format, adversaires fréquents, Pokémon qui performent, erreurs récurrentes et coaching. Connexion optionnelle à votre compte Showdown dans l'application : mot de passe jamais stocké, session en mémoire seulement, collecte Elo par format, équipes du compte et vos replays publics **et privés**.
+- **Mon tableau de bord** : record, winrate, rating par format, adversaires fréquents, Pokémon qui performent, erreurs récurrentes et coaching. Connexion rapide : un bouton ouvre la page officielle du serveur choisi dans votre navigateur — Forge ne demande jamais votre mot de passe, tapez-le là seulement.
 - **Tournoi en direct** : plusieurs combats publics en même temps, alerte quand un joueur suivi entre en combat, résumé automatique à la fin de chaque combat.
 - **Outils indépendants** : télécharger des outils libres (damage-calc, poke-env, outils pkmn, pokepaste…) depuis leurs propres dépôts, jamais lancés automatiquement, ou ouvrir leur page officielle en ligne ; licences affichées.
 
 ## Règles intégrées (fair play)
 
-- Données publiques seulement par défaut ; replays privés uniquement ceux de votre propre compte connecté par vous. Aucun contournement.
+- Données publiques seulement ; aucun mot de passe demandé, stocké ou relayé par Forge. Aucun contournement.
 - Borné et poli : concurrence limitée, plafond de requêtes, déduplication, réutilisation des logs locaux, **arrêt immédiat sur HTTP 403/429**.
 - Aucune suppression automatique : vos replays et ZIP restent jusqu'à ce que vous les effaciez. Bouton **⚠ Purger TOUS les replays locaux…** manuel, avertissement irréversible très clair et confirmation explicite (pseudos et ZIP conservés).
 

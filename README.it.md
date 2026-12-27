@@ -21,7 +21,7 @@ Interfaccia in 8 lingue (inglese predefinito), selettore in alto, tema ispirato 
 - **Calcolatore danni e livelli di velocità**: motore ufficiale `@smogon/calc` come dipendenza npm, non incluso nel repo.
 - **Analizzatore di battaglia**: ID/URL replay, log, HTML o paste; livello stimato, squadra meglio costruita (punteggio trasparente), forze, debolezze e miglioramenti concreti, solo da informazioni rivelate.
 - **Analisi in tempo reale**: segue una battaglia pubblica live (spettatore in sola lettura, nessun account), riepilogo chiaro a ogni turno, chi è avanti, probabilità stimata, K.O., PS, hazards, boost e momenti chiave; ogni replay rigiocabile turno per turno.
-- **La mia dashboard**: record, winrate, rating per formato, avversari frequenti, Pokémon migliori, errori ricorrenti e coaching. Connessione opzionale al tuo account Showdown nell'app: password mai salvata, sessione solo in memoria, raccoglie Elo per formato, squadre dell'account e replay pubblici **e privati**.
+- **La mia dashboard**: record, winrate, rating per formato, avversari frequenti, Pokémon migliori, errori ricorrenti e coaching. Connessione rapida: un pulsante apre la pagina ufficiale del server scelto nel browser — Forge non chiede mai la tua password, scrivila solo lì.
 - **Torneo live**: più battaglie pubbliche insieme, avviso quando un giocatore seguito entra in battaglia, riepilogo automatico alla fine di ogni battaglia.
 - **Strumenti indipendenti**: scarica strumenti liberi (damage-calc, poke-env, strumenti pkmn, pokepaste…) dai loro repository, mai avviati automaticamente, o apri la pagina ufficiale; licenze mostrate.
 

@@ -49,6 +49,11 @@ import sys
 import threading
 import time
 import urllib.request
+try:
+    from version import user_agent as _user_agent
+except ImportError:
+    import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from version import user_agent as _user_agent
 import zipfile
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -262,7 +267,7 @@ def safe_extract_zip(data, dest):
 
 def _fetch_bytes(url, timeout=120, cap=MAX_ZIP_BYTES):
     req = urllib.request.Request(
-        url, headers={"User-Agent": "PokemonShowdownForge/1.0 (temp server)"})
+        url, headers={"User-Agent": _user_agent("temp server")})
     chunks, total = [], 0
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         while True:

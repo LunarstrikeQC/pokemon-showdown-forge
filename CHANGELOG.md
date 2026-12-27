@@ -1,6 +1,24 @@
 # Changelog
 
 ## Unreleased — 2026-12-27
+- **Audit bugs fixed** (27 Dec 2026, full audit in the project notes):
+  the home-grown Showdown **password field is gone** — quick-connect now
+  opens the chosen server's official page and the password is typed
+  there only (account dashboard helper removed); **scout credits
+  moves/items/abilities to the scouted player's side only**; local data
+  folder is stable (`data/` next to `src/` or `$REGISTRE_BASE`, never
+  cwd-relative) and shown in the UI; Tools buttons open paths on
+  Windows/macOS/Linux with a plain message when missing; Calc labels
+  are translated (8 languages); the **chosen server is honored by live
+  spectator and tournament mode** (shared resolver), while profile /
+  scout / finder / dashboard state clearly that they read the official
+  main-server replay archive; the 500-file analysis caps are **visible
+  and adjustable**, deep analysis is recursive; the team vault never
+  overwrites silently (confirmation + timestamped backup, sanitized
+  name collisions surfaced); duplicate Meta-tab buttons removed (one
+  function, one place); single version source (`src/version.py`,
+  package.json kept in sync by test), no stale User-Agents, no
+  hard-coded generation date.
 - **Team analyzer understands Pokémon Champions BSS Reg M-D** (defects
   found 27 Dec 2026: Champions SP read as EVs so speeds were wrong,
   Mega Golisopod analyzed as base Bug/Water with Emergency Exit instead

@@ -50,8 +50,9 @@ pas une promesse de dates.
       (guides pas à pas serveur temporaire, équipes, replays).
 - [ ] Accessibilité et sobriété de l'interface : rien de superflu,
       tout trouvable en quelques secondes.
-- [ ] **Connexion rapide à un serveur enregistré** (idée du
-      26 déc. 2026, pas dans la v1.1.0) : un coin discret de
+- [x] **Connexion rapide à un serveur enregistré** (idée du
+      26 déc. 2026 ; livrée le 27 déc. 2026 dans l'onglet Tableau de
+      bord, champ mot de passe maison retiré le même jour) : un coin discret de
       l'interface avec nom d'utilisateur, déroulant des serveurs
       enregistrés et bouton **Connect** qui ouvre la page du serveur
       choisi. **Sécurité d'abord, route conforme retenue** : aucun

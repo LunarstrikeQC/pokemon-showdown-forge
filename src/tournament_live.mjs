@@ -6,6 +6,9 @@
 // battle line as JSON for the app's plain-language summaries.
 // Usage: node tournament_live.mjs [--followed "A,B"] [--max-battles 6]
 //        [--seconds 3600] [--format gen9ou]
+//        [--server main|<id enregistré>|<adresse custom>]
+// Le serveur choisi dans l'interface est honoré (résolution partagée).
+import {resolveServer} from './server_resolve.mjs';
 const argv = process.argv.slice(2);
 const opt = (name, fallback) => {
   const i = argv.indexOf(name);
@@ -19,7 +22,8 @@ const formatFilter = String(opt('--format', '')).toLowerCase().replace(/[^a-z0-9
 const toID = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const emit = obj => console.log(JSON.stringify(obj));
 
-const ws = new WebSocket('wss://sim3.psim.us/showdown/websocket');
+const serverInfo = await resolveServer(opt('--server', 'main'));
+const ws = new WebSocket(serverInfo.websocket);
 const joined = new Map();       // room -> {p1, p2, format, done}
 const seenFollowed = new Set(); // room:userid already alerted
 let stopped = false;
@@ -37,7 +41,7 @@ function send(s) { if (ws.readyState === 1) ws.send(s); }
 function pollRoomlist() { if (!stopped) send('|/query roomlist'); }
 
 ws.onopen = () => {
-  emit({type: 'status', status: 'connected', max_battles: maxBattles,
+  emit({type: 'status', status: 'connected', server: serverInfo.id, max_battles: maxBattles,
         followed: [...followed]});
   pollRoomlist();
   setInterval(pollRoomlist, 30000);

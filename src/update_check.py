@@ -14,12 +14,16 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-REPO = "LunarstrikeQC/showdown-registry-toolkit"
+REPO = "LunarstrikeQC/pokemon-showdown-forge"
 LATEST_RELEASE_API = f"https://api.github.com/repos/{REPO}/releases/latest"
 RELEASES_PAGE = f"https://github.com/{REPO}/releases"
-# Fallback only; package.json (shipped next to src/) is the source of truth.
-_FALLBACK_VERSION = "1.1.0"
-UA = "PokemonShowdownForge update-check (read-only)"
+# Single source of truth: src/version.py (package.json kept in sync by test).
+try:
+    from version import VERSION as _FALLBACK_VERSION, user_agent
+except ImportError:
+    import sys as _sys; _sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from version import VERSION as _FALLBACK_VERSION, user_agent
+UA = user_agent("update-check, read-only")
 
 
 def current_version():

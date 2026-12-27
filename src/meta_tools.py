@@ -22,7 +22,7 @@ if not (DATA.parent / "src").exists() and (Path(__file__).resolve().parent / "do
 
 
 def _chaos(mois, formatid, cutoff=0):
-    cache = core.BASE / "donnees" / "usage-cache"
+    cache = core.DATA_DIR / "donnees" / "usage-cache"
     cache.mkdir(parents=True, exist_ok=True)
     f = cache / f"{mois}-{formatid}-{cutoff}.json"
     if f.exists() and time.time() - f.stat().st_mtime < 7 * 86400:
@@ -617,10 +617,17 @@ def analyse_replays_profonde(entrees, user, min_matchup=2):
 
 
 def analyse_replays_locaux_profonde(dossier, user, maximum=500):
-    """Deep analysis over downloaded replay files (.log/.txt/.html)."""
+    """Deep analysis over downloaded replay files (.log/.txt/.html).
+
+    Recursive (unzipped HTML exports live in subfolders). The cap is
+    explicit in the result: total files found, files read, truncated
+    flag, and how to read more (raise `maximum`)."""
     folder = Path(dossier)
-    files = sorted([f for f in folder.glob("*")
-                    if f.suffix.lower() in (".log", ".txt", ".html")])[:maximum]
+    maximum = max(1, int(maximum))
+    tous = sorted([f for f in folder.rglob("*")
+                   if f.is_file() and f.suffix.lower() in (".log", ".txt", ".html")]) \
+        if folder.exists() else []
+    files = tous[:maximum]
     entrees = []
     for f in files:
         try:
@@ -637,6 +644,14 @@ def analyse_replays_locaux_profonde(dossier, user, maximum=500):
     out = analyse_replays_profonde(entrees, user)
     out["dossier"] = str(folder)
     out["fichiers_lus"] = len(entrees)
+    out["fichiers_total"] = len(tous)
+    out["plafond"] = maximum
+    out["tronque"] = len(tous) > len(files)
+    if out["tronque"]:
+        out["note_plafond"] = (f"{len(tous)} fichier(s) de replay dans le "
+                               f"dossier (sous-dossiers compris), "
+                               f"{len(files)} lu(s) (plafond {maximum}). "
+                               "Augmentez le plafond pour tout analyser.")
     return out
 
 
