@@ -12,6 +12,10 @@ import subprocess
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# Même convention que les autres tests moteur : sans @smogon/calc
+# installé (clone frais sans npm install), on saute proprement au
+# lieu d'échouer en ERR_MODULE_NOT_FOUND (CI rouge du 27 déc. 2026).
+CALC_INSTALLE = (ROOT / "node_modules" / "@smogon" / "calc").exists()
 
 
 def generer(format_id, seed=42, **kw):
@@ -31,6 +35,7 @@ def especes(format_id, seeds=range(1, 9)):
     return out
 
 
+@unittest.skipUnless(CALC_INSTALLE, "@smogon/calc not installed")
 class QualiteGenerateurTest(unittest.TestCase):
     def test_pas_de_lc_nfe_en_ubers_ou_ou(self):
         for fmt in ("gen9ubers", "gen9ou"):
