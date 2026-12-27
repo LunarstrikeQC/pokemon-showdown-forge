@@ -69,10 +69,17 @@ username list — the toolkit ships with no usernames.
 - **Ladders** — top of any public ladder (Elo, GXE, wins/losses).
 - **Smogon usage stats** — monthly chaos usage: top Pokémon, moves, items,
   with a local cache so you never hammer the source.
-- **Team paste analysis** — parse a Showdown export/paste into species,
-  items, abilities and moves.
-- **Damage calculator** — powered by the official `@smogon/calc` engine
-  (installed as an npm dependency, not vendored in this repository).
+- **Team paste analysis** — not just a re-display of your team: a plain-
+  language verdict with what works, what works less, the structural
+  flaws (cumulative type weaknesses, defensive holes, speed, hazards
+  set/removal, recovery, pivots, poorly covered threats, synergies) and
+  prioritized concrete suggestions, then the details.
+- **Damage calculator** — complete, powered by the official
+  `@smogon/calc` engine (npm dependency, not vendored here): abilities
+  on both sides (**Guts included**), items, natures, levels, status,
+  Terastallization, EVs/IVs/boosts, current HP %, critical hits, weather,
+  terrains, screens, doubles/spread and multi-hit moves. The default
+  example is a burned Guts Conkeldurr, so the ability is visibly applied.
 - **Speed tiers** — fastest base speeds from a local Pokémon Showdown
   pokedex checkout, if you provide one.
 - **Tool inventory** — list third-party tools you keep locally, with their

@@ -627,7 +627,8 @@ class App(tk.Tk):
         f = ttk.Frame(nb); nb.add(f, text="Équipe / Paste")
         entree = scrolledtext.ScrolledText(f, height=8, font=("Monospace", 10), bg="#0f1219", fg="#d7e3f4", insertbackground="#d7e3f4", relief="flat"); entree.pack(fill="x")
         z = self.zone(f)
-        ttk.Button(f, text="Analyser le paste", command=lambda: self.afficher(z, core.analyser_paste(entree.get("1.0", "end")))).pack(anchor="w")
+        ttk.Button(f, text="Analyser l'équipe (forces, failles, suggestions)", style="Primary.TButton",
+                   command=lambda: self.lancer(z, lambda: core.analyser_paste(entree.get("1.0", "end")).get("resume", ""))).pack(anchor="w")
         vault = ttk.Frame(f); vault.pack(fill="x")
         ttk.Label(vault, text="Coffre d’équipes (sauvegarde locale) :").pack(side="left")
         self.vault_name = ttk.Entry(vault, width=24); self.vault_name.pack(side="left")
@@ -689,17 +690,129 @@ class App(tk.Tk):
 
 
     def onglet_calc(self, nb):
+        # Calculateur complet (@smogon/calc) : talents des deux côtés
+        # (Guts/Cran inclus), objets, statuts, météo, terrains, écrans,
+        # téracristal, boosts, critique, doubles. Défaut = exemple Guts
+        # brûlé, pour voir tout de suite que le talent est pris en compte.
         f = ttk.Frame(nb); nb.add(f, text="Damage Calc / Vitesse")
-        haut = ttk.Frame(f); haut.pack(fill="x")
-        ttk.Label(haut, text="Attaquant :").pack(side="left")
-        self.atk = ttk.Entry(haut, width=16); self.atk.insert(0, "Pikachu"); self.atk.pack(side="left")
-        ttk.Label(haut, text="Attaque :").pack(side="left", padx=(8, 0))
-        self.move = ttk.Entry(haut, width=16); self.move.insert(0, "Thunderbolt"); self.move.pack(side="left")
-        ttk.Label(haut, text="Défenseur :").pack(side="left", padx=(8, 0))
-        self.defn = ttk.Entry(haut, width=16); self.defn.insert(0, "Charizard"); self.defn.pack(side="left")
         z = self.zone(f)
-        ttk.Button(haut, text="Calculer (@smogon/calc)", style="Primary.TButton", command=lambda: self.lancer(z, lambda: core.damage_calc(self.atk.get(), self.defn.get(), self.move.get()))).pack(side="left")
-        ttk.Button(haut, text="Paliers de vitesse", command=lambda: self.lancer(z, core.speed_tiers)).pack(side="left")
+        natures = ["", "Adamant", "Bold", "Brave", "Calm", "Careful",
+                   "Hasty", "Impish", "Jolly", "Lax", "Lonely", "Mild",
+                   "Modest", "Naive", "Naughty", "Quiet", "Rash", "Relaxed",
+                   "Sassy", "Serious", "Timid"]
+        statuts = ["", "brn", "par", "psn", "tox", "slp", "frz"]
+        teras = ["", "Normal", "Fire", "Water", "Electric", "Grass", "Ice",
+                 "Fighting", "Poison", "Ground", "Flying", "Psychic", "Bug",
+                 "Rock", "Ghost", "Dragon", "Dark", "Steel", "Fairy",
+                 "Stellar"]
+        def panneau(parent, titre, defauts):
+            cadre = ttk.LabelFrame(parent, text=titre); cadre.pack(side="left", fill="both", expand=True, padx=4)
+            champs = {}
+            lignes = [("Espèce", "species", None), ("Talent", "ability", None),
+                      ("Objet", "item", None), ("Nature", "nature", natures),
+                      ("Niveau", "level", None), ("Statut", "status", statuts),
+                      ("Tera", "teraType", teras), ("PV actuels %", "curHPPercent", None)]
+            for i, (label, cle, valeurs) in enumerate(lignes):
+                ttk.Label(cadre, text=label + " :").grid(row=i, column=0, sticky="e", padx=2, pady=1)
+                if valeurs is not None:
+                    w = ttk.Combobox(cadre, values=valeurs, width=16)
+                else:
+                    w = ttk.Entry(cadre, width=18)
+                w.insert(0, str(defauts.get(cle, "")))
+                w.grid(row=i, column=1, sticky="w", padx=2, pady=1)
+                champs[cle] = w
+            r = len(lignes)
+            ttk.Label(cadre, text="EVs HP/Atk/Def/SpA/SpD/Spe :").grid(row=r, column=0, sticky="e", padx=2)
+            ev_frame = ttk.Frame(cadre); ev_frame.grid(row=r, column=1, sticky="w")
+            champs["evs"] = {}
+            for stat in ("hp", "atk", "def", "spa", "spd", "spe"):
+                e = ttk.Entry(ev_frame, width=4)
+                e.insert(0, str(defauts.get("evs", {}).get(stat, 0)))
+                e.pack(side="left", padx=1); champs["evs"][stat] = e
+            ttk.Label(cadre, text="Boosts Atk/Def/SpA/SpD/Spe :").grid(row=r + 1, column=0, sticky="e", padx=2)
+            bo_frame = ttk.Frame(cadre); bo_frame.grid(row=r + 1, column=1, sticky="w")
+            champs["boosts"] = {}
+            for stat in ("atk", "def", "spa", "spd", "spe"):
+                e = ttk.Entry(bo_frame, width=4); e.insert(0, "0")
+                e.pack(side="left", padx=1); champs["boosts"][stat] = e
+            return champs
+        haut = ttk.Frame(f); haut.pack(fill="x", before=z)
+        self.calc_atk = panneau(haut, "Attaquant", {
+            "species": "Conkeldurr", "ability": "Guts", "item": "Flame Orb",
+            "nature": "Adamant", "level": 100, "status": "brn",
+            "curHPPercent": 100, "evs": {"atk": 252}})
+        self.calc_def = panneau(haut, "Défenseur", {
+            "species": "Toxapex", "ability": "Regenerator",
+            "item": "Black Sludge", "nature": "Bold", "level": 100,
+            "curHPPercent": 100, "evs": {"hp": 252, "def": 252}})
+        # Compatibilité anciens attributs (tests / autres onglets).
+        self.atk = self.calc_atk["species"]; self.defn = self.calc_def["species"]
+        milieu = ttk.Frame(f); milieu.pack(fill="x", before=z, pady=4)
+        ttk.Label(milieu, text="Attaque :").pack(side="left")
+        self.move = ttk.Entry(milieu, width=18); self.move.insert(0, "Drain Punch"); self.move.pack(side="left")
+        ttk.Label(milieu, text="Gen :").pack(side="left", padx=(8, 0))
+        self.calc_gen = ttk.Combobox(milieu, values=[str(g) for g in range(1, 10)], width=4, state="readonly")
+        self.calc_gen.set("9"); self.calc_gen.pack(side="left")
+        ttk.Label(milieu, text="Combat :").pack(side="left", padx=(8, 0))
+        self.calc_game = ttk.Combobox(milieu, values=["Singles", "Doubles"], width=9, state="readonly")
+        self.calc_game.set("Singles"); self.calc_game.pack(side="left")
+        ttk.Label(milieu, text="Météo :").pack(side="left", padx=(8, 0))
+        self.calc_weather = ttk.Combobox(milieu, values=["", "Sun", "Rain", "Sand", "Snow", "Hail", "Harsh Sunshine", "Heavy Rain", "Strong Winds"], width=15)
+        self.calc_weather.pack(side="left")
+        ttk.Label(milieu, text="Terrain :").pack(side="left", padx=(8, 0))
+        self.calc_terrain = ttk.Combobox(milieu, values=["", "Electric", "Grassy", "Psychic", "Misty"], width=11)
+        self.calc_terrain.pack(side="left")
+        self.calc_crit = tk.BooleanVar(value=False)
+        ttk.Checkbutton(milieu, text="Critique", variable=self.calc_crit).pack(side="left", padx=6)
+        ttk.Label(milieu, text="Coups :").pack(side="left")
+        self.calc_hits = ttk.Entry(milieu, width=4); self.calc_hits.pack(side="left")
+        bas = ttk.Frame(f); bas.pack(fill="x", before=z)
+        self.calc_flags = {}
+        for label, cote, flag in [
+                ("Reflect (déf.)", "defenderSide", "isReflect"),
+                ("Light Screen (déf.)", "defenderSide", "isLightScreen"),
+                ("Aurora Veil (déf.)", "defenderSide", "isAuroraVeil"),
+                ("Friend Guard (déf.)", "defenderSide", "isFriendGuard"),
+                ("Helping Hand (att.)", "attackerSide", "isHelpingHand")]:
+            var = tk.BooleanVar(value=False)
+            ttk.Checkbutton(bas, text=label, variable=var).pack(side="left", padx=4)
+            self.calc_flags[(cote, flag)] = var
+        def lire(champs):
+            def entier(w, defaut=0):
+                try: return int(float(w.get()))
+                except Exception: return defaut
+            return {"ability": champs["ability"].get().strip(),
+                    "item": champs["item"].get().strip(),
+                    "nature": champs["nature"].get().strip(),
+                    "level": entier(champs["level"], 100),
+                    "status": champs["status"].get().strip(),
+                    "teraType": champs["teraType"].get().strip(),
+                    "curHPPercent": entier(champs["curHPPercent"], 100),
+                    "evs": {s: entier(w) for s, w in champs["evs"].items()},
+                    "boosts": {s: entier(w) for s, w in champs["boosts"].items()}}
+        def calculer():
+            field = {"gameType": self.calc_game.get(),
+                     "weather": self.calc_weather.get().strip(),
+                     "terrain": self.calc_terrain.get().strip(),
+                     "attackerSide": {}, "defenderSide": {}}
+            for (cote, flag), var in self.calc_flags.items():
+                if var.get(): field[cote][flag] = True
+            options = {"attacker": lire(self.calc_atk),
+                       "defender": lire(self.calc_def),
+                       "field": field, "crit": bool(self.calc_crit.get())}
+            if self.calc_hits.get().strip():
+                try: options["hits"] = int(self.calc_hits.get())
+                except Exception: pass
+            res = core.damage_calc(self.atk.get(), self.defn.get(),
+                                   self.move.get(),
+                                   gen=int(self.calc_gen.get()),
+                                   options=options)
+            return res.get("resume") or res
+        ttk.Button(bas, text="Calculer (@smogon/calc)", style="Primary.TButton",
+                   command=lambda: self.lancer(z, calculer)).pack(side="left", padx=6)
+        ttk.Button(bas, text="Paliers de vitesse", command=lambda: self.lancer(z, core.speed_tiers)).pack(side="left")
+        ttk.Label(f, text="Exemple par défaut : Conkeldurr Guts (Cran) brûlé — le talent annule la baisse d'Attaque de la brûlure et booste de 50 %. Talent vide = talent par défaut de l'espèce.",
+                  wraplength=900).pack(anchor="w", before=z)
 
     def onglet_meta_tools(self, nb):
         import meta_tools

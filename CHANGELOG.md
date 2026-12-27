@@ -1,6 +1,22 @@
 # Changelog
 
 ## Unreleased
+- **Complete damage calculator + explained team analysis** (defects
+  reported 26 Dec 2026: the calc had no way to set the Guts ability,
+  and team analysis only returned the team): `calc-bridge.mjs` now
+  takes full JSON options (abilities both sides, items, status,
+  weather, terrains, screens, Tera, boosts, crits, doubles/spread,
+  multi-hit, current HP %, Supreme Overlord allies, generations 1-9)
+  with clear French errors instead of silent defaults; the desktop
+  Calc tab exposes every field with a burned-Guts default example.
+  New `src/team-analysis.mjs`: verdict first, then what works / what
+  works less / flaws / prioritized suggestions (cumulative type
+  weaknesses, defensive holes, speed, hazards, recovery, pivots,
+  poorly covered OU threats, synergies), details after. 17 new exact
+  tests against the @smogon/calc reference (burned Guts 57-67 vs
+  22-27 without Guts, Reflect/crit, weather, terrain, Tera, doubles,
+  Multiscale, boosts) and three real teams incl. a deliberately
+  holed one; 98 Python + 8 Node offline tests.
 - **Corrections after the 26 Dec 2026 comparative test** (interface must
   stay simple, sober, easy to find): private PWA replays are never sent
   to a CORS relay nor cached; username search/bank status read

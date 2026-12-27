@@ -1,7 +1,9 @@
 # Third-party projects — licence audit
 
 Pokemon Showdown Forge ships only its own MIT-licensed code plus one runtime
-dependency installed via npm (`@smogon/calc`, MIT, not vendored).
+dependency installed via npm (`@smogon/calc`, MIT, not vendored in this
+repository; the separate Protocole X integrated page embeds the official
+browser bundles of the same package, MIT notice included in the page).
 Nothing below is vendored, copied, or redistributed here unless the
 verdict column says so. Audit performed 2026-12-26 against the
 upstream repositories; licences can change — re-check upstream before

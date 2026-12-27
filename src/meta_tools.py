@@ -261,11 +261,14 @@ def matchup_planner(user, opponent, maximum=20):
 
 
 # --- 4. MultiCalc: mass damage, survival EVs, speed benchmarks -------------
-def multicalc(attaquant, move, defenseurs, gen=9):
-    """Damage of one attacker/move against many defenders at once."""
+def multicalc(attaquant, move, defenseurs, gen=9, options=None):
+    """Damage of one attacker/move against many defenders at once.
+    options (talent/objet/statut/terrain...) est passé tel quel au calc
+    complet ; sans options, sets par défaut étiquetés comme tels."""
     results = []
     for d in list(defenseurs)[:20]:
-        r = core.damage_calc(attaquant, d, move, gen=gen)
+        r = (core.damage_calc(attaquant, d, move, gen=gen, options=options)
+             if options else core.damage_calc(attaquant, d, move, gen=gen))
         rng = r.get("range") if isinstance(r, dict) else None
         results.append({"defenseur": d, "range": rng, "desc": r.get("desc") if isinstance(r, dict) else None,
                         "obstacle": r.get("obstacle") if isinstance(r, dict) else None})
@@ -275,7 +278,7 @@ def multicalc(attaquant, move, defenseurs, gen=9):
         return bool(m) and float(m.group(2)) >= 100
     return {"attaquant": attaquant, "move": move, "resultats": results,
             "ko_probable": [r["defenseur"] for r in ok if _ko_probable(r)],
-            "note": "Ranges from @smogon/calc (MIT), default sets; house-made mass wrapper."}
+            "note": "Ranges from @smogon/calc (MIT)" + (", options fournies" if options else ", default sets") + "; house-made mass wrapper."}
 
 
 def speed_benchmarks(pokemon=None, maximum=30):

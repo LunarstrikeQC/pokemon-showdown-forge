@@ -159,25 +159,70 @@ def analyser_replays_locaux(racine=None, maximum=500):
             "especes_top": especes.most_common(15), "moves_top": moves.most_common(15),
             "leads_top": leads.most_common(10), "vainqueurs_top": vainqueurs.most_common(10)}
 
-def analyser_paste(texte):
-    """Parse un paste Showdown : especes, items, moves, couverture simple."""
-    sets = []
-    for bloc in re.split(r"\n\s*\n", texte.strip()):
-        lignes = [l.strip() for l in bloc.splitlines() if l.strip()]
-        if not lignes:
-            continue
-        tete = lignes[0]
-        espece = tete.split("@")[0].strip()
-        # Strip a trailing gender marker, then unwrap "Nickname (Species)".
-        espece = re.sub(r"\s*\([MF]\)\s*$", "", espece)
-        if "(" in espece and espece.endswith(")"):
-            espece = espece[espece.rindex("(") + 1:-1].strip()
-        item = tete.split("@", 1)[1].strip() if "@" in tete else ""
-        moves = [l[2:].strip() for l in lignes if l.startswith("- ")]
-        ability = next((l.split(":", 1)[1].strip() for l in lignes if l.lower().startswith("ability:")), "")
-        sets.append({"espece": espece, "item": item, "ability": ability, "moves": moves})
-    return {"pokemon": len(sets), "sets": sets,
-            "moves_uniques": sorted({m for s in sets for m in s["moves"]})}
+def _pont_node(script_name, payload, timeout=30):
+    """Appelle un pont Node local (JSON stdin -> JSON stdout), sans réseau.
+    Retourne (resultat, obstacle) ; jamais de stack trace ni de chemin local."""
+    script = Path(__file__).resolve().parent / script_name
+    if not script.exists():
+        return None, f"{script_name} absent"
+    try:
+        out = subprocess.run([trouver_node(), str(script)],
+                             input=json.dumps(payload, ensure_ascii=False),
+                             capture_output=True, text=True, timeout=timeout)
+    except Exception as e:
+        return None, f"pont {script_name} indisponible : {e}"
+    if out.returncode != 0:
+        lignes = [l for l in (out.stderr or "").splitlines() if l.strip()]
+        msg = lignes[-1][:300] if lignes else "pont indisponible"
+        if "Cannot find module" in msg or "ERR_MODULE_NOT_FOUND" in (out.stderr or ""):
+            msg = "dépendance @smogon/calc absente : lancez npm install --ignore-scripts"
+        return None, msg
+    try:
+        return json.loads(out.stdout), None
+    except Exception:
+        return None, "réponse du pont illisible"
+
+
+def analyser_paste(texte, gen=9):
+    """Analyse d'équipe expliquée : ce qui marche, ce qui marche moins,
+    les failles (types cumulés, hazards, vitesse, récupération, pivots,
+    menaces mal couvertes) et des suggestions priorisées.
+    Le résumé lisible vient en premier (clé "resume"), les détails ensuite.
+    Moteur de données : @smogon/calc (MIT) via team-analysis.mjs."""
+    if not (texte or "").strip():
+        return {"resume": "Colle d'abord une équipe (paste Showdown).",
+                "pokemon": 0, "sets": []}
+    resultat, obstacle = _pont_node("team-analysis.mjs",
+                                    {"paste": texte, "gen": gen})
+    if obstacle:
+        # Repli honnête sans la dépendance : on réaffiche l'équipe parsée
+        # en disant clairement que l'analyse expliquée n'a pas pu tourner.
+        sets = []
+        for bloc in re.split(r"\n\s*\n", texte.strip()):
+            lignes = [l.strip() for l in bloc.splitlines() if l.strip()]
+            if not lignes:
+                continue
+            tete = lignes[0]
+            espece = tete.split("@")[0].strip()
+            espece = re.sub(r"\s*\([MF]\)\s*$", "", espece)
+            if "(" in espece and espece.endswith(")"):
+                espece = espece[espece.rindex("(") + 1:-1].strip()
+            item = tete.split("@", 1)[1].strip() if "@" in tete else ""
+            moves = [l[1:].strip() for l in lignes if l.startswith("-")]
+            ability = next((l.split(":", 1)[1].strip() for l in lignes
+                            if l.lower().startswith("ability:")), "")
+            sets.append({"espece": espece, "item": item, "ability": ability,
+                         "moves": moves})
+        return {"resume": "Analyse expliquée indisponible (" + obstacle +
+                "). Équipe relue telle quelle ci-dessous ; installe la "
+                "dépendance pour les forces/failles/suggestions.",
+                "pokemon": len(sets), "sets": sets,
+                "moves_uniques": sorted({m for s in sets for m in s["moves"]}),
+                "obstacle": obstacle}
+    resultat["moves_uniques"] = sorted(
+        {m for s in resultat.get("sets", []) for m in s.get("moves", [])})
+    return resultat
+
 
 def analyser_saisie_pseudos(texte):
     """Parse usernames entered one by one, comma-separated, or one per line.
@@ -423,26 +468,37 @@ def speed_tiers(maximum=30):
     rows = sorted(set(rows), key=lambda x: -x[1])[:maximum]
     return {"source": "pokedex officiel (local ou play.pokemonshowdown.com/data/pokedex.json)", "plus_rapides": rows}
 
-def damage_calc(attaquant, defenseur, move, gen=9):
-    """Pont @smogon/calc installe localement (MIT), aucun reseau."""
-    script = Path(__file__).resolve().parent / "calc-bridge.mjs"
-    if not script.exists():
-        return {"obstacle": "calc-bridge.mjs absent"}
+def damage_calc(attaquant, defenseur, move, gen=9, options=None):
+    """Calculateur de dégâts complet, pont @smogon/calc (MIT), aucun réseau.
+
+    Sans options : sets par défaut de @smogon/calc (talent par défaut de
+    l'espèce, 0 EV, nature neutre) — le résultat les étiquette.
+    Avec options (dict) : talents des deux côtés (Guts/Cran inclus),
+    objets, natures, niveaux, statuts, téracristal, EVs/IVs/boosts,
+    PV actuels %, critique, coups multiples, et terrain de combat
+    (météo, terrain, écrans, doubles/multi-cibles, Helping Hand...).
+    Forme : {"attacker": {...}, "defender": {...}, "field": {...},
+             "crit": bool, "hits": int} — voir src/calc-bridge.mjs."""
     if not (attaquant or "").strip() or not (defenseur or "").strip() or not (move or "").strip():
         return {"obstacle": "attaquant, défenseur et attaque sont requis"}
-    out = subprocess.run([trouver_node(), str(script), attaquant, defenseur, move, str(gen)],
-                         capture_output=True, text=True, timeout=30)
-    if out.returncode != 0:
-        # Never leak a Node stack trace or local path to the user.
-        derniere = [l for l in (out.stderr or "").splitlines() if l.strip()]
-        msg = derniere[-1][:200] if derniere else "calc indisponible"
-        if "Cannot find module" in msg or "ERR_MODULE_NOT_FOUND" in (out.stderr or ""):
-            msg = "dépendance @smogon/calc absente : lancez npm install --ignore-scripts"
-        return {"obstacle": msg}
-    try:
-        return json.loads(out.stdout)
-    except Exception:
-        return {"obstacle": "réponse du calc illisible"}
+    payload = {"gen": gen, "move": move,
+               "attacker": {"species": attaquant},
+               "defender": {"species": defenseur}}
+    if options:
+        for cote in ("attacker", "defender"):
+            if isinstance(options.get(cote), dict):
+                payload[cote].update(options[cote])
+                payload[cote]["species"] = (attaquant if cote == "attacker"
+                                            else defenseur)
+        for cle in ("field", "crit", "hits", "useZ", "useMax",
+                    "isStellarFirstUse"):
+            if cle in options:
+                payload[cle] = options[cle]
+    resultat, obstacle = _pont_node("calc-bridge.mjs", payload)
+    if obstacle:
+        return {"obstacle": obstacle}
+    return resultat
+
 
 # --- Servers: main, registered side servers, and custom/unregistered ---
 SERVER_LIST_CACHE = DATA_DIR / "server-list-cache.json"
