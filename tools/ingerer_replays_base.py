@@ -61,6 +61,8 @@ def main():
                         help="replays/seconde max (défaut 2)")
     parser.add_argument("--charge-max", type=float, default=4.0,
                         help="pause si loadavg 1min dépasse ce seuil")
+    parser.add_argument("--filtre", default="",
+                        help="préfixe de nom de fichier (ex. gen9ou-)")
     parser.add_argument("--etat", default="",
                         help="fichier d'état (reprise sans re-traiter)")
     args = parser.parse_args()
@@ -78,7 +80,8 @@ def main():
             vus = set()
 
     fichiers = sorted(
-        [p for p in dossier.rglob("*.html") if p.name not in vus],
+        [p for p in dossier.rglob("*.html") if p.name not in vus
+         and p.name.startswith(args.filtre)],
         key=lambda p: p.name)[:args.max]
     print("Lot : %d replay(s), base actuelle %d team(s), débit max "
           "%.1f/s, priorité basse" % (len(fichiers), len(base),
