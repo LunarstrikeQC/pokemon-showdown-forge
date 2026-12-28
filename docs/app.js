@@ -291,6 +291,58 @@ if(shareBtn)shareBtn.addEventListener('click',async()=>{
     catch{$('teamPaste').select();document.execCommand('copy');}
   });
 
+  // --- Fichier d'équipe Forge (.fgtm) : import .fgtm/.txt/texte brut/
+  // URL de paste (lecture seulement sur clic explicite, jamais auto),
+  // export .fgtm avec checksum. Moteur : fgtm.js (window.Fgtm),
+  // spec docs/FGTM-SPEC-1.0.md. Le texte Showdown plain reste roi :
+  // un .fgtm importé remplit simplement le paste ci-dessus.
+  const FGTM=window.Fgtm||null;
+  async function importerTexte(txt,nomFichier){
+    if(!FGTM){out.textContent='Module .fgtm indisponible (fgtm.js non chargé) : recharge la page. / .fgtm module unavailable: reload the page.';return;}
+    try{
+      const r=await FGTM.importAny(txt,nomFichier||'');
+      if(r.kind==='url'){
+        out.textContent='Lecture de l\'URL collée… / Fetching pasted URL…';
+        const rep=await fetch(r.url);
+        if(!rep.ok)throw new Error('HTTP '+rep.status);
+        return importerTexte(await rep.text(),'');
+      }
+      $('teamPaste').value=r.teamExport;
+      out.textContent=r.kind==='fgtm'
+        ?('Fichier .fgtm importé / .fgtm file imported — format '+r.formatId+
+          ', checksum '+(r.checksumOk?'OK ✓':'INVALIDE ✗ (contenu non fiable / untrusted)')+
+          '.\n\n'+r.teamExport)
+        :('Team importée (texte/.txt) / Team imported (text/.txt).\n\n'+r.teamExport);
+    }catch(e){out.textContent='Import impossible / Import failed : '+String(e.message||e);}
+  }
+  if($('fgtmFile'))$('fgtmFile').addEventListener('change',async ev=>{
+    const f=ev.target.files&&ev.target.files[0]; if(!f)return;
+    importerTexte(await f.text(),f.name);
+  });
+  if($('importFgtm'))$('importFgtm').addEventListener('click',()=>{
+    const txt=$('teamPaste').value.trim();
+    if(!txt){out.textContent='Colle une team, un .fgtm ou une URL d\'abord. / Paste a team, a .fgtm or a URL first.';return;}
+    importerTexte(txt,'');
+  });
+  if($('exportFgtm'))$('exportFgtm').addEventListener('click',async()=>{
+    const txt=$('teamPaste').value.trim();
+    if(!txt){out.textContent='Colle ou génère une team d\'abord. / Paste or generate a team first.';return;}
+    if(!FGTM){out.textContent='Module .fgtm indisponible (fgtm.js non chargé) : recharge la page. / .fgtm module unavailable: reload the page.';return;}
+    try{
+      const formatId=($('genFormat')&&$('genFormat').value)||'gen9ou';
+      const doc=await FGTM.buildFgtm({teamExport:txt,formatId,
+        source:'edited',toolVersion:'1.3.0'});
+      const blob=new Blob([FGTM.serializeFgtm(doc)],
+        {type:FGTM.MEDIA_TYPE});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download='team.fgtm';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+      out.textContent='Fichier team.fgtm exporté / team.fgtm exported — format '+
+        formatId+', checksum SHA-256 inclus / included.';
+    }catch(e){out.textContent='Export .fgtm impossible / .fgtm export failed : '+String(e.message||e);}
+  });
+
   // --- Générateur : sélecteur de format rempli depuis le catalogue
   // embarqué (tous les formats du serveur principal), groupé par
   // section ; formats aléatoires / non couverts grisés avec la raison.

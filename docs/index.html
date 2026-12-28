@@ -82,6 +82,15 @@
   </label>
   <textarea id="teamPaste" rows="9" placeholder="Golisopod @ Golisopite&#10;Ability: Emergency Exit&#10;Level: 50&#10;EVs: 32 HP / 32 Atk / 2 SpD&#10;Adamant Nature&#10;- Swords Dance&#10;- Leech Life&#10;- Iron Head&#10;- Sucker Punch"></textarea>
   <button id="analyzeTeam" class="primary">Analyser l'équipe / Analyze team</button>
+  <h3>💾 Fichier d'équipe Forge (.fgtm) / Forge team file (.fgtm)</h3>
+  <p class="help">FR — Importe un fichier <strong>.fgtm</strong> (team + format + contraintes + notes, checksum vérifié), un <strong>.txt</strong> Showdown, ou colle ci-dessus le texte brut / une URL de paste puis clique Importer. Exporte la team ci-dessus en .fgtm ; le texte Showdown plain reste toujours copiable. Spec : <a href="FGTM-SPEC-1.0.md">FGTM-SPEC-1.0.md</a>.<br>EN — Import a <strong>.fgtm</strong> file (team + format + constraints + notes, checksum verified), a Showdown <strong>.txt</strong>, or paste raw text / a paste URL above and click Import. Export the team above as .fgtm; plain Showdown text always stays copyable.</p>
+  <label>Fichier .fgtm ou .txt / .fgtm or .txt file
+    <input id="fgtmFile" type="file" accept=".fgtm,.txt,application/json,text/plain">
+  </label>
+  <div class="row">
+    <button id="importFgtm">Importer le texte/URL collé / Import pasted text/URL</button>
+    <button id="exportFgtm" class="green">Exporter en .fgtm / Export as .fgtm</button>
+  </div>
   <h3>🎲 Générer une team — tous formats / Generate a team — all formats</h3>
   <label>Rechercher un format / Search a format (nom ou id / name or id, ex. gen9uu, VGC, monotype)
     <input id="genFormatSearch" type="search" autocomplete="off" placeholder="gen9ou, champions, doubles…">
@@ -197,6 +206,7 @@
   <button data-tab="live" data-i18n="liveShort">Live</button>
 </nav>
 <script src="team-forge.js" defer></script>
+<script src="fgtm.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>
